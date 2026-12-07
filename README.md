@@ -19,6 +19,7 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 
 - Manage a team across seasons: depth chart, contracts, salary cap, free agency and the draft
 - Weekly game plans, practice, training camp drills and the scouting combine
+- A weekly schedule of practice, film and rest days. Film days break down your next opponent's plays and let you watch tape of them; your defense can then read those plays in the game
 - Contract talks with agent counters, no-trade clauses and incentive packages
 - Position-based contract incentives that unlock supermax deals, for your stars and the CPU's
 - Trades and a trade wire; stars on losing teams ask out and come cheaper the worse it gets

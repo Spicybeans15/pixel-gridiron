@@ -902,11 +902,14 @@ function offBehaviour(e, P) {
   }
   if (e.role === 'blk') return runBlock(e, P, true);
   if (e.role === 'route') {
-    if (B.state === 'air' && B.tipped && dist(e, { x: B.tx, y: B.ty }) < 8) { moveTo(e, B.tx, B.ty, 1); return; }
-    if (B.state === 'air' && B.target === e) {
+    // chasing the ball: a throw that drifts past the sideline (or end line) doesn't drag him off the field;
+    // he stops at the boundary with his feet in, where a toe-tap catch is still possible
+    const bin = B.state === 'air' ? inField(B.tx, B.ty) : null;
+    if (bin && B.tipped && dist(e, bin) < 8) { moveTo(e, bin.x, bin.y, 1); return; }
+    if (bin && B.target === e) {
       const rem = B.T - B.t;
-      const d = dist(e, { x: B.tx, y: B.ty });
-      if (d / maxSpd(e) < rem + 0.45) { moveTo(e, B.tx, B.ty, 1); return; }
+      const d = dist(e, bin);
+      if (d / maxSpd(e) < rem + 0.45) { moveTo(e, bin.x, bin.y, 1); return; }
     }
     if (carrierActive && P.carrier !== e) {
       if (P.completion && dist(e, P.carrier) > 9) { moveTo(e, P.carrier.x + 3, e.y, 0.55); return; } // too far away to help
@@ -915,6 +918,8 @@ function offBehaviour(e, P) {
     return runRoute(e);
   }
 }
+// the nearest spot to (x, y) a receiver can stand on with both feet in bounds
+function inField(x, y) { return { x: Math.min(x, 109.6), y: clamp(y, 0.3, FIELD_W - 0.3) }; }
 function runRoute(e) {
   if (M.play.t < 0.05) return;
   if (e.ri >= e.pts.length) {
@@ -1068,7 +1073,12 @@ function predictPos(r, T) {
   if (rem > 0 && !r.sit && r.pts.length) {
     const a = r.pts[r.pts.length - 2] || { x: r.homeX, y: r.homeY }, b = r.pts[r.pts.length - 1];
     const dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1;
-    x += dx / n * rem; y += dy / n * rem;
+    let ux = dx / n, uy = dy / n;
+    // like runRoute: near the sideline he stops drifting outward and turns upfield, so lead him there,
+    // not toward a spot out of bounds
+    const edge = uy < 0 ? 2.5 : FIELD_W - 2.5, s = uy ? (edge - y) / uy : Infinity;
+    if (s < rem) { const k = Math.max(0, s); x += ux * k; y += uy * k; rem -= k; uy = 0; ux = Math.sign(ux); }
+    x += ux * rem; y += uy * rem;
   }
   return { x: Math.min(x, X_ENDLINE_IN), y: clamp(y, 0.5, FIELD_W - 0.5) };
 }

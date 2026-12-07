@@ -22,6 +22,7 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 - Contract talks with agent counters, no-trade clauses and incentive packages
 - Trades and a trade wire; stars on losing teams ask out and come cheaper the worse it gets
 - Owner goals, fan happiness, stadium upgrades, rebrands and relocation
+- Sponsors and TV deals: weekly income, posters, banners and field logos in your stadium, your network's logo on the score bug, and an easier time landing free agents and trades
 - Rivalry trophy games, records and record watch, awards, the Hall of Fame and your Ring of Honor
 - A season recap after every season
 

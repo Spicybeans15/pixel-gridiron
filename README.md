@@ -16,6 +16,10 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 - Weather that changes mid-game, instant replays, a highlight reel and photo mode
 - Pre-snap reads and tricks: a safety read (0, 1 or 2 deep), a hard count to draw the defense offsides, and a defender lock that follows the man you pick
 - Mash to escape a sack, slip and tunnel screens, fatigue meters, and a CPU that manages the clock late and punishes constant blitzing
+- Coverage disguises: show one safety look and rotate at the snap (the CPU does it to you too)
+- Special teams: time your jump to block field goals, extra points and punts; muffed punts; squib and pooch kickoffs; icing the kicker; and middle, left-wall or right-wall kick returns
+- Laterals at any time, and a CPU that tries the lateral game on the last play
+- Take control of a blocker on run plays and knock defenders down with a pancake
 
 ## Franchise mode
 
@@ -23,6 +27,11 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 - Weekly game plans, practice, training camp drills and the scouting combine
 - A weekly schedule of practice, film and rest days. Film days break down your next opponent's plays and let you watch tape of them; your defense can then read those plays in the game
 - Contract talks with agent counters, no-trade clauses and incentive packages
+- The franchise tag, contract restructures, 4-year rookie deals with a 5th-year option for first-rounders, and compensatory picks for the free agents you lose
+- A waiver wire for young players cut during the season (the worst teams claim first)
+- Veteran mentors for young players, and position changes
+- A media big board with risers and fallers, plus mock drafts that update all season and get graded after the draft
+- Contract-year players who play harder, and off-field events (charity work, viral moments, distractions and suspensions)
 - Position-based contract incentives that unlock supermax deals, for your stars and the CPU's
 - Trades and a trade wire; stars on losing teams ask out and come cheaper the worse it gets
 - Owner goals, fan happiness, stadium upgrades, rebrands and relocation
@@ -51,6 +60,11 @@ Quick play, exhibition, 2-player, daily challenge, arcade modes and practice, pl
 | Space | Snap, kick · on defense, switch to the player nearest the ball |
 | 1–5 | Throw to a receiver (tap for a bullet, hold for a lob) |
 | X | Throw it away · on defense, strip the ball carrier |
+| P | Lateral to a teammate behind you (QB option plays: pitch) · kickoff: pooch kick |
+| Q | Kickoff: squib kick (O: onside) |
+| N | Before the snap on defense: disguise the coverage |
+| B | Before the snap on a run play: control a blocker (Space when engaged: pancake) |
+| 1–3 | While a kick is in the air: middle, left-wall or right-wall return |
 | Z | Sprint |
 | F / H | Stiff-arm / hurdle |
 | V | Dive |

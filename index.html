@@ -71,6 +71,9 @@ tr.star td:first-child::before { content:'★ '; color:var(--acc); }
 @keyframes splashPulse { from { transform:scale(.92); } to { transform:scale(1.06); } }
 @media (prefers-reduced-motion:reduce) { .splash span { animation:none; } }
 @media (max-width:640px) { .splash { left:6px; top:44px; } }
+.splash.right { left:auto; right:clamp(10px, 6vw, 90px); top:clamp(70px, 17vh, 160px); transform:rotate(17deg); }
+.splash.right span { animation-delay:-.27s; }
+@media (max-width:640px) { .splash.right { left:auto; right:6px; top:70px; } }
 .menu { display:flex; flex-direction:column; gap:14px; min-width:280px; margin-top:12px; }
 .menu .btn { font-size:12px; padding:14px; }
 .blink { animation:blink 1s steps(2) infinite; }
@@ -389,6 +392,7 @@ body { background:radial-gradient(ellipse at top, #1d1546 0%, var(--bg) 60%) fix
   <canvas id="titleCv" width="480" height="270"></canvas>
   <button class="btn sm musicBtn titleMusic" data-act="music">MUSIC ON</button>
   <div class="splash" id="splashTxt" aria-label="Career Mode coming soon"><span>CAREER MODE COMING SOON!</span></div>
+  <div class="splash right" aria-label="New College Mode soon"><span>NEW COLLEGE MODE SOON!</span></div>
   <div class="title-in">
     <canvas id="trophyCv" width="40" height="66" aria-label="Championship trophy"></canvas>
     <div class="logo">PIXEL<span>GRIDIRON</span></div>

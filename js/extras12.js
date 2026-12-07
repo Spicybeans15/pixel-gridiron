@@ -1001,6 +1001,7 @@ TIPS.push(
   'TIP: Think that diving try was a catch? Challenge it from the play-call screen.',
   'TIP: Pick a weekly GAME PLAN before kickoff. Hit the goals for coach XP.',
   'TIP: Paused? Press P for photo mode.',
+  'TIP: Stars on losing teams ask out. The worse their team does, the cheaper they get in a trade.',
 );
 const _x12Help = showHelp;
 showHelp = function () {
@@ -1037,6 +1038,108 @@ if (typeof x8Steps === 'function') {
       return s;
     };
   } catch (e) { }
+}
+
+// =====================================================================
+// 25. STARS ON LOSING TEAMS WANT OUT (and get cheaper the worse it gets)
+// =====================================================================
+// discount 0..0.4 of trade value: kicks in under a .450 record after 3 games, deeper with every loss
+function x12OutDisc(t) {
+  const g = t.w + t.l + (t.t || 0); if (g < 3) return 0;
+  const pct = (t.w + (t.t || 0) / 2) / g; if (pct >= 0.45) return 0;
+  return clamp((0.45 - pct) * 0.85 + (t.l >= 6 ? 0.05 : 0), 0.05, 0.4);
+}
+function x12IsStar(p, t) { return p.ovr >= 84 || (p.ovr >= 80 && t.roster.slice().sort((a, b) => b.ovr - a.ovr).indexOf(p) < 2); }
+function x12OutCheck() {
+  const L = x12L(); if (!L || L.phase !== 'regular') return;
+  for (const t of L.teams) {
+    if (t.id === L.user) continue;
+    const disc = x12OutDisc(t);
+    let n = 0;
+    for (const p of t.roster) {
+      if (p.x12out && (!disc || p.x12out.tid !== t.id)) { delete p.x12out; continue; }
+      if (p.x12out) { p.x12out.d = disc; n++; }
+    }
+    const cap = disc >= 0.25 ? 2 : 1;
+    for (const p of t.roster.slice().sort((a, b) => b.ovr - a.ovr)) {
+      if (n >= cap || !disc) break;
+      if (p.x12out || !x12IsStar(p, t) || p.age >= 34 || tradeIneligible(p)) continue;
+      if (rnd() < 0.05 + disc * 0.5) {
+        n++;
+        p.x12out = { tid: t.id, d: disc, s: L.season, w: L.week };
+        const rec = `${t.w}-${t.l}${t.t ? '-' + t.t : ''}`;
+        L.news.unshift(`REPORT: ${t.abbr} ${p.pos} ${p.fn} ${p.ln} (${p.ovr}) wants out of ${t.city} after a ${rec} start. ${t.abbr} are listening to offers.`);
+        x12Mail(`out-${p.id}-${L.season}`, 'LEAGUE INSIDER', `${p.pos} ${p.fn} ${p.ln} wants out`, `${t.city} are ${rec} and their ${p.ovr} OVR ${p.pos} has asked to be moved. They'll take about ${Math.round(disc * 100)}% less than his usual price, and the worse they do, the cheaper he gets.`, [{ l: 'VIEW PLAYER', act: 'player', id: p.id }], p.ovr >= 88 ? 2 : 1);
+      }
+    }
+  }
+}
+function x12OutPts(p) { return p && p.x12out ? Math.round(p.x12out.d * 28) : 0; }
+const _x12PV = playerValue;
+playerValue = function (p) { return _x12PV.apply(this, arguments) - x12OutPts(p); };
+const _x12Untouch = aiUntouchables;
+aiUntouchables = function (t) { const s = _x12Untouch.apply(this, arguments); for (const p of t.roster) if (p.x12out) s.delete(p.id); return s; };
+const _x12Market = ensureTradeMarket;
+ensureTradeMarket = function () {
+  const L = x12L(), had = L && L.tradeKey;
+  _x12Market.apply(this, arguments);
+  try {
+    if (!L || L.tradeKey === had || !tradeWindowOpen()) return;
+    for (const t of L.teams) {
+      if (t.id === L.user) continue;
+      const out = t.roster.filter(p => p.x12out); if (!out.length) continue;
+      t.block = [...new Set(out.map(p => p.id).concat(t.block || []))].slice(0, 4);
+      t.blockWhy = t.blockWhy || {};
+      for (const p of out) t.blockWhy[p.id] = `Wants out · ${Math.round(p.x12out.d * 100)}% off his usual price`;
+    }
+  } catch (e) { console.warn(e); }
+};
+const _x12Swap = swapPlayers;
+swapPlayers = function (ta, p, tb, q) { for (const x of [p, q]) if (x) delete x.x12out; return _x12Swap.apply(this, arguments); };
+const _x12AW2 = advanceWeek;
+advanceWeek = function () { _x12AW2.apply(this, arguments); try { x12OutCheck(); } catch (e) { console.warn(e); } };
+const _x12PM2 = playerModal;
+playerModal = function (id) {
+  _x12PM2.apply(this, arguments);
+  try {
+    const f = findPlayer(id), top = $('#modal .pm-top');
+    if (f && f.p.x12out && top) top.insertAdjacentHTML('afterend', `<p class="small"><span class="badge r">WANTS OUT</span> ${esc(f.t.abbr)} are ${f.t.w}-${f.t.l} and will take about <b>${Math.round(f.p.x12out.d * 100)}% less</b> to move him.</p>`);
+  } catch (e) { }
+};
+
+// =====================================================================
+// 26. SIM REST OF GAME: the simmed part of the game counts toward player stats
+// =====================================================================
+const _x12SimEnd = simToEnd;
+simToEnd = function () {
+  try { x12SimRestStats(); } catch (e) { console.warn(e); }
+  return _x12SimEnd.apply(this, arguments);
+};
+function x12SimRestStats() {
+  if (!M || !M.T || M.phase === 'final' || M.x12simmed) return;
+  const frac = clamp((Math.max(0, 4 - M.qtr) * M.qlen + M.clock) / (4 * M.qlen), 0, 1);
+  if (frac < 0.01) return;
+  M.x12simmed = true;
+  const H = M.T.home.team, A = M.T.away.team, all = [];
+  for (const t of [H, A]) for (const p of t.roster) all.push(p);
+  const saved = all.map(p => p.stats);
+  for (const p of all) p.stats = {};
+  try {
+    const R = [teamRatings(H), teamRatings(A)], r = simGame(H, A, false, true);
+    simGameStats(H, A, R, r.hs, r.as); // a full game's worth, scaled to the part that was simmed
+    const side = p => H.roster.includes(p) ? 'home' : 'away';
+    const part = v => { const x = v * frac, f = Math.floor(x); return f + (rnd() < x - f ? 1 : 0); };
+    for (const p of all) {
+      for (const k in p.stats) {
+        if (k === 'gp') continue;
+        const v = part(p.stats[k]); if (!v) continue;
+        addStat(p, k, v);
+        const T = M.ts[side(p)];
+        if (k === 'pyds') { T.pyds += v; T.yds += v; } else if (k === 'rush') { T.ryds += v; T.yds += v; }
+        else if (k === 'sack') M.ts[other(side(p))].sacks += v;
+      }
+    }
+  } finally { all.forEach((p, i) => { p.stats = saved[i]; }); }
 }
 
 // =====================================================================

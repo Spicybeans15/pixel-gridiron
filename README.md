@@ -68,7 +68,7 @@ Quick play, exhibition, 2-player, daily challenge, arcade modes and practice, pl
 | Z | Sprint |
 | F / H | Stiff-arm / hurdle |
 | V | Dive |
-| J | Jump for the ball (on defense) |
+| J | Jump for the ball: high-point a catch on offense, jump the route on defense |
 | C | Camera angle |
 | Esc | Pause (P while paused: photo mode) |
 

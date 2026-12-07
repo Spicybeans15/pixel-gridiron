@@ -417,7 +417,7 @@ function x9RushMeter(u) {
   if (!u.x9R) u.x9R = { t0: M.time };
   const per = 1.05, ph = ((M.time - u.x9R.t0) / per) % 1, pos = ph < 0.5 ? ph * 2 : 2 - ph * 2;
   const tr = typeof x7Tr === 'function' ? x7Tr(u.p) : [];
-  const w = clamp(0.12 + (A(u, 'prs') - 65) * 0.002 + (tr.includes('rsh') || tr.includes('blz') ? 0.07 : 0) + (tr.includes('stp') ? 0.03 : 0), 0.08, 0.32);
+  const w = clamp(0.17 + (A(u, 'prs') - 65) * 0.002 + (tr.includes('rsh') || tr.includes('blz') ? 0.07 : 0) + (tr.includes('stp') ? 0.03 : 0), 0.13, 0.37); // green zone, a bit wider than it used to be
   return { pos, w, c: 0.5 };
 }
 function x9RushMove(u) {

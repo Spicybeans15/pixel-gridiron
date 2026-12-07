@@ -14,6 +14,8 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 - Defensive ball skills: time a jump for the pick, or strip the ball carrier
 - Momentum, clutch moments, "on fire" drives and TD celebrations (watch out for flags)
 - Weather that changes mid-game, instant replays, a highlight reel and photo mode
+- Pre-snap reads and tricks: a safety read (0, 1 or 2 deep), a hard count to draw the defense offsides, and a defender lock that follows the man you pick
+- Mash to escape a sack, slip and tunnel screens, fatigue meters, and a CPU that manages the clock late and punishes constant blitzing
 
 ## Franchise mode
 
@@ -31,7 +33,15 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 
 ## Other modes
 
-Quick play, exhibition, 2-player, daily challenge, arcade modes and practice.
+Quick play, exhibition, 2-player, daily challenge, arcade modes and practice, plus:
+
+- **Tournament:** a 4- or 8-team single-elimination cup with a bracket
+- **Fantasy draft:** take turns with a CPU GM drafting starters from every team, then play each other
+- **My teams:** create up to 4 teams of your own for tournaments and quick games
+- **Skills challenge:** playable QB accuracy and 40-yard dash, plus the kicking challenge
+- **Classic games:** close, rivalry and playoff franchise games are saved; replay them or just the 4th quarter
+- **Records and shop:** single-game records for every mode, and coins that buy turf colors and footballs
+- **Online leaderboard:** post your daily challenge score with a free account (email and password). See `ONLINE_SETUP.md` to turn it on
 
 ## Controls
 
@@ -68,3 +78,4 @@ python -m http.server 8765
 - `js/`: game code (`engine.js` gameplay, `render.js` graphics, `league.js` and `features.js` franchise, `ui.js` menus, `extras*.js` feature packs, `version.js`)
 - `audio/`: crowd sound
 - `tools/bump-version.ps1`: raises the version number before each release
+- `js/online-config.js` and `ONLINE_SETUP.md`: connecting the online leaderboard

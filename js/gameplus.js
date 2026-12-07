@@ -642,31 +642,49 @@ function cycleAngle() {
   const nx = CAM_ANGLES[(i + 1) % CAM_ANGLES.length];
   GSET.angle = nx[0]; saveGset(); toastIf('CAMERA: ' + nx[1]);
 }
-let _camBuf = null;
-function camPost(ctx) {
+// how many screen pixels per game pixel the on-screen canvas uses: matches the real display size
+function camScale(cv) {
+  const r = (cv.clientWidth || VIEW_W) * (window.devicePixelRatio || 1) / VIEW_W;
+  return clamp(Math.round(r), 2, 6);
+}
+// src: the finished 480x270 scene. out: the on-screen canvas, which gets the zoomed, tilted view at
+// full screen resolution, then is left scaled so later graphics can keep using 480x270 coordinates.
+function camPost(src, out) {
+  if (!out || out === src) out = src;
+  const cv = out.canvas, S = out === src ? 1 : camScale(cv);
+  if (out !== src && (cv.width !== VIEW_W * S || cv.height !== VIEW_H * S)) { cv.width = VIEW_W * S; cv.height = VIEW_H * S; }
   const z = M.zoom || 1, sh = GSET.shake ? (M.shake || 0) : 0, tilt = CAM_TILT[GSET.angle] || 0;
-  if (z < 1.005 && sh < 0.03 && !tilt) return;
-  if (!_camBuf) { _camBuf = document.createElement('canvas'); _camBuf.width = VIEW_W; _camBuf.height = VIEW_H; }
-  const b = _camBuf.getContext('2d');
-  b.clearRect(0, 0, VIEW_W, VIEW_H); b.drawImage(ctx.canvas, 0, 0);
+  out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = false;
+  const OW = VIEW_W * S, OH = VIEW_H * S;
   const zz = Math.max(z, sh > 0.03 ? 1.03 : 1);
   const w = VIEW_W / zz, h = VIEW_H / zz;
   const F = M.camF || { x: VIEW_W / 2, y: VIEW_H / 2 };
   let x0 = clamp(F.x - w / 2, 0, VIEW_W - w), y0 = clamp(F.y - h * 0.55, 0, VIEW_H - h);
   if (sh > 0.03) { x0 = clamp(x0 + (rnd() - 0.5) * sh * 7, 0, VIEW_W - w); y0 = clamp(y0 + (rnd() - 0.5) * sh * 5, 0, VIEW_H - h); }
-  ctx.imageSmoothingEnabled = false;
-  if (!tilt) { ctx.drawImage(_camBuf, Math.round(x0), Math.round(y0), w, h, 0, 0, VIEW_W, VIEW_H); return; }
+  // snap the view to whole screen pixels so the picture doesn't shimmer as the camera glides
+  const px = 1 / (S * zz); x0 = Math.round(x0 / px) * px; y0 = Math.round(y0 / px) * px;
+  const img = src.canvas;
+  if (!tilt) {
+    if (out !== src || zz > 1.005) out.drawImage(img, x0, y0, w, h, 0, 0, OW, OH);
+    out.setTransform(S, 0, 0, S, 0, 0); return;
+  }
   // sideline angle: redraw row by row. Rows near the camera (bottom) are stretched and widened,
   // far rows (top) are squeezed, so yard lines fan out toward you like a tilted broadcast shot.
+  // Rows are drawn at screen resolution, so the stretch is smooth instead of doubling whole pixels.
+  let buf = img;
+  if (out === src) { if (!_camBuf) { _camBuf = document.createElement('canvas'); _camBuf.width = VIEW_W; _camBuf.height = VIEW_H; } const b = _camBuf.getContext('2d'); b.clearRect(0, 0, VIEW_W, VIEW_H); b.drawImage(img, 0, 0); buf = _camBuf; }
   const cx = x0 + w / 2; // every row narrows about the same centre, so yard lines stay straight
-  for (let y = 0; y < VIEW_H; y++) {
-    const v = (y + 0.5) / VIEW_H;
+  const step = Math.max(1, Math.floor(S / 2));
+  for (let y = 0; y < OH; y += step) {
+    const v = (y + step / 2) / OH;
     const vs = (1 - tilt) * v + tilt * (1 - (1 - v) * (1 - v));
     const sc = 1 + tilt * 0.55 * v, sw = w / sc; // width grows linearly down the screen, so yard lines stay straight
     const sx0 = clamp(cx - sw / 2, x0, x0 + w - sw);
-    ctx.drawImage(_camBuf, sx0, Math.min(VIEW_H - 1, Math.floor(y0 + vs * h)), sw, 1, 0, y, VIEW_W, 1);
+    out.drawImage(buf, sx0, Math.min(VIEW_H - 1, Math.floor(y0 + vs * h)), sw, 1, 0, y, OW, step);
   }
+  out.setTransform(S, 0, 0, S, 0, 0);
 }
+let _camBuf = null;
 
 // ---------------- field dressing: torn turf, snow cover, rain sheen ----------------
 function addDivot(x, y, n) {

@@ -2282,7 +2282,16 @@ function animate(e, dt) {
 }
 
 // ---------------- rendering ----------------
-function renderMatch(ctx) {
+// The scene is drawn at 480x270 into an offscreen canvas. camPost then zooms and tilts it into the
+// on-screen canvas, which is sized to the screen's real pixels, so zoomed and sideline views keep
+// even, crisp pixels. Graphics drawn after camPost use the same 480x270 coordinates, scaled up.
+let _sceneCv = null;
+function sceneCtx() {
+  if (!_sceneCv) { _sceneCv = document.createElement('canvas'); _sceneCv.width = VIEW_W; _sceneCv.height = VIEW_H; }
+  return _sceneCv.getContext('2d');
+}
+function renderMatch(out) {
+  let ctx = sceneCtx();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
   CAMY = Math.round(M.camY || 0);
@@ -2357,7 +2366,7 @@ function renderMatch(ctx) {
   drawWeather(ctx);
   drawGrade(ctx);
   // broadcast camera: zoom / shake the finished scene; graphics below sit on top, unzoomed
-  camPost(ctx);
+  camPost(ctx, out); ctx = out;
   drawScoreBug(ctx);
   drawCard(ctx, M.paused ? 0 : (M._rdt || 1 / 60));
   // banner

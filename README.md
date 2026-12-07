@@ -2,7 +2,7 @@
 
 **8-bit pro football with a full franchise mode, in your browser.**
 
-▶ **Play it:** https://mjorocks2012-code.github.io/pixel-gridiron/
+▶ **Play it:** https://spicybeans15.github.io/pixel-gridiron/
 
 No install, no build step: it's plain HTML and JavaScript, so it runs in any modern browser on desktop. A controller works too.
 

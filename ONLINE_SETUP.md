@@ -9,9 +9,11 @@ says it isn't connected.
 
 1. Sign up at https://supabase.com and click **New project**. Any name and region; pick a
    strong database password (you won't need it in the game).
-2. When it's ready, open **Project Settings → API** and copy:
-   - the **Project URL** (looks like `https://abcdefghijkl.supabase.co`)
-   - the **anon public** key (a long string starting `eyJ...`)
+2. When it's ready, open **Project Settings** and copy:
+   - the **Project URL** (under **Data API**; looks like `https://abcdefghijkl.supabase.co`)
+   - the **publishable** key (under **API Keys**; starts with `sb_publishable_`). Older projects
+     show a **legacy anon** key starting `eyJ...` instead; that works too.
+   - Never use the **secret** or **service_role** key in the game.
 
 ## 2. Create the scores table
 
@@ -56,11 +58,11 @@ Edit `js/online-config.js`:
 ```js
 window.PG_ONLINE = {
   url: 'https://abcdefghijkl.supabase.co',
-  anonKey: 'eyJ...',
+  anonKey: 'sb_publishable_...',
 };
 ```
 
-Commit and push. The anon key is designed to be public; the row-level security rules
+Commit and push. The publishable (anon) key is designed to be public; the row-level security rules
 above are what protect the data. **Never** put the `service_role` key in the game.
 
 ## Notes

@@ -10,9 +10,11 @@ function x17Sess() { return xLoad(X17K.sess, null); }
 function x17SetSess(s) { if (s) xSave(X17K.sess, s); else { try { localStorage.removeItem(X17K.sess); } catch (e) { } } }
 async function x17Api(path, { method = 'GET', body, auth = true, prefer } = {}) {
   const C = x17Cfg(); if (!C) throw new Error('The leaderboard is not set up.');
-  let tok = C.key;
-  if (auth) { const s = await x17Fresh(); if (s) tok = s.access_token; }
-  const h = { apikey: C.key, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
+  // the project key goes in apikey; Authorization carries only a signed-in player's token
+  // (works with both the legacy "anon" key and the newer "publishable" keys)
+  const h = { apikey: C.key, 'Content-Type': 'application/json' };
+  const tok = auth === true ? ((await x17Fresh()) || {}).access_token : typeof auth === 'string' ? auth : null;
+  if (tok) h.Authorization = 'Bearer ' + tok;
   if (prefer) h.Prefer = prefer;
   const r = await fetch(C.url + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
@@ -141,6 +143,29 @@ async function x17Do(fn) {
   } catch (e) { return x17Board({ t: e.message, bad: true }); }
 }
 
+// links from Supabase emails come back to the game with a session in the URL:
+// a confirmation link signs the player in; a password-reset link asks for a new password
+async function x17FromLink() {
+  const h = location.hash || ''; if (!/access_token=/.test(h) || !x17Cfg()) return;
+  const q = new URLSearchParams(h.slice(1)), tok = q.get('access_token'), type = q.get('type');
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  try {
+    const u = await x17Api('/auth/v1/user', { auth: tok });
+    x17Keep({ access_token: tok, refresh_token: q.get('refresh_token'), expires_in: +q.get('expires_in') || 3600, user: u });
+    if (type === 'recovery') {
+      modal(`<h2>SET A NEW PASSWORD</h2><div class="x17acct"><form onsubmit="return false"><label>New password (8+ characters)</label><input id="x17New" type="password" autocomplete="new-password" maxlength="72">
+        <div class="center"><button class="btn" data-act="x17SetPw">SAVE PASSWORD</button></div></form></div>`);
+    } else x17Board({ t: 'Email confirmed. You\'re signed in.' });
+  } catch (e) { setTimeout(() => toast('That link has expired. Ask for a new one from the leaderboard.', true), 800); }
+}
+async function x17SetPw() {
+  const pw = ($('#x17New') || {}).value || '';
+  if (pw.length < 8) return toast('Use at least 8 characters.', true);
+  try { await x17Api('/auth/v1/user', { method: 'PUT', body: { password: pw } }); x17Board({ t: 'Password changed. You\'re signed in.' }); }
+  catch (e) { toast(e.message, true); }
+}
+setTimeout(x17FromLink, 600);
+
 // the daily challenge screen links to the leaderboard
 const _x17DailyM = xDailyModal;
 xDailyModal = function () {
@@ -154,7 +179,7 @@ document.addEventListener('click', (ev) => {
     x17In: () => x17Do('in'), x17Up: () => x17Do('up'), x17Forgot: () => x17Do('forgot'),
     x17Out: async () => { await x17SignOut(); x17Board({ t: 'Signed out.' }); },
     x17Post: async () => { await x17PostBest(false); x17Board(); },
-    x17Daily: () => xDailyModal(),
+    x17Daily: () => xDailyModal(), x17SetPw: () => x17SetPw(),
   };
   if (acts[d.act]) { ev.stopPropagation(); ev.preventDefault(); try { SFX.init(); SFX.click(); } catch (e) { } acts[d.act](); }
 }, true);

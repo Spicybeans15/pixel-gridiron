@@ -417,8 +417,83 @@ renderMatch = function (ctx) {
   return r;
 };
 
+// ---------- CPU teams use supermax contracts too ----------
+// CPU stars get the same position-based incentives your players do. Hit every one and the CPU team
+// decides after the playoffs: pay him (if the cap allows and he's worth it) or say no, and a snubbed
+// star may demand a trade and land on the trade block.
+function x13CpuIncSweep() {
+  const L = window.LEAGUE; if (!L || !L.teams || typeof x7AttachInc !== 'function') return;
+  const key = L.season + ':' + L.phase; if (L.x13incK === key) return; L.x13incK = key;
+  for (const t of L.teams) {
+    if (t.id === L.user) continue;
+    for (const p of t.roster.concat(psOf(t), t.ir || [])) {
+      const c = p.contract;
+      if (!c || c.inc || c.smaxed || c.yrs < 1 || p.ovr < 75 || (p.rookie && p.exp === 0)) continue;
+      x7AttachInc(p, c);
+    }
+  }
+}
+// new deals CPU teams sign come with incentives, like yours
+const _x13Sign2 = signPlayer;
+signPlayer = function (t, p, contract) {
+  const r = _x13Sign2.apply(this, arguments);
+  try { const L = window.LEAGUE; if (L && t && t.id !== L.user && contract && !(p.rookie && p.exp === 0)) x7AttachInc(p, contract); } catch (e) { }
+  return r;
+};
+function x13CpuEvalInc() {
+  const L = window.LEAGUE; if (!L || !L.teams) return;
+  const signed = [], snub = [];
+  for (const t of L.teams) {
+    if (t.id === L.user) continue;
+    for (const p of t.roster.concat(psOf(t), t.ir || [])) {
+      const c = p.contract; if (!c || !c.inc || c.smaxed || c.incEv === L.season) continue;
+      c.incEv = L.season;
+      const r = x7IncRes(p, c); if (!r.length || !r.every(x => x.ok)) continue;
+      ensureMor(p);
+      const amt = c.smax, now = p.ext ? p.ext.sal : (c.yrs > 1 ? c.sal : 0);
+      const fits = nextYearCommit(t, amt) - now <= capFor(L.season + 1);
+      const worth = p.age <= 31 || p.ovr >= 82;
+      if (fits && worth && rnd() < 0.85) {
+        const x = makeContract(amt, 5, 0.8); x.smaxed = true;
+        p.ext = x; p.noNeg = false; p.mor = Math.min(100, p.mor + 25);
+        if (p.tradeReq && p.tradeReq.kind === 'money') delete p.tradeReq;
+        signed.push(p); L.news.unshift(`${t.abbr} gave ${p.pos} ${p.fn} ${p.ln} a SUPERMAX after he hit every incentive: 5 yrs, ${money(amt)}/yr.`);
+      } else {
+        p.mor = Math.max(0, p.mor - 28);
+        if (!p.tradeReq && rnd() < 0.45) {
+          p.tradeReq = { reason: 'They promised me a supermax if I hit my numbers. I did.', kind: 'money', season: L.season, week: L.week };
+          t.block = [...new Set([p.id].concat(t.block || []))].slice(0, 4);
+          L.news.unshift(`${t.abbr} ${p.pos} ${p.fn} ${p.ln} demands a trade after the team refused his earned SUPERMAX (${money(amt)}/yr).`);
+        } else L.news.unshift(`${t.abbr} said no to ${p.pos} ${p.fn} ${p.ln}'s earned SUPERMAX (${money(amt)}/yr). He is not happy.`);
+        snub.push(p);
+      }
+    }
+  }
+  return { signed, snub };
+}
+const _x13Adv = advancePlayoffRound;
+advancePlayoffRound = function () {
+  const L = window.LEAGUE, before = L && L.phase;
+  const r = _x13Adv.apply(this, arguments);
+  try { if (before === 'playoffs' && L.phase === 'resign') x13CpuEvalInc(); } catch (e) { console.warn(e); }
+  return r;
+};
+const _x13HubRender2 = Hub.render;
+Hub.render = function () { try { x13CpuIncSweep(); } catch (e) { } return _x13HubRender2.apply(this, arguments); };
+// CPU players' cards show their incentives and supermax too
+const _x13PM = playerModal;
+playerModal = function (id) {
+  _x13PM.apply(this, arguments);
+  try {
+    const f = findPlayer(id); if (!f || !f.t || f.t.id === LEAGUE.user) return;
+    const c = f.p.contract, top = $('#modal .pm-top');
+    if (top && c && (c.inc || c.smaxed || (f.p.ext && f.p.ext.smaxed))) top.insertAdjacentHTML('afterend', x7IncHtml(f.p));
+  } catch (e) { }
+};
+
 // ---------- help, tips, style ----------
-TIPS.push('TIP: Sign sponsors and a TV deal on the OWNER page. They pay every week and help you land free agents and trades.');
+TIPS.push('TIP: Sign sponsors and a TV deal on the OWNER page. They pay every week and help you land free agents and trades.',
+  'TIP: CPU stars earn supermax deals too. When a team refuses one, the player may demand a trade. Watch the trade block.');
 const _x13Help = showHelp;
 showHelp = function () {
   _x13Help.apply(this, arguments);

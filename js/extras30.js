@@ -517,7 +517,7 @@ function x30OffHtml(W) {
     const ps = L.map(x => ({ x, p: u.roster.find(p => p.id === x.id) })).filter(o => o.p);
     return `<div class="panel x30next"><h3>PLAYERS LEAVING</h3>
       <table class="tbl"><tr><th>NAME</th><th>POS</th><th>OVR</th><th></th></tr>${ps.map(({ x, p }) => `<tr><td>${esc(p.fn)} ${esc(p.ln)}</td><td>${p.pos}</td><td class="${ovrCls(p.ovr)}">${p.ovr}</td><td class="small">${x.why}</td></tr>`).join('') || '<tr><td>Nobody.</td></tr>'}</table>
-      ${W.sent ? `<p class="pos">Sent ${W.sent} players to the draft class in franchise slot ${W.sentSlot}.</p>` : `<p class="small">Send the ones with OVR 58+ to the pro draft class in one of your Franchise saves:</p><div class="center">${[1, 2, 3].map(n => { const m = slotsMeta()[n]; return m ? `<button class="btn xs" data-act="x30Send" data-n="${n}">SLOT ${n}: ${esc(m.abbr || 'FRANCHISE')}</button>` : ''; }).join('') || '<span class="muted">No franchise saves yet.</span>'}</div>`}
+      ${W.sent ? `<p class="pos">Sent ${W.sent} players to the draft class in franchise slot ${W.sentSlot}.</p>` : `<p class="small">Send the ones with OVR 58+ to the pro draft class in one of your Franchise saves:</p><div class="center">${slotNums().map(n => { const m = slotsMeta()[n]; return m ? `<button class="btn xs" data-act="x30Send" data-n="${n}">SLOT ${n}: ${esc(m.abbr || 'FRANCHISE')}</button>` : ''; }).join('') || '<span class="muted">No franchise saves yet.</span>'}</div>`}
       <div class="center"><button class="btn big" data-act="x30Off" data-s="signing">NEXT: SIGNING DAY ▶</button></div></div>`;
   }
   if (s === 'signing') {

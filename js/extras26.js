@@ -37,6 +37,7 @@ xSave = function (k, v) {
 // franchise saves get the same treatment
 const _x26LSset = LS.set;
 LS.set = function (k, v) {
+  if (LS_DB.db && LS_BIG(k)) return _x26LSset.call(LS, k, v); // big saves go to IndexedDB, which has room
   if (x26TrySet(k, v)) return true;
   while (x26MakeRoom()) if (x26TrySet(k, v)) return true;
   return _x26LSset.call(LS, k, v);

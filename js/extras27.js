@@ -15,7 +15,10 @@ function x27SetMeta(n, meta) { const m = slotsMeta(); if (meta) m[n] = meta; els
 
 let _x27Busy = false, _x27Again = false, _x27Status = '', _x27Quiet = false;
 // one pass over all three slots
+// the online table holds slots 1-3; slots 4 and up stay on this device
+const X27_CLOUD = 3;
 async function x27Sync(why) {
+  await LS.ready;
   if (!x27On()) return;
   if (_x27Busy) { _x27Again = true; return; }
   _x27Busy = true; let pulled = 0, pushed = 0, removed = 0;
@@ -26,7 +29,7 @@ async function x27Sync(why) {
     const R = {}; for (const r of rows) R[r.slot] = r;
     // never replace the franchise you're in the middle of; on the title screen nothing is open
     const L = window.LEAGUE, open = !xOn('#title') && L ? L.slot : 0;
-    for (let n = 1; n <= SAVE_SLOTS; n++) {
+    for (let n = 1; n <= X27_CLOUD; n++) {
       const data = LS.get(slotKey(n)), m = x27Meta()[n], r = R[n];
       let mine = data ? ((m && m.saved) || 0) : 0;
       const theirs = r ? +r.saved || 0 : 0;
@@ -47,7 +50,7 @@ async function x27Sync(why) {
       else if (theirs > mine && open !== n) { await x27Pull(s, n); pulled++; }
     }
     xSave(X27K, S);
-    const here = [1, 2, 3].filter(n => LS.get(slotKey(n))).length;
+    const here = slotNums().filter(n => n <= X27_CLOUD && LS.get(slotKey(n))).length;
     const acct = (await x17Api(`/rest/v1/franchise_saves?select=slot&deleted=eq.false&user_id=eq.${s.id}`) || []).length;
     const fr = k => k + (k === 1 ? ' franchise' : ' franchises');
     _x27Status = `Synced ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · ${fr(here)} on this device · ${fr(acct)} in your account`;
@@ -115,7 +118,7 @@ setTimeout(() => x27Sync(), 3000);
 function x27Badge() {
   const el = $('#x27b'); if (!el) return;
   el.innerHTML = x27On()
-    ? `<span class="pos">✓ CLOUD SAVES ON</span> <span class="muted">${esc(_x27Busy ? 'Syncing...' : _x27Status || 'Your franchises sync to your account.')}</span> <button class="btn xs" data-act="x27Now">SYNC NOW</button>`
+    ? `<span class="pos">✓ CLOUD SAVES ON</span> <span class="muted">${esc(_x27Busy ? 'Syncing...' : _x27Status || 'Franchise slots 1-3 sync to your account. Slots 4-10 stay on this device.')}</span> <button class="btn xs" data-act="x27Now">SYNC NOW</button>`
     : `<span class="muted">Sign in or make a free account to keep these franchises in your online account and play them on any device.</span> <button class="btn xs" data-act="x28Acct">SIGN IN</button>`;
 }
 const _x27Saves = savesModal;

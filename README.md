@@ -65,6 +65,10 @@ Press **★ CAREER MODE** on the title screen and create one athlete: name, numb
 - **The draft:** declare after your junior year, run the combine and get drafted by one of the 32 franchise teams. Link one of your franchise saves when you create the athlete and that league's teams do the drafting: he joins the roster with a rookie contract and plays on in Franchise Mode. You can also take over the team that drafted you. With no franchise save, a fresh league is made for him.
 - **Retire and coach:** take your name into College Mode. Your alma mater has a job waiting.
 
+## Save slots
+
+Franchise and Commissioner games share 10 save slots. Career Mode and College Mode have 5 slots each. Saves are kept in the browser's IndexedDB storage, which has room for all of them; saves from older versions move there automatically. Export a franchise to keep a copy outside the browser.
+
 ## College Mode
 
 Press **★ COLLEGE MODE** to be a college head coach. New coaches only get offers from small programs, or you can take the Rebuild Challenge with the worst team in the country. Recruit high school prospects with calls, home visits and scholarship offers, hit your athletic director's goals to keep your job, upgrade facilities, and win to raise your program's prestige. If you get fired, smaller schools give you a fresh start. When your players leave for the pros, you can send them into a franchise save's draft class.
@@ -113,7 +117,7 @@ Saves live in your browser's local storage. Use **SAVES** in the menu to back up
 
 Your career record, titles and achievements are kept separately from franchises, so ending or deleting a franchise never erases them. Franchise championships count toward your career titles whether you play, watch or sim the title game. Sign in on the **LEADERBOARD** and they're backed up to your online account too.
 
-**Cloud saves:** while you're signed in, your three franchise slots sync to your account as well. Sign in on another device and the same franchises are there. The newest copy of each slot wins, and the copy it replaces is kept as that slot's backup.
+**Cloud saves:** while you're signed in, franchise slots 1-3 sync to your account as well. Sign in on another device and the same franchises are there. The newest copy of each slot wins, and the copy it replaces is kept as that slot's backup.
 
 ## Running locally
 

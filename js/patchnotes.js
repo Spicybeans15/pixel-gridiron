@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 79, d: '2026-12-08', t: 'More save slots', items: [
+    'Franchise and Commissioner games now have 10 save slots instead of 3.',
+    'Career Mode and College Mode each have 5 save slots: play several athletes and several coaches at once.',
+    'Saves now use the browser\'s bigger IndexedDB storage, so a full set of slots no longer runs out of room. Your existing saves move over automatically.',
+    'Cloud saves still sync franchise slots 1-3 to your account.',
+  ] },
   { v: 78, d: '2026-12-08', t: 'Career Mode and College Mode', items: [
     'CAREER MODE is here: create one athlete and play Senior Night, pick a college on recruiting day, then play college seasons with a weekly energy plan, coach trust, skill points, abilities, NIL deals and awards.',
     'Declare for the draft, run the combine, and get drafted by one of the 32 teams in your own franchise save (or a fresh league). He joins the roster with a rookie deal and plays on in Franchise Mode.',

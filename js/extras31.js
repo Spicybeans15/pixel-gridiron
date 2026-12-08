@@ -98,7 +98,7 @@ function x31Art(kind, C) {
 // ---------------------------------------------------------------------
 function x31CreateModal() {
   const m = slotsMeta();
-  const link = [1, 2, 3].map(n => m[n] ? `<option value="${n}">FRANCHISE SLOT ${n}: ${esc(m[n].abbr || '')} ${esc(m[n].name || 'SAVE')} · ${m[n].season || ''}${m[n].commish ? ' · COMMISSIONER' : ''}</option>` : '').join('');
+  const link = slotNums().map(n => m[n] ? `<option value="${n}">FRANCHISE SLOT ${n}: ${esc(m[n].abbr || '')} ${esc(m[n].name || 'SAVE')} · ${m[n].season || ''}${m[n].commish ? ' · COMMISSIONER' : ''}</option>` : '').join('');
   modal(`<h2>★ CAREER MODE · CREATE YOUR ATHLETE</h2><p class="small">From Senior Night to the pros. Your pro career happens in the league from one of your franchise saves.</p>
     <div class="x30form"><label>FIRST NAME<input id="x31fn" value="Jesse" maxlength="14"></label><label>LAST NAME<input id="x31ln" value="Carter" maxlength="16"></label>
     <label>NUMBER<input id="x31num" type="number" value="7" min="0" max="99"></label>
@@ -526,7 +526,7 @@ async function x31SignPro() {
 function x31PickSlot() {
   const m = slotsMeta();
   modal(`<h2>WHERE SHOULD YOUR PRO CAREER BE SAVED?</h2><p>Every franchise slot is in use. Pick one to replace with the league that drafted you.</p>
-    <div class="center">${[1, 2, 3].map(n => `<button class="btn danger" data-act="x31Slot" data-n="${n}">REPLACE SLOT ${n}: ${esc((m[n] || {}).abbr || '?')}</button>`).join('')}</div>`);
+    <div class="center">${slotNums().map(n => `<button class="btn danger" data-act="x31Slot" data-n="${n}">REPLACE SLOT ${n}: ${esc((m[n] || {}).abbr || '?')}</button>`).join('')}</div>`);
 }
 function x31ProHtml(C) {
   const P = C.pro, me = x31Me();

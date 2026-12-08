@@ -1330,14 +1330,57 @@ function startNewSeason() {
 // several franchises plus a backup of each fit in the browser's storage. Slot 1 uses the
 // original key, so saves from before slots existed load as slot 1. Each slot keeps a
 // rolling backup of the previous week, and any save can be exported to a file / code.
-const SAVE_KEY = 'pixelGridiron.franchise.v1', SLOT_META = 'pixelGridiron.slots', SAVE_SLOTS = 3;
+const SAVE_KEY = 'pixelGridiron.franchise.v1', SLOT_META = 'pixelGridiron.slots', SAVE_SLOTS = 10;
+function slotNums() { const a = []; for (let n = 1; n <= SAVE_SLOTS; n++) a.push(n); return a; }
 function slotKey(n) { return n === 1 ? SAVE_KEY : SAVE_KEY + '.s' + n; }
 function bakKey(n) { return slotKey(n) + '.bak'; }
+// Franchise, College Mode and Career Mode saves (and their backups) are big, so they live in IndexedDB,
+// which holds hundreds of MB. localStorage only holds about 5 MB: enough for 2 or 3 franchises.
+// Big saves are kept in memory too, so reads stay synchronous. Settings and other small things stay in localStorage.
+const LS_BIG = k => /^pixelGridiron\.(franchise|college|career)\.v1/.test(k);
+const LS_DB = { mem: new Map(), db: null };
+function lsDbDo(mode, fn) {
+  const db = LS_DB.db; if (!db) return;
+  try { const tx = db.transaction('saves', mode); fn(tx.objectStore('saves')); tx.onerror = () => console.warn('save failed', tx.error); } catch (e) { console.warn('save failed', e); }
+}
 const LS = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { console.warn('save failed', e); return false; } },
-  del(k) { try { localStorage.removeItem(k); } catch (e) { } },
+  get(k) {
+    if (LS_DB.db && LS_BIG(k)) return LS_DB.mem.has(k) ? LS_DB.mem.get(k) : null;
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  },
+  set(k, v) {
+    if (LS_DB.db && LS_BIG(k)) { LS_DB.mem.set(k, v); lsDbDo('readwrite', st => st.put(v, k)); try { localStorage.removeItem(k); } catch (e) { } return true; }
+    try { localStorage.setItem(k, v); return true; } catch (e) { console.warn('save failed', e); return false; }
+  },
+  del(k) {
+    if (LS_BIG(k)) { LS_DB.mem.delete(k); lsDbDo('readwrite', st => st.delete(k)); }
+    try { localStorage.removeItem(k); } catch (e) { }
+  },
 };
+// opens the save database, loads every save into memory and moves old localStorage saves into it
+LS.ready = new Promise(res => {
+  let req; try { req = indexedDB.open('pixelGridiron', 1); } catch (e) { return res(false); }
+  req.onupgradeneeded = () => req.result.createObjectStore('saves');
+  req.onerror = req.onblocked = () => res(false);
+  req.onsuccess = () => {
+    const db = req.result, mem = LS_DB.mem;
+    try {
+      const tx = db.transaction('saves', 'readwrite'), st = tx.objectStore('saves');
+      const cur = st.openCursor();
+      cur.onsuccess = () => {
+        const c = cur.result; if (c) { mem.set(c.key, c.value); c.continue(); return; }
+        // anything still in localStorage is newer (old saves, or saves made while this was loading)
+        const old = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (LS_BIG(k)) old.push(k); } } catch (e) { }
+        for (const k of old) { const v = localStorage.getItem(k); mem.set(k, v); st.put(v, k); }
+        tx.oncomplete = () => { for (const k of old) try { localStorage.removeItem(k); } catch (e) { } };
+        LS_DB.db = db; res(true);
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+        try { const b = document.getElementById('btnContinue'); if (b) b.style.display = hasSave() ? '' : 'none'; } catch (e) { }
+      };
+      cur.onerror = () => res(false);
+    } catch (e) { res(false); }
+  };
+});
 async function gzEncode(str) {
   if (typeof CompressionStream === 'undefined') return str;
   const buf = await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
@@ -1384,6 +1427,7 @@ async function parseSave(s) {
   return L;
 }
 async function loadLeague(slot, fromBackup) {
+  await LS.ready;
   slot = slot || 1;
   try {
     const L = await parseSave(LS.get(fromBackup ? bakKey(slot) : slotKey(slot))); if (!L) return null;

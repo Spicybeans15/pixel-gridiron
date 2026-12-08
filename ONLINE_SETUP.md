@@ -66,6 +66,12 @@ alter table public.arcade_scores enable row level security;
 create policy "read arcade"        on public.arcade_scores for select using (true);
 create policy "insert own arcade"  on public.arcade_scores for insert with check (auth.uid() = user_id);
 create policy "update own arcade"  on public.arcade_scores for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- newer projects don't open new tables to the API by default: let everyone read,
+-- and signed-in players add and update (the policies above still limit them to their own rows)
+grant select on public.daily_scores, public.arcade_scores to anon, authenticated;
+grant insert, update on public.daily_scores, public.arcade_scores to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
 ```
 
 Already set up the daily board before? Run only the `arcade_scores` part (from

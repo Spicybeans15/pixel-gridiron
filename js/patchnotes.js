@@ -2,6 +2,9 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 71, d: '2026-12-07', t: 'Leaderboards are live', items: [
+    'The online leaderboards are switched on. Open LEADERBOARD (in ARCADE MODES or on the daily challenge), create a free account, and your bests post on their own.',
+  ] },
   { v: 70, d: '2026-12-07', t: 'Online leaderboards', items: [
     'The LEADERBOARD now has a tab for every arcade mode: Red Zone Rush, Hail Mary, the two-minute drill, kicking, QB accuracy, the 40-yard dash and franchise titles, next to the daily challenge.',
     'Sign in once with a free account and your new bests post on their own after each game. Bests you already earned on this device post the first time you sign in.',

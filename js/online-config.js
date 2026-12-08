@@ -4,6 +4,6 @@
 // That key is meant to be public: the database's
 // row-level security rules (in ONLINE_SETUP.md) are what protect the data.
 window.PG_ONLINE = {
-  url: '',      // e.g. 'https://abcdefghijkl.supabase.co'
-  anonKey: '',  // starts with sb_publishable_ (or eyJ... on older projects); NEVER the secret/service_role key
+  url: 'https://lbgfkgideoqvijbobbnl.supabase.co',
+  anonKey: 'sb_publishable_wEWuXtb46HDIVYrgScpT7A_jeUlhb0_',  // starts with sb_publishable_ (or eyJ... on older projects); NEVER the secret/service_role key
 };

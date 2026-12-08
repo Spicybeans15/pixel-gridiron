@@ -1,6 +1,7 @@
 # Turning on the online leaderboard
 
-The daily challenge leaderboard uses a free [Supabase](https://supabase.com) project for
+The online leaderboards (the daily challenge, plus all-time boards for Red Zone Rush, Hail Mary,
+the two-minute drill, kicking, QB accuracy, the 40-yard dash and franchise titles) use a free [Supabase](https://supabase.com) project for
 accounts (email + password) and scores. GitHub Pages only serves files, so it can't store
 accounts by itself. Until you do this, the game works normally and the LEADERBOARD screen
 says it isn't connected.
@@ -38,7 +39,67 @@ alter table public.daily_scores enable row level security;
 create policy "read scores"   on public.daily_scores for select using (true);
 create policy "insert own"    on public.daily_scores for insert with check (auth.uid() = user_id);
 create policy "update own"    on public.daily_scores for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- all-time bests for the arcade boards: one row per player per mode
+create table public.arcade_scores (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  mode text not null check (mode in ('rz', 'hail', 'drill', 'kick', 'qb', 'dash', 'titles')),
+  name text not null check (char_length(name) between 2 and 16),
+  score integer not null,
+  created_at timestamptz not null default now(),
+  unique (user_id, mode),
+  -- each mode has a realistic range, so obviously fake scores are refused
+  check (case mode
+    when 'rz'     then score between 1 and 300     -- points in one Red Zone Rush
+    when 'hail'   then score between 1 and 500     -- Hail Mary streak
+    when 'drill'  then score between 1 and 10000   -- two-minute drill score
+    when 'kick'   then score between 1 and 99      -- longest field goal (yards)
+    when 'qb'     then score between 1 and 20      -- QB accuracy points
+    when 'dash'   then score between 350 and 1500  -- 40-yard dash in hundredths of a second
+    when 'titles' then score between 1 and 200     -- championships with one franchise
+  end)
+);
+
+alter table public.arcade_scores enable row level security;
+
+create policy "read arcade"        on public.arcade_scores for select using (true);
+create policy "insert own arcade"  on public.arcade_scores for insert with check (auth.uid() = user_id);
+create policy "update own arcade"  on public.arcade_scores for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- newer projects don't open new tables to the API by default: let everyone read,
+-- and signed-in players add and update (the policies above still limit them to their own rows)
+grant select on public.daily_scores, public.arcade_scores to anon, authenticated;
+grant insert, update on public.daily_scores, public.arcade_scores to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
 ```
+
+### Cloud saves (franchises on every device)
+
+Run this too, so signed-in players can keep their 3 franchise slots in their account. Each
+player can only ever see and change their own saves.
+
+```sql
+create table public.franchise_saves (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  slot smallint not null check (slot between 1 and 3),
+  saved bigint not null,
+  deleted boolean not null default false,
+  meta jsonb,
+  data text check (data is null or char_length(data) < 4000000),
+  primary key (user_id, slot)
+);
+
+alter table public.franchise_saves enable row level security;
+
+create policy "own saves only" on public.franchise_saves for all
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.franchise_saves to authenticated;
+```
+
+Already set up the daily board before? Run only the `arcade_scores` part (from
+`create table public.arcade_scores` down).
 
 ## 3. Email settings
 

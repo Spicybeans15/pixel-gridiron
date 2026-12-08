@@ -1,0 +1,131 @@
+// ===================== patch notes: a corner button on the title screen =====================
+// Newest version first. Add an entry here with each update.
+'use strict';
+const PATCH_NOTES = [
+  { v: 76, d: '2026-12-08', t: 'Commissioner mode', items: [
+    'A new COMMISSIONER MODE button under NEW FRANCHISE on the title screen. It plays like a franchise, but you run the whole league.',
+    'The ★ COMMISSIONER tab: edit any player\'s name, position, age, every rating, potential, morale, contract and team. Every player card gets an EDIT button.',
+    'Edit any team\'s name, colors, record, fans and funds, or take control of a different team.',
+    'Set the salary cap and turn on rules like no cap for your team, CPU teams accepting any trade, no trade deadline, players accepting any offer and no injuries.',
+    'Create new players at any position and rating, and put them on a team, in free agency or in the draft class.',
+  ] },
+  { v: 75, d: '2026-12-07', t: 'Account button', items: [
+    'A new account button in the bottom-right corner of the title screen. CREATE ACCOUNT gets you online leaderboards and cloud saves; once you\'re signed in it says LEADERBOARD.',
+    'The leaderboard moved out of ARCADE MODES to that button.',
+  ] },
+  { v: 74, d: '2026-12-07', t: 'Clearer cloud saves', items: [
+    'The SAVES screen shows how many franchises are on this device and how many are in your account, so you can see where your saves are.',
+    'SYNC NOW says what it did: how many franchises it uploaded, or where to sync from if there\'s nothing to upload yet.',
+  ] },
+  { v: 73, d: '2026-12-07', t: 'Cloud saves', items: [
+    'Sign in on the LEADERBOARD and your franchise saves sync to your account. Sign in on another device and the same franchises are there, ready to play.',
+    'Every autosave uploads on its own. The newest copy of each slot wins, and the copy it replaces is kept as that slot\'s backup.',
+    'Deleting a franchise deletes it on every device. The SAVES screen shows the cloud status and a SYNC NOW button.',
+  ] },
+  { v: 72, d: '2026-12-07', t: 'Your career stats stick', items: [
+    'Your career record, titles and achievements on the title screen now always save, even after you end or delete a franchise.',
+    'Fixed: classic-game replays could fill the browser\'s storage so career stats and achievements quietly stopped saving. Old replays now make room instead.',
+    'Franchise championships count toward your career titles whether you play, watch or sim the title game.',
+    'The FRANCHISE TITLES leaderboard counts every title across all your franchises, deleted ones included.',
+    'Signed in? Your career stats and achievements are backed up to your online account and come back on any device you sign in on.',
+  ] },
+  { v: 71, d: '2026-12-07', t: 'Leaderboards are live', items: [
+    'The online leaderboards are switched on. Open LEADERBOARD (in ARCADE MODES or on the daily challenge), create a free account, and your bests post on their own.',
+  ] },
+  { v: 70, d: '2026-12-07', t: 'Online leaderboards', items: [
+    'The LEADERBOARD now has a tab for every arcade mode: Red Zone Rush, Hail Mary, the two-minute drill, kicking, QB accuracy, the 40-yard dash and franchise titles, next to the daily challenge.',
+    'Sign in once with a free account and your new bests post on their own after each game. Bests you already earned on this device post the first time you sign in.',
+    'The TUTORIAL button moved to the bottom-left corner of the title screen.',
+  ] },
+  { v: 69, d: '2026-12-07', t: 'Salary cap fix and a guided tutorial', items: [
+    'New GUIDED PLAY-THROUGH (TUTORIAL on the title screen, or under HELP): a practice game where a coach walks you through passing, motion, jump balls, running moves, a QB sneak, defense and a field goal. Each step only checks off when you actually do it.',
+    'The franchise tour now covers everything added lately: weekly decisions, holdouts, breaking news, contract tools, personalities, RELEASE and PRESS grades, motion, jump balls, short yardage, special teams, defense extras and coach mode.',
+    'The salary cap stays at its set amount every season instead of growing, so contracts no longer inflate over time.',
+    'Franchises where the cap had already grown are adjusted once: the cap goes back to its set amount and every contract shrinks by the same ratio, so your cap room is unchanged relative to the cap.',
+  ] },
+  { v: 68, d: '2026-12-07', t: 'Line battles and the front office', items: [
+    'Release battles at the line: strength decides most of it. A strong corner holds a weak receiver up longer; a strong receiver blows right past a weak corner.',
+    'RELEASE (receivers, tight ends) and PRESS (corners, safeties) grades on player cards and in scouting.',
+    'QB SNEAK and QB PUSH on short yardage, with a timing meter: press Space in the green to surge, or to anchor on defense.',
+    'Coach mode: call the plays and make pre-snap changes, and your players run them. In Settings or on the play-call screen.',
+    'Holdouts: unhappy, underpaid stars can hold out. Negotiate, talk to him, wait, or trade him. After three weeks he demands a trade.',
+    'A decision in the inbox every week, with the staff\'s plan if you don\'t answer.',
+    'BREAKING news alerts for big stories.',
+    'Personalities change over a career.',
+    'Jump balls: the green zone on the J meter is smaller.',
+  ] },
+  { v: 67, d: '2026-12-07', t: 'Kickoffs and motion', items: [
+    'The kicker signals, runs up and kicks the ball off the tee.',
+    'Motion (E) follows a set path drawn before the snap: short motion on passes, jet motion on runs. No more running into the linemen.',
+  ] },
+  { v: 66, d: '2026-12-07', t: 'Arcade Modes', items: [
+    'New Arcade Modes hub with every challenge, cup and skills game.',
+    'RED ZONE RUSH: 3:00 at their 20, score all you can.',
+    'HAIL MARY: one heave from midfield, build a streak.',
+    'A cleaner title screen.',
+  ] },
+  { v: 65, d: '2026-12-07', t: 'Jump balls', items: [
+    'Press J to high-point a catch on offense, not just to jump a route on defense.',
+    'A wider green zone for shedding blocks.',
+  ] },
+  { v: 64, d: '2026-12-07', t: 'Front office and special teams', items: [
+    'Franchise tag, contract restructures, rookie deals with a 5th-year option, and compensatory picks.',
+    'Waiver wire, veteran mentors, position changes, a media big board and mock drafts.',
+    'Contract-year players and off-field events.',
+    'Block kicks, squib and pooch kickoffs, icing the kicker, and wall returns.',
+    'Laterals at any time, and taking control of a blocker on run plays.',
+  ] },
+  { v: 63, d: '2026-12-07', t: 'More ways to play', items: [
+    'Tournaments, fantasy draft, my teams, skills challenge and classic games.',
+    'Records, a coin shop and an online leaderboard for the daily challenge.',
+    'Hard counts, sack escapes, screens, safety reads, defender lock, fatigue meters and smarter CPU clock management.',
+  ] },
+  { v: 62, d: '2026-12-07', t: 'Weekly schedule', items: [
+    'A weekly schedule of practice, film and rest days. Film days break down your next opponent.',
+    'Receivers stay in bounds on their routes.',
+  ] },
+  { v: 61, d: '2026-12-07', t: 'Supermax', items: ['CPU teams hand out supermax contracts too.'] },
+  { v: 60, d: '2026-12-06', t: 'Sponsors on the field', items: [
+    'CPU teams sign sponsors, sponsor logos on the field, and commercial breaks.',
+    'Sharper camera angles.',
+  ] },
+  { v: 59, d: '2026-12-06', t: 'Sponsors and TV deals', items: ['Sponsors and TV deals bring in weekly income and help you land free agents and trades.'] },
+  { v: 58, d: '2026-12-06', t: 'Unhappy stars', items: [
+    'Stars on losing teams ask to be traded and come cheaper the worse it gets.',
+    'Stats from simmed games count.',
+  ] },
+  { v: 57, d: '2026-12-06', t: 'First public beta', items: ['Pixel Gridiron goes live.'] },
+];
+const PN_KEY = 'pixelGridiron.pnSeen';
+function pnSeen() { try { return +(localStorage.getItem(PN_KEY) || 0); } catch (e) { return 0; } }
+function pnRefresh() {
+  const b = document.querySelector('.pnBtn'); if (!b) return;
+  b.classList.toggle('new', pnSeen() < PATCH_NOTES[0].v);
+}
+function showPatchNotes() {
+  const cur = typeof GAME_VERSION !== 'undefined' ? GAME_VERSION.n : PATCH_NOTES[0].v;
+  modal(`<h2>PATCH NOTES</h2><p class="small muted">What changed in each update. You're on version 0.${cur}.</p>
+    <div class="pnList">${PATCH_NOTES.map((n, i) => `<div class="panel pnEntry ${i ? '' : 'latest'}">
+      <h3>VERSION 0.${n.v}${i ? '' : ' <span class="badge g">LATEST</span>'} <small class="muted">${n.d}</small></h3>
+      <p class="pnT">${esc(n.t)}</p><ul>${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="center"><button class="btn" data-act="closeModal">CLOSE</button></div>`, true);
+  try { localStorage.setItem(PN_KEY, String(PATCH_NOTES[0].v)); } catch (e) { }
+  pnRefresh();
+}
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.btn.pnBtn,.btn.pnBtn:active{position:absolute;top:12px;left:12px;z-index:5}.btn.pnBtn:active{transform:translateY(3px)}
+  .pnBtn.new::after{content:'NEW';margin-left:6px;padding:1px 4px;background:#ff3b4e;color:#fff;font-size:8px}
+  .pnList{max-height:60vh;overflow:auto;padding-right:4px}
+  .pnEntry h3{margin:0 0 2px}.pnEntry .pnT{margin:0 0 4px;color:#ffd000}
+  .pnEntry ul{margin:0;padding-left:16px}.pnEntry li{margin:2px 0;font-size:10px;line-height:1.5}
+  .pnEntry.latest{border-color:#62ff8a}`;
+  document.head.appendChild(st);
+  const t = document.getElementById('title'); if (!t) return;
+  t.insertAdjacentHTML('afterbegin', '<button class="btn sm pnBtn" data-act="pnShow">PATCH NOTES</button>');
+  pnRefresh();
+})();
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act="pnShow"]'); if (!b) return;
+  ev.stopPropagation(); showPatchNotes();
+});

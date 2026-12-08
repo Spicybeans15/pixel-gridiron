@@ -20,6 +20,9 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 - Special teams: time your jump to block field goals, extra points and punts; muffed punts; squib and pooch kickoffs; icing the kicker; and middle, left-wall or right-wall kick returns
 - Laterals at any time, and a CPU that tries the lateral game on the last play
 - Take control of a blocker on run plays and knock defenders down with a pancake
+- Release battles at the line: strength decides most of it. A strong corner holds a weak receiver up; a strong receiver blows past a weak corner. Player cards and scouting show RELEASE and PRESS grades
+- QB sneak and QB push on short yardage, with a timing meter: press Space in the green to surge (or to anchor on defense)
+- Coach mode: call the plays and make the pre-snap changes, and let your players run them
 
 ## Franchise mode
 
@@ -39,6 +42,9 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 - Commercial breaks at timeouts and quarter breaks, starring the team's sponsors
 - Rivalry trophy games, records and record watch, awards, the Hall of Fame and your Ring of Honor
 - A season recap after every season
+- Holdouts: underpaid, unhappy stars can hold out. Negotiate, talk to him, wait him out or trade him; after three weeks he demands a trade
+- A decision in the inbox every week (injury scares, locker-room fights, the media, practice plans), with the staff's plan if you don't answer
+- Breaking-news alerts for big stories, and personalities that change over a career
 
 ## Commissioner mode
 
@@ -51,33 +57,37 @@ A franchise where you run the whole league. Start it from the **★ COMMISSIONER
 
 ## Other modes
 
-Quick play, exhibition, 2-player, daily challenge, arcade modes and practice, plus:
+New players can press **TUTORIAL** on the title screen for a guided play-through: a practice game where a coach walks you through passing, motion, jump balls, running moves, a QB sneak, defense and a field goal, one live play at a time.
 
+Quick play, exhibition, 2-player, daily challenge and practice on the title screen. Everything else lives in **Arcade Modes**:
+
+- **Challenges:** scenarios, the two-minute drill, **Red Zone Rush** (3:00 at their 20, score all you can) and **Hail Mary** (one heave from midfield, build a streak)
 - **Tournament:** a 4- or 8-team single-elimination cup with a bracket
 - **Fantasy draft:** take turns with a CPU GM drafting starters from every team, then play each other
 - **My teams:** create up to 4 teams of your own for tournaments and quick games
 - **Skills challenge:** playable QB accuracy and 40-yard dash, plus the kicking challenge
 - **Classic games:** close, rivalry and playoff franchise games are saved; replay them or just the 4th quarter
 - **Records and shop:** single-game records for every mode, and coins that buy turf colors and footballs
-- **Online leaderboard:** post your daily challenge score with a free account (email and password). See `ONLINE_SETUP.md` to turn it on
+- **Online leaderboards** (the account button in the bottom-right corner of the title screen: CREATE ACCOUNT, or LEADERBOARD once you're signed in): a daily challenge board plus all-time boards for Red Zone Rush, Hail Mary, the two-minute drill, kicking, QB accuracy, the 40-yard dash and franchise titles. Sign in with a free account (email and password) and new bests post on their own. See `ONLINE_SETUP.md` to turn it on
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
 | Arrow keys / WASD | Move |
-| Space | Snap, kick · on defense, switch to the player nearest the ball |
+| Space | Snap, kick · on defense, switch to the player nearest the ball · QB sneak/push: surge (on defense: anchor) |
 | 1–5 | Throw to a receiver (tap for a bullet, hold for a lob) |
 | X | Throw it away · on defense, strip the ball carrier |
 | P | Lateral to a teammate behind you (QB option plays: pitch) · kickoff: pooch kick |
 | Q | Kickoff: squib kick (O: onside) |
+| E | Before the snap on offense: send a man in motion along the white dotted path (short motion on passes, jet motion on runs) |
 | N | Before the snap on defense: disguise the coverage |
 | B | Before the snap on a run play: control a blocker (Space when engaged: pancake) |
 | 1–3 | While a kick is in the air: middle, left-wall or right-wall return |
 | Z | Sprint |
 | F / H | Stiff-arm / hurdle |
 | V | Dive |
-| J | Jump for the ball (on defense) |
+| J | Jump for the ball: high-point a catch on offense, jump the route on defense |
 | C | Camera angle |
 | Esc | Pause (P while paused: photo mode) |
 
@@ -86,6 +96,10 @@ The in-game **HOW TO PLAY** screen covers everything.
 ## Saves
 
 Saves live in your browser's local storage. Use **SAVES** in the menu to back up, export or import a franchise.
+
+Your career record, titles and achievements are kept separately from franchises, so ending or deleting a franchise never erases them. Franchise championships count toward your career titles whether you play, watch or sim the title game. Sign in on the **LEADERBOARD** and they're backed up to your online account too.
+
+**Cloud saves:** while you're signed in, your three franchise slots sync to your account as well. Sign in on another device and the same franchises are there. The newest copy of each slot wins, and the copy it replaces is kept as that slot's backup.
 
 ## Running locally
 

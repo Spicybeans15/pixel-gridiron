@@ -130,17 +130,24 @@ function x12JumpCand() {
   if (!x12UserDef() || !B || B.state !== 'air' || !c || c.fall) return null;
   return dist(c, { x: B.tx, y: B.ty }) < 3.6 ? c : null;
 }
+// on offense: your targeted receiver can high-point the ball with the same J timing
+function x12UserOff() { return M && M.T && !M.watch && offC().isUser && M.phase === 'live' && M.play && !M.play.kick && !M.play.over; }
+function x12JumpOffCand() {
+  const B = M.ball, r = B && B.target;
+  if (!x12UserOff() || !B || B.state !== 'air' || !r || r.side !== 'off' || r.fall || r === M.play.qb) return null;
+  return dist(r, { x: B.tx, y: B.ty }) < 3.6 ? r : null;
+}
 function x12BallSkills() {
   const P = M.play;
   const j = KEYS.j || KEYS.J; if (j) { KEYS.j = KEYS.J = false; }
   if (j && !P.x12jump) {
-    const c = x12JumpCand();
+    const d = x12JumpCand(), c = d || x12JumpOffCand();
     if (c) {
-      const k = clamp(M.ball.t / M.ball.T, 0, 1);
-      P.x12jump = { q: k >= 0.78 && k <= 0.93 ? 2 : (k >= 0.66 && k <= 1) ? 1 : 0, e: c };
-      c.pose = 'jump'; c.poseHold = 0.35;
-      floatText(c.x, c.y - 2, ['MISTIMED', 'GOOD JUMP', 'PERFECT TIMING'][P.x12jump.q], ['#ff6060', '#ffd000', '#7dff7d'][P.x12jump.q]);
-      if (!P.x12jump.q) { c.stun = 0.35; }
+      const k = clamp(M.ball.t / M.ball.T, 0, 1), off = !d;
+      P.x12jump = { q: k >= 0.81 && k <= 0.90 ? 2 : (k >= 0.66 && k <= 1) ? 1 : 0, e: c, off };
+      if (!off) { c.pose = 'jump'; c.poseHold = 0.35; } // a receiver keeps running his route and leaps at the catch
+      floatText(c.x, c.y - 2, (off ? ['MISTIMED', 'GOOD JUMP', 'HIGH POINT!'] : ['MISTIMED', 'GOOD JUMP', 'PERFECT TIMING'])[P.x12jump.q], ['#ff6060', '#ffd000', '#7dff7d'][P.x12jump.q]);
+      if (!P.x12jump.q && !off) { c.stun = 0.35; }
     }
   }
   const x = KEYS.x || KEYS.X;
@@ -157,8 +164,16 @@ function x12BallSkills() {
 const _x12Catch = resolveCatch;
 resolveCatch = function () {
   const B = M.ball, P = M.play, J = P && P.x12jump;
+  // offense: a well-timed jump makes the catch much likelier (even in traffic), a mistimed one makes it harder
+  if (J && J.off && !J.used && B && B.target === J.e) {
+    J.used = true;
+    const near = !J.e.fall && dist(J.e, { x: B.tx, y: B.ty }) < 2.2;
+    const bonus = near ? [-10, 15, 30][J.q] : 0;
+    if (near && J.q) { J.e.pose = 'jump'; J.e.poseHold = 0.3; }
+    if (bonus) return x12With(J.e.p, 'cth', bonus, () => resolveCatch.apply(this, arguments));
+  }
   try {
-    if (J && J.q && !B.tipped && !J.e.fall) {
+    if (J && !J.off && J.q && !B.tipped && !J.e.fall) {
       const land = { x: B.tx, y: B.ty }, dd = dist(J.e, land);
       if (dd < 2.2) {
         const r = B.target, edge = (A(J.e, 'cov') - (r ? A(r, 'cth') : 70)) * 0.004;
@@ -179,15 +194,15 @@ drawScoreBug = function (ctx) {
   if (M && M.x12photo) return;
   _x12Bug.apply(this, arguments);
   try {
-    const c = x12JumpCand(), P = M.play;
+    const d = x12JumpCand(), c = d || x12JumpOffCand(), P = M.play;
     if (c && !P.x12jump) {
       const k = clamp(M.ball.t / M.ball.T, 0, 1), W = 90, x = Math.round(VIEW_W / 2 - W / 2), y = 26;
       ctx.fillStyle = 'rgba(6,5,16,0.85)'; ctx.fillRect(x - 2, y - 10, W + 4, 18);
       ctx.fillStyle = '#3a3460'; ctx.fillRect(x, y, W, 5);
       ctx.fillStyle = '#ffd000'; ctx.fillRect(x + Math.round(W * 0.66), y, Math.round(W * 0.34), 5);
-      ctx.fillStyle = '#62ff8a'; ctx.fillRect(x + Math.round(W * 0.78), y, Math.round(W * 0.15), 5);
+      ctx.fillStyle = '#62ff8a'; ctx.fillRect(x + Math.round(W * 0.81), y, Math.round(W * 0.09), 5);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(x + Math.round(W * k) - 1, y - 2, 2, 9);
-      drawText(ctx, 'J: JUMP FOR IT', VIEW_W / 2, y - 8, 1, '#ffffff', 'center');
+      drawText(ctx, d ? 'J: JUMP FOR IT' : 'J: HIGH POINT IT', VIEW_W / 2, y - 8, 1, '#ffffff', 'center');
     }
     if (x12UserDef() && !P.x12strip && M.ctrl && M.ball.holder && M.ball.holder.side === 'off' && dist(M.ctrl, M.ball.holder) < 2.2) drawText(ctx, 'X: STRIP', VIEW_W / 2, 30, 1, '#ffd000', 'center', '#000');
     if (M.x12fire) drawText(ctx, M.T[M.x12fire].team.abbr + ' ON FIRE', VIEW_W - 6, VIEW_H - 30, 1, Math.floor(M.time * 6) % 2 ? '#ff7a2a' : '#ffd000', 'right', '#000');
@@ -997,6 +1012,7 @@ update = function (dt) { try { if (M && M.T && !M.replay) x12Weather(); } catch 
 TIPS.push(
   'TIP: Every QB has hot and cold zones. Check his player card and throw where he\'s hot.',
   'TIP: On defense, press J as the ball comes down to jump for it, and X next to the ball carrier to strip it.',
+  'TIP: On offense, press J in the green as the pass comes down and your receiver high-points it for a surer catch.',
   'TIP: Three big plays in a row and your team catches fire for the rest of the drive.',
   'TIP: Think that diving try was a catch? Challenge it from the play-call screen.',
   'TIP: Pick a weekly GAME PLAN before kickoff. Hit the goals for coach XP.',
@@ -1011,6 +1027,7 @@ showHelp = function () {
     h.insertAdjacentHTML('beforeend', `
     <h3>HOT ZONES & CLUTCH</h3><p>Every QB has <b>hot</b> (▲) and <b>cold</b> (▼) zones: short, mid and deep to the left, middle and right. See them on his player card. On 4th downs and in one-score games in the last two minutes it's <b>CLUTCH TIME</b>: composed players (high awareness) get better, shaky ones get worse.</p>
     <h3>BALL SKILLS ON DEFENSE</h3><p>When the ball is in the air near your player, a timing bar appears. Press <b>J</b> in the green to jump for an interception or a swat. Next to the ball carrier, press <b>X</b> to try to strip the ball (miss and you stumble).</p>
+    <h3>JUMP BALLS ON OFFENSE</h3><p>After you throw, the same timing bar appears while the ball is in the air near your target. Press <b>J</b> in the green and he <b>high-points</b> it: a much better chance to make the catch, even with a defender draped on him. Yellow helps a little; jump too early and he's more likely to drop it.</p>
     <h3>ON FIRE</h3><p>Three big plays in a row (15+ yard gains or touchdowns, or sacks and takeaways on defense) put your team <b>ON FIRE</b>: +3 to every rating until the drive ends.</p>
     <h3>CELEBRATIONS</h3><p>After your touchdown, pick a celebration. Bigger celebrations fire up the crowd and fans but can draw a 15-yard unsportsmanlike flag on the kickoff.</p>
     <h3>CHALLENGE A CATCH</h3><p>Besides challenging the spot, you can now challenge a <b>near-catch ruled incomplete</b> (a diving try, a drop or a ball broken up at the catch). It uses one of your challenge flags. Win it and it's a catch; lose it and you're charged a timeout.</p>

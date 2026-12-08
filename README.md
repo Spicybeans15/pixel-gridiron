@@ -40,6 +40,15 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 - Rivalry trophy games, records and record watch, awards, the Hall of Fame and your Ring of Honor
 - A season recap after every season
 
+## Commissioner mode
+
+A franchise where you run the whole league. Start it from the **★ COMMISSIONER MODE** button on the title screen. You still play as one team, and the **★ COMMISSIONER** tab lets you change anything:
+
+- **Players:** search every player in the league, including free agents and the draft class. Edit his name, position, number, age, every rating (with a live OVR preview), potential, morale, personality, skill points, contract and team. You can also heal him or remove him from the league. Every player card gets an ✎ EDIT button
+- **Teams:** rename any team and change its colors, record, fans, funds and dead money. You can also heal its players, fill empty roster spots or take control of it
+- **League & rules:** set the salary cap. Toggle no cap for your team, CPU teams accepting any trade, no trade deadline, players accepting any offer, and no injuries. Quick tools heal everyone, hand out skill points, reveal the draft class and sim to the end of the regular season
+- **Create player:** make a new player at any position, age and rating, and put him on any team, in free agency or in the draft class
+
 ## Other modes
 
 Quick play, exhibition, 2-player, daily challenge, arcade modes and practice, plus:

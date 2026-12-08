@@ -21,25 +21,122 @@ startMatch = function (opts) {
     const C = window.X31C;
     if (opts && opts.x30 && X30UI.mode === 'career' && C && C.lock !== false) {
       const me = x31Me(), unit = me && x34Unit(me.pos);
-      if (unit && !me.inj && (C.stage !== 'college' || C.starter)) { opts.lockPid = me.id; opts.lockUnit = unit; }
+      if (unit && !me.inj) {
+        opts.lockPid = me.id; opts.lockUnit = unit;
+        // only a quarterback calls plays and throws; everyone else just plays his position
+        opts.lockAuto = me.pos !== 'QB';
+        // a backup watches from the sideline: his games sim drive by drive
+        opts.lockBench = C.stage === 'college' && !x31Starter(C);
+      }
     }
   } catch (e) { }
   return _x34Start.apply(this, arguments);
 };
-// drives when your athlete's unit is on the sideline are simulated
+// player lock in a live game:
+// - drives when your athlete's unit is on the sideline are simulated (all of them for a backup)
+// - unless you're the QB, the coach calls every play, snaps the ball, and handles kicks and 2-point calls
+function x34Locked() { return !!(M && M.opts && M.opts.lockPid); }
+function x34Auto() { return x34Locked() && !!M.opts.lockAuto; }
 const _x34ToPlay = toPlaycall;
 toPlaycall = function () {
   _x34ToPlay.apply(this, arguments);
   try {
-    if (!M || !M.opts || !M.opts.lockUnit || M.phase !== 'playcall') return;
-    const ours = M.poss === userSide();
-    if ((M.opts.lockUnit === 'off') !== ours) { const poss = M.poss; setTimeout(() => { if (M && M.phase === 'playcall' && M.poss === poss) callPlay('sim'); }, 900); }
+    if (!x34Locked() || M.phase !== 'playcall') return;
+    const ours = M.poss === userSide(), mine = (M.opts.lockUnit === 'off') === ours;
+    const poss = M.poss, down = M.down, los = M.los, twoPt = !!M.twoPt;
+    const still = () => M && M.phase === 'playcall' && M.poss === poss && M.down === down && M.los === los && !!M.twoPt === twoPt;
+    if ((!mine || M.opts.lockBench) && !twoPt) {
+      GameUI.hidePlaycall();
+      toast(M.opts.lockBench ? 'You\'re a backup: watching from the sideline...' : ours ? 'Your offense is on the field...' : 'Your defense is on the field...');
+      return setTimeout(() => { if (still()) callPlay('sim'); }, 900);
+    }
+    if (!x34Auto() && !(twoPt && !mine)) return;
+    // the coach makes the call
+    GameUI.hidePlaycall();
+    let call;
+    if (ours) {
+      if (M.down === 4 && !twoPt) { const d = cpuFourthDown(); if (d !== 'go') call = d; }
+      if (!call && !twoPt && x34ShouldKneel()) call = 'kneel';
+      if (!call) call = cpuOffPlay();
+    } else call = cpuDefPlay();
+    const nm = call === 'fg' ? 'FIELD GOAL' : call === 'punt' ? 'PUNT' : call === 'kneel' ? 'KNEEL' : (call.n || 'PLAY');
+    x34CallBanner(nm);
+    setTimeout(() => {
+      if (!still()) return;
+      if (call === 'kneel') { GameUI.hidePlaycall(); return doKneel(); }
+      callPlay(call);
+    }, 1100);
+  } catch (e) { console.warn(e); }
+};
+// cpuShouldKneel() without its 'not the user' check
+function x34ShouldKneel() {
+  const diff = scoreDiff(); if (diff <= 0) return false;
+  if (M.qtr >= 4) return M.clock <= (5 - M.down) * 40 - defC().to * 38 && M.clock > 0;
+  if (M.qtr === 2) return M.clock < 28 && M.los < 60;
+  return false;
+}
+function x34CallBanner(nm) {
+  let el = document.getElementById('x34call');
+  if (!el) { el = document.createElement('div'); el.id = 'x34call'; (document.getElementById('game') || document.body).appendChild(el); }
+  el.innerHTML = `COACH'S CALL<b>${esc(nm)}</b>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
+// your athlete is the one marked before the snap, and the CPU offense doesn't stall for you
+const _x34Setup = setupPlay;
+setupPlay = function () {
+  const r = _x34Setup.apply(this, arguments);
+  try {
+    if (x34Locked()) {
+      const lock = M.ents.find(e => e.p && e.p.id === M.opts.lockPid && e.team.isUser);
+      if (!(lock && lock.pos === 'QB' && lock.side === 'off')) M.ctrl = lock || null;
+      if (x34Auto() && M.play && !offC().isUser) M.play.cpuSnapAt = 1.8;
+    }
   } catch (e) { }
+  return r;
+};
+// the ball is snapped for you
+const _x34Upd = update;
+update = function (dt) {
+  try {
+    if (x34Auto() && M.phase === 'presnap' && !M.paused && !M.replay && offC().isUser && M.play && !M.play.kick && (M.presnapT || 0) > 1.1) snapBall();
+  } catch (e) { }
+  return _x34Upd.apply(this, arguments);
+};
+// no audible / hot-route bar when you aren't the QB
+if (typeof GameUI !== 'undefined') {
+  const _ps = GameUI.presnap;
+  GameUI.presnap = function () { if (x34Auto()) { this.hidePresnap && this.hidePresnap(); return; } return _ps.apply(this, arguments); };
+  // the coach decides on extra points, two-point tries and onside kicks
+  const _pat = GameUI.showPatChoice;
+  GameUI.showPatChoice = function () {
+    if (!x34Locked()) return _pat.apply(this, arguments);
+    const us = userSide(), two = cpuGoesForTwo(us);
+    x34CallBanner(two ? 'GO FOR TWO' : 'EXTRA POINT');
+    setTimeout(() => { if (!M || M.phase !== 'decide') return; GameUI.hidePlaycall(); if (two) startTwoPt(us); else startKick('pat'); }, 1000);
+  };
+  const _kc = GameUI.showKickChoice;
+  GameUI.showKickChoice = function () {
+    if (!x34Locked()) return _kc.apply(this, arguments);
+    const us = userSide(), down = M.score[other(us)] - M.score[us], onside = M.qtr >= 4 && M.clock < 150 && down > 0 && down <= 16;
+    x34CallBanner(onside ? 'ONSIDE KICK' : 'KICKOFF');
+    setTimeout(() => { if (!M || M.phase !== 'decide') return; GameUI.hidePlaycall(); if (onside) onsideKick(); else startKick('kickoff'); }, 1000);
+  };
+}
+// your team's kicker kicks on his own (no aim meter)
+const _x34Kick = startKick;
+startKick = function (kind) {
+  if (!x34Locked()) return _x34Kick.apply(this, arguments);
+  const ctx = M.T[M.poss]; if (!ctx || !ctx.isUser) return _x34Kick.apply(this, arguments);
+  ctx.isUser = false;
+  try { return _x34Kick.apply(this, arguments); } finally { ctx.isUser = true; }
 };
 function x34LockHtml(C) {
   const me = x31Me(), unit = x34Unit(me.pos);
   if (!unit) return '';
-  return `<div class="x34lock"><button class="btn xs" data-act="x34Lock">PLAYER LOCK: ${C.lock === false ? 'OFF' : 'ON'}</button> <small class="muted">${C.lock === false ? 'You control the whole team in live games.' : `In live games you control only #${me.num}${me.pos === 'QB' ? '' : me.pos === 'OL' ? ' (blocks are automatic: watch him work)' : ''}. Drives when the ${unit === 'off' ? 'defense' : 'offense'} is on the field are simmed.`}</small></div>`;
+  const off = C.lock === false;
+  const how = me.pos === 'QB' ? 'You call the plays and throw the ball, like a real quarterback.'
+    : me.pos === 'OL' ? 'The coach calls the plays and the ball is snapped for you; blocks are automatic, so watch him work.'
+    : 'The coach calls every play and the ball is snapped for you. You never throw: just play your position.';
+  return `<div class="x34lock"><button class="btn xs" data-act="x34Lock">PLAYER LOCK: ${off ? 'OFF' : 'ON'}</button> <small class="muted">${off ? 'You control the whole team in live games.' : `In live games you control only #${me.num} ${esc(me.fn || '')} ${esc(me.ln || '')}. ${how} Drives when the ${unit === 'off' ? 'defense' : 'offense'} is on the field are simmed, and if you're a backup the whole game is.`}</small></div>`;
 }
 
 // ---------------------------------------------------------------------
@@ -428,7 +525,7 @@ document.addEventListener('click', (ev) => {
     _h.apply(this, arguments);
     try {
       const h = $('#modal .help'); if (!h) return;
-      h.insertAdjacentHTML('beforeend', `<h3>CAREER MODE: PLAYING AS YOURSELF</h3><p>With PLAYER LOCK on, you control only your athlete. Receivers and backs run their routes while the CPU quarterback throws; defenders play their spot. Press SPACE to snap. When your side is off the field, those drives sim. Turn the lock off on the week screen.</p>
+      h.insertAdjacentHTML('beforeend', `<h3>CAREER MODE: PLAYING AS YOURSELF</h3><p>With PLAYER LOCK on, you control only your athlete. Unless you're the quarterback, the coach calls every play, the ball is snapped for you, and kicks and 2-point tries are the coach's call too: receivers and backs run their routes while the CPU quarterback throws, and defenders play their spot. A quarterback calls his own plays and throws. When your side is off the field, or you're a backup, those drives sim. Turn the lock off on the week screen.</p>
       <h3>COLLEGE MODE: RUNNING A PROGRAM</h3><p>Use the DEPTH tab to set starters; good backups who sit lose MOOD and may transfer. In the offseason, sign up to 6 transfers from the portal. Invite recruits to a home game with GAME DAY, hire coordinators and learn coach skills in PROGRAM, and swap non-conference games on the SCHEDULE tab before week 1.</p>`);
     } catch (e) { }
   };
@@ -437,7 +534,8 @@ document.addEventListener('click', (ev) => {
 // BETA tags: a corner badge on the Career/College screen and on their title-screen buttons
 (function () {
   const st = document.createElement('style');
-  st.textContent = `#x30 .x34beta{position:fixed;right:10px;bottom:10px;z-index:30;pointer-events:none;background:#ff4f6d;color:#fff;font-size:9px;letter-spacing:1px;padding:4px 7px 3px;box-shadow:2px 2px 0 #000;text-shadow:1px 1px 0 #7a0a20}
+  st.textContent = `#x34call{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:40;pointer-events:none;background:rgba(18,14,30,.92);border:3px solid #ffd000;color:#ffd000;font-size:9px;letter-spacing:1px;padding:8px 14px;text-align:center;opacity:0}#x34call b{display:block;color:#fff;font-size:13px;margin-top:4px}#x34call.on{animation:x34call 1.6s ease forwards}@keyframes x34call{0%{opacity:0}10%{opacity:1}75%{opacity:1}100%{opacity:0}}
+  #x30 .x34beta{position:fixed;right:10px;bottom:10px;z-index:30;pointer-events:none;background:#ff4f6d;color:#fff;font-size:9px;letter-spacing:1px;padding:4px 7px 3px;box-shadow:2px 2px 0 #000;text-shadow:1px 1px 0 #7a0a20}
   .menu .x34mode{position:relative}
   .menu .x34mode .x34bt{position:absolute;top:-7px;right:-6px;background:#ff4f6d;color:#fff;font-size:7px;letter-spacing:1px;padding:2px 4px 1px;box-shadow:2px 2px 0 #000;text-shadow:1px 1px 0 #7a0a20}`;
   document.head.appendChild(st);
@@ -453,3 +551,19 @@ document.addEventListener('click', (ev) => {
   };
   tag();
 })();
+
+// control hints for the player lock: no throwing or switching hints unless you're the QB
+const _x34Hint = typeof x9Hint === 'function' ? x9Hint : null;
+x9Hint = function (h) {
+  if (_x34Hint) h = _x34Hint(h);
+  try {
+    if (!x34Auto()) return h;
+    const me = M.ctrlEnt, B = M.ball;
+    if (M.phase === 'presnap') return offC().isUser ? 'GET SET… THE BALL IS SNAPPED FOR YOU' : 'GET SET… FIND YOUR MAN';
+    if (M.phase !== 'live') return h;
+    if (!me) return B && B.state === 'air' ? 'BALL IN THE AIR…' : 'YOUR PLAYER ISN\'T IN THIS PART OF THE PLAY';
+    if (B && B.holder === me) return h;
+    if (me.side === 'off') return 'ARROWS: STEER YOUR ROUTE · Z SPRINT · GET OPEN: THE QB DECIDES WHERE TO THROW';
+    return 'ARROWS: MOVE · Z SPRINT · V DIVE TACKLE · STAY WITH YOUR MAN';
+  } catch (e) { return h; }
+};

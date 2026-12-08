@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 84, d: '2026-12-08', t: 'Play only your position', items: [
+    'CAREER: with Player Lock on, you only play your own position. Unless you\'re the quarterback, you never see the play-call screen: the coach calls every play (a COACH\'S CALL banner shows it) and the ball is snapped for you.',
+    'CAREER: kicks, punts, extra points, 2-point tries and onside kicks are the coach\'s call too, and there is no kick meter unless you\'re returning the kick yourself.',
+    'CAREER: as a backup, a live game now sims drive by drive while you watch from the sideline, instead of handing you the whole team.',
+    'CAREER: the controls hint shows what your player can do (steer your route, sprint, tackle), not quarterback throwing controls.',
+    'Simulated drives now show whole yards.',
+  ] },
   { v: 83, d: '2026-12-08', t: 'Matching menu buttons', items: [
     'The Commissioner Mode, Career Mode and College Mode buttons on the title screen are now the same yellow as New Franchise.',
   ] },

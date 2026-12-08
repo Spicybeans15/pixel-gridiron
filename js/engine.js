@@ -737,21 +737,25 @@ function updatePlay(dt) {
     }
   }
   // Career Mode player lock: you only ever control your own athlete
-  const lock = M.opts.lockPid && !P.kick ? M.ents.find(e => e.p && e.p.id === M.opts.lockPid && e.team.isUser) : null;
-  if (M.opts.lockPid && !P.kick && !(lock && lock.pos === 'QB' && lock.side === 'off')) {
+  // (a QB on offense still runs the pocket and throws; on kicks you only run if you're the one with the ball)
+  const lockOn = !!M.opts.lockPid;
+  const lock = lockOn ? M.ents.find(e => e.p && e.p.id === M.opts.lockPid && e.team.isUser) : null;
+  const lockQBMode = !!(lock && !P.kick && lock.pos === 'QB' && lock.side === 'off');
+  if (lockOn && !lockQBMode) {
     if (!lock || lock.fall || P.over) ctrl = null;
+    else if (P.kick) ctrl = lock === holder ? lock : null;
     else if (lock.side === 'off') ctrl = lock === holder || (lock.role === 'route' && B.state !== 'air') ? lock : null;
     else ctrl = lock;
     M.ctrl = ctrl;
   }
-  M.lockQB = !!(M.opts.lockPid && !P.kick && !(lock && lock.pos === 'QB'));
+  M.lockQB = lockOn && !lockQBMode;
   M.ctrlEnt = ctrl;
   const inp = ctrl ? userInput() : null;
   // ---- actions (keys) ----
   if (KEYS[' ']) {
     KEYS[' '] = false;
     if (ctrl && ctrl === holder) doJuke(ctrl, inp);
-    else if (ctrl) switchDefender();
+    else if (ctrl && !lockOn) switchDefender();
   }
   if (KEYS.Shift) { KEYS.Shift = false; if (ctrl && ctrl === holder) doSpin(ctrl); }
   // ball-carrier moves (not for a QB still in the pocket) and the defender's dive
@@ -2242,9 +2246,9 @@ function simCurrentDrive() {
   if (left > M.clock && (M.qtr === 1 || M.qtr === 3)) { left -= M.clock; M.qtr++; M.clock = M.qlen; }
   M.clock = Math.max(0, M.clock - left);
   const tm = M.T[o].team.abbr;
-  const sum = `${r.plays} PLAYS, ${Math.max(0, r.yards)} YDS`;
+  const sum = `${r.plays} PLAYS, ${Math.max(0, Math.round(r.yards))} YDS`;
   M.phase = 'post'; M.ents = [];
-  M.ts[o].plays += r.plays; M.ts[o].yds += Math.max(0, r.yards); M.ts[o].fd += Math.floor(Math.max(0, r.yards) / 12);
+  M.ts[o].plays += r.plays; M.ts[o].yds += Math.max(0, Math.round(r.yards)); M.ts[o].fd += Math.floor(Math.max(0, r.yards) / 12);
   if (r.type === 'INT' || r.type === 'FUM') M.ts[o].to++;
   const lbl = { TD: 'TOUCHDOWN', FG: 'FIELD GOAL', SAFETY: 'SAFETY', END: 'drive ends as time expires', PUNT: 'punt', MISS: 'missed field goal', INT: 'interception', FUM: 'fumble lost', DOWNS: 'turnover on downs' }[r.type];
   pbpLog(`Simulated drive: ${sum.toLowerCase()} — ${lbl}`, ['TD', 'FG', 'SAFETY'].includes(r.type) ? 'score' : '', o);

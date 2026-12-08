@@ -63,6 +63,7 @@ Quick play, exhibition, 2-player, daily challenge and practice on the title scre
 | X | Throw it away · on defense, strip the ball carrier |
 | P | Lateral to a teammate behind you (QB option plays: pitch) · kickoff: pooch kick |
 | Q | Kickoff: squib kick (O: onside) |
+| E | Before the snap on offense: send a man in motion along the white dotted path (short motion on passes, jet motion on runs) |
 | N | Before the snap on defense: disguise the coverage |
 | B | Before the snap on a run play: control a blocker (Space when engaged: pancake) |
 | 1–3 | While a kick is in the air: middle, left-wall or right-wall return |

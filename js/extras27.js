@@ -116,7 +116,7 @@ function x27Badge() {
   const el = $('#x27b'); if (!el) return;
   el.innerHTML = x27On()
     ? `<span class="pos">✓ CLOUD SAVES ON</span> <span class="muted">${esc(_x27Busy ? 'Syncing...' : _x27Status || 'Your franchises sync to your account.')}</span> <button class="btn xs" data-act="x27Now">SYNC NOW</button>`
-    : `<span class="muted">Sign in on the LEADERBOARD to keep these franchises in your online account and play them on any device.</span> <button class="btn xs" data-act="x17Board">SIGN IN</button>`;
+    : `<span class="muted">Sign in or make a free account to keep these franchises in your online account and play them on any device.</span> <button class="btn xs" data-act="x28Acct">SIGN IN</button>`;
 }
 const _x27Saves = savesModal;
 savesModal = function () {

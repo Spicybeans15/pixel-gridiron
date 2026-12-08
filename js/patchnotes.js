@@ -2,6 +2,10 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 75, d: '2026-12-07', t: 'Account button', items: [
+    'A new account button in the bottom-right corner of the title screen. CREATE ACCOUNT gets you online leaderboards and cloud saves; once you\'re signed in it says LEADERBOARD.',
+    'The leaderboard moved out of ARCADE MODES to that button.',
+  ] },
   { v: 74, d: '2026-12-07', t: 'Clearer cloud saves', items: [
     'The SAVES screen shows how many franchises are on this device and how many are in your account, so you can see where your saves are.',
     'SYNC NOW says what it did: how many franchises it uploaded, or where to sync from if there\'s nothing to upload yet.',

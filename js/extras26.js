@@ -25,7 +25,7 @@ function x26MakeRoom() {
 let _x26Warned = false;
 function x26Warn() {
   if (_x26Warned) return; _x26Warned = true;
-  setTimeout(() => { try { toast('Browser storage is full, so some progress could not save. Delete an old franchise slot, or sign in on the LEADERBOARD to back up your stats online.', true); } catch (e) { } }, 500);
+  setTimeout(() => { try { toast('Browser storage is full, so some progress could not save. Delete an old franchise slot, or make a free account (title screen, bottom right) to back up your stats online.', true); } catch (e) { } }, 500);
 }
 xSave = function (k, v) {
   const s = JSON.stringify(v);
@@ -145,6 +145,6 @@ xTrophyRoom = function () {
   try {
     const p = $('#modal .small.muted'); if (!p) return;
     const S = x26State();
-    p.insertAdjacentHTML('afterend', `<p class="small">FRANCHISE TITLES (ALL FRANCHISES): <b>${S.ft || 0}</b> · ${x17Cfg() && x17Sess() ? '<span class="pos">✓ Backed up to your online account</span>' : '<span class="muted">Sign in on the LEADERBOARD to back these up online.</span>'}</p>`);
+    p.insertAdjacentHTML('afterend', `<p class="small">FRANCHISE TITLES (ALL FRANCHISES): <b>${S.ft || 0}</b> · ${x17Cfg() && x17Sess() ? '<span class="pos">✓ Backed up to your online account</span>' : '<span class="muted">Make a free account (title screen, bottom right) to back these up online.</span>'}</p>`);
   } catch (e) { }
 };

@@ -190,7 +190,7 @@ showHelp = function () {
   try {
     const h = $('#modal .help'); if (!h) return;
     h.insertAdjacentHTML('afterbegin', `<h3>ARCADE MODES</h3>
-    <p>Every quick game and challenge lives in <b>ARCADE MODES</b> on the title screen: scenarios, the two-minute drill, the skills games (kicking, QB accuracy, 40-yard dash), tournaments, the fantasy draft, classic games, your own teams, the leaderboard and your records.</p>
+    <p>Every quick game and challenge lives in <b>ARCADE MODES</b> on the title screen: scenarios, the two-minute drill, the skills games (kicking, QB accuracy, 40-yard dash), tournaments, the fantasy draft, classic games, your own teams and your records. The online leaderboards (and making an account) are on the button in the bottom-right corner of the title screen.</p>
     <p><b>Red Zone Rush (new):</b> 3:00 on the clock with the ball at their 20. Touchdowns are 7, field goals 3. After every score or stop the ball goes back to the 20. A pick-six counts against you.</p>
     <p><b>Hail Mary (new):</b> down 4 with 0:05 left near midfield. Score to win and build a streak. One miss and it starts over.</p>`);
   } catch (e) { }

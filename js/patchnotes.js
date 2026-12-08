@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 72, d: '2026-12-07', t: 'Your career stats stick', items: [
+    'Your career record, titles and achievements on the title screen now always save, even after you end or delete a franchise.',
+    'Fixed: classic-game replays could fill the browser\'s storage so career stats and achievements quietly stopped saving. Old replays now make room instead.',
+    'Franchise championships count toward your career titles whether you play, watch or sim the title game.',
+    'The FRANCHISE TITLES leaderboard counts every title across all your franchises, deleted ones included.',
+    'Signed in? Your career stats and achievements are backed up to your online account and come back on any device you sign in on.',
+  ] },
   { v: 71, d: '2026-12-07', t: 'Leaderboards are live', items: [
     'The online leaderboards are switched on. Open LEADERBOARD (in ARCADE MODES or on the daily challenge), create a free account, and your bests post on their own.',
   ] },

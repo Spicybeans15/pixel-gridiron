@@ -88,6 +88,8 @@ The in-game **HOW TO PLAY** screen covers everything.
 
 Saves live in your browser's local storage. Use **SAVES** in the menu to back up, export or import a franchise.
 
+Your career record, titles and achievements are kept separately from franchises, so ending or deleting a franchise never erases them. Franchise championships count toward your career titles whether you play, watch or sim the title game. Sign in on the **LEADERBOARD** and they're backed up to your online account too.
+
 ## Running locally
 
 Serve the folder with any static web server and open `index.html`, for example:

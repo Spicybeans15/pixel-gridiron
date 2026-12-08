@@ -433,3 +433,18 @@ document.addEventListener('click', (ev) => {
     } catch (e) { }
   };
 })();
+
+// BETA tags: a corner badge on the Career/College screen and on their title-screen buttons
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `#x30 .x34beta{position:fixed;right:10px;bottom:10px;z-index:30;pointer-events:none;background:#ff4f6d;color:#fff;font-size:9px;letter-spacing:1px;padding:4px 7px 3px;box-shadow:2px 2px 0 #000;text-shadow:1px 1px 0 #7a0a20}
+  .menu .x30menu{position:relative}
+  .menu .x30menu .x34bt{position:absolute;top:-7px;right:-6px;background:#ff4f6d;color:#fff;font-size:7px;letter-spacing:1px;padding:2px 4px 1px;box-shadow:2px 2px 0 #000;text-shadow:1px 1px 0 #7a0a20}`;
+  document.head.appendChild(st);
+  const tag = () => {
+    const s = document.getElementById('x30');
+    if (s && !s.querySelector('.x34beta')) s.insertAdjacentHTML('beforeend', '<div class="x34beta">BETA</div>');
+    for (const b of document.querySelectorAll('.menu .x30menu')) if (!b.querySelector('.x34bt')) b.insertAdjacentHTML('beforeend', '<span class="x34bt">BETA</span>');
+  };
+  tag();
+})();

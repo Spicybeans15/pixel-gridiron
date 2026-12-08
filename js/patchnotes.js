@@ -2,6 +2,9 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 82, d: '2026-12-08', t: 'Beta tags', items: [
+    'Career Mode and College Mode are marked BETA: a tag sits in the corner of their screens and on their title-screen buttons. They are still being tuned, so expect changes.',
+  ] },
   { v: 81, d: '2026-12-08', t: 'Fixes', items: [
     'Fixed a crash where Senior Night could be graded a second time after you had already picked a college.',
     'FINISH GAME now only counts a game once in every mode, even if the button is clicked again.',

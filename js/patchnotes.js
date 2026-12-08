@@ -2,6 +2,9 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 83, d: '2026-12-08', t: 'Matching menu buttons', items: [
+    'The Commissioner Mode, Career Mode and College Mode buttons on the title screen are now the same yellow as New Franchise.',
+  ] },
   { v: 82, d: '2026-12-08', t: 'Beta tags', items: [
     'Career Mode and College Mode are marked BETA: a tag sits in the corner of their screens and on their title-screen buttons. They are still being tuned, so expect changes.',
   ] },

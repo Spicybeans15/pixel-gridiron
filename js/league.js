@@ -1182,7 +1182,7 @@ function rolloverSeason() {
   }
   for (const p of L.fa) { p.age++; progressPlayer(p); }
   L.fa = L.fa.filter(p => p.age < 35 && p.ovr >= 45).concat(expired);
-  L.news.unshift(`New league year ${L.season}: cap rises to ${money(L.cap)}. ${expired.length} players hit free agency, ${retired.length} retired.`);
+  L.news.unshift(`New league year ${L.season}: the cap stays at ${money(L.cap)}. ${expired.length} players hit free agency, ${retired.length} retired.`);
   processRetirements(retired);
   // coach pool refresh
   L.coachPool = L.coachPool.slice(0, 10);

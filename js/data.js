@@ -3,7 +3,7 @@
 
 // ---- League economics (all money in $ millions) ----
 const CAP_START = 301.2;        // 2026 salary cap (approx. NFL figure)
-const CAP_GROWTH = 0.065;       // yearly cap growth
+const CAP_GROWTH = 0;           // the cap stays at its set amount every season (no yearly growth)
 const MIN_SALARY = 0.885;       // 2026 rookie minimum
 const ROSTER_MAX = 53;
 const COACH_BUDGET = 42;        // coaching staff budget (not counted against the cap)

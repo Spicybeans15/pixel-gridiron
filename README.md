@@ -55,6 +55,10 @@ A franchise where you run the whole league. Start it from the **★ COMMISSIONER
 - **League & rules:** set the salary cap. Toggle no cap for your team, CPU teams accepting any trade, no trade deadline, players accepting any offer, and no injuries. Quick tools heal everyone, hand out skill points, reveal the draft class and sim to the end of the regular season
 - **Create player:** make a new player at any position, age and rating, and put him on any team, in free agency or in the draft class
 
+## Coming soon: Career Mode
+
+Career Mode is planned but not built yet. It goes from Senior Night (your last high school game) through recruiting and a college career to the pro draft, then into College Mode as a head coach. Your pro career happens in the franchise league itself: link a franchise save and its 32 teams are the ones that draft you. The full design is in [`docs/CAREER_MODE_DESIGN.md`](docs/CAREER_MODE_DESIGN.md).
+
 ## Other modes
 
 New players can press **TUTORIAL** on the title screen for a guided play-through: a practice game where a coach walks you through passing, motion, jump balls, running moves, a QB sneak, defense and a field goal, one live play at a time.

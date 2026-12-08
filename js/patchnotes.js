@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 77, d: '2026-12-08', t: 'Career Mode is on the way', items: [
+    'The full plan for CAREER MODE is done: Senior Night (your last high school game), recruiting, a college career, the pro draft and College Mode as a head coach.',
+    'Your pro career will happen in your own franchise league: link a franchise save and the 32 teams you know, Commissioner edits included, are the teams that draft you.',
+    'Career Mode is not playable yet. It is coming in a future update.',
+  ] },
   { v: 76, d: '2026-12-08', t: 'Commissioner mode', items: [
     'A new COMMISSIONER MODE button under NEW FRANCHISE on the title screen. It plays like a franchise, but you run the whole league.',
     'The ★ COMMISSIONER tab: edit any player\'s name, position, age, every rating, potential, morale, contract and team. Every player card gets an EDIT button.',

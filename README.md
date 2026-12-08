@@ -59,7 +59,7 @@ Quick play, exhibition, 2-player, daily challenge and practice on the title scre
 - **Skills challenge:** playable QB accuracy and 40-yard dash, plus the kicking challenge
 - **Classic games:** close, rivalry and playoff franchise games are saved; replay them or just the 4th quarter
 - **Records and shop:** single-game records for every mode, and coins that buy turf colors and footballs
-- **Online leaderboard:** post your daily challenge score with a free account (email and password). See `ONLINE_SETUP.md` to turn it on
+- **Online leaderboards:** a daily challenge board plus all-time boards for Red Zone Rush, Hail Mary, the two-minute drill, kicking, QB accuracy, the 40-yard dash and franchise titles. Sign in with a free account (email and password) and new bests post on their own. See `ONLINE_SETUP.md` to turn it on
 
 ## Controls
 

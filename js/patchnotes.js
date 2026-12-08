@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 70, d: '2026-12-07', t: 'Online leaderboards', items: [
+    'The LEADERBOARD now has a tab for every arcade mode: Red Zone Rush, Hail Mary, the two-minute drill, kicking, QB accuracy, the 40-yard dash and franchise titles, next to the daily challenge.',
+    'Sign in once with a free account and your new bests post on their own after each game. Bests you already earned on this device post the first time you sign in.',
+    'The TUTORIAL button moved to the bottom-left corner of the title screen.',
+  ] },
   { v: 69, d: '2026-12-07', t: 'Salary cap fix and a guided tutorial', items: [
     'New GUIDED PLAY-THROUGH (TUTORIAL on the title screen, or under HELP): a practice game where a coach walks you through passing, motion, jump balls, running moves, a QB sneak, defense and a field goal. Each step only checks off when you actually do it.',
     'The franchise tour now covers everything added lately: weekly decisions, holdouts, breaking news, contract tools, personalities, RELEASE and PRESS grades, motion, jump balls, short yardage, special teams, defense extras and coach mode.',

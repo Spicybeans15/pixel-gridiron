@@ -377,7 +377,7 @@ function x33SigningShow(W) {
   }
   // pipelines grow where you sign players
   const P = W.pipes || (W.pipes = {});
-  for (const k in P) P[k] = Math.max(0, P[k] - 0.25);
+  for (const k in P) { P[k] = Math.max(0, P[k] - 0.25); if (!P[k]) delete P[k]; }
   for (const r of W.recs || []) if (r.rec.commit === W.user) P[r.rec.reg] = Math.min(5, (P[r.rec.reg] || 0) + 0.5);
   const mine = (W.recs || []).filter(r => r.rec.commit === W.user), top = mine.slice().sort((a, b) => b.rec.stars - a.rec.stars || b.ovr - a.ovr)[0];
   const u = x30User(W), panels = [{ who: 'SIGNING DAY', art: x31Art('table', { hs: u }), txt: `The ${u.city} war room is packed. Fax machines, phones, a whiteboard full of names. ${mine.length} recruits are expected to sign.` }];

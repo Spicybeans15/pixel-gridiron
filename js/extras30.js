@@ -248,6 +248,8 @@ function x30Kickoff(W, g, mode, done) {
   const opts = { home: H, away: A, userSide: side, qlen: mode === 'q4' ? 180 : 120, difficulty: W.diff || 0, exhibition: true, x30: true,
     homeOff: H.offPB, homeDef: H.defPB, awayOff: A.offPB, awayDef: A.defPB, light: 'night',
     onEnd: (res) => {
+      // a game ends once: a second FINISH click on a stale match must not replay its result
+      if (opts.ended) return; opts.ended = true;
       let hs = res.home, as = res.away, ot = false;
       if (hs === as) { ot = true; if (rnd() < 0.5) hs += 3; else as += 3; }
       try { done({ hs, as, ot, stats: res.stats || {}, pre }); } catch (e) { console.warn(e); x30Show(); }

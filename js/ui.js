@@ -1676,6 +1676,8 @@ document.addEventListener('click', ev => {
     case 'quitGame': stopMatch(); showTitle(); break;
     case 'finishGame': {
       $('#final').classList.remove('on');
+      if (!M || M.finished) break;
+      M.finished = true;
       stopMatch();
       const res = { home: M.score.home, away: M.score.away, stats: M.stats, injuries: M.injList, box: makeBox() };
       if (M.opts.onEnd) M.opts.onEnd(res); else showTitle();

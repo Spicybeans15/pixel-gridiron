@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 81, d: '2026-12-08', t: 'Fixes', items: [
+    'Fixed a crash where Senior Night could be graded a second time after you had already picked a college.',
+    'FINISH GAME now only counts a game once in every mode, even if the button is clicked again.',
+    'College Mode: the signing-day show now counts recruits who sign on the day itself, so your class and pipelines show up right.',
+    'College Mode: small schools have a fairer shot at transfers from bigger programs.',
+    'College Mode: pipelines that fade away are removed from the list.',
+  ] },
   { v: 80, d: '2026-12-08', t: 'Bigger Career and College', items: [
     'CAREER: play as only your athlete. A WR runs his route while the CPU quarterback reads and throws; when your unit is off the field, the drive sims. You can switch the lock off any week.',
     'CAREER: a 4-game high school senior season before Senior Night. Big games add stars.',

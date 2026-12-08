@@ -90,6 +90,8 @@ Saves live in your browser's local storage. Use **SAVES** in the menu to back up
 
 Your career record, titles and achievements are kept separately from franchises, so ending or deleting a franchise never erases them. Franchise championships count toward your career titles whether you play, watch or sim the title game. Sign in on the **LEADERBOARD** and they're backed up to your online account too.
 
+**Cloud saves:** while you're signed in, your three franchise slots sync to your account as well. Sign in on another device and the same franchises are there. The newest copy of each slot wins, and the copy it replaces is kept as that slot's backup.
+
 ## Running locally
 
 Serve the folder with any static web server and open `index.html`, for example:

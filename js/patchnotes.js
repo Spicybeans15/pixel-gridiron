@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 73, d: '2026-12-07', t: 'Cloud saves', items: [
+    'Sign in on the LEADERBOARD and your franchise saves sync to your account. Sign in on another device and the same franchises are there, ready to play.',
+    'Every autosave uploads on its own. The newest copy of each slot wins, and the copy it replaces is kept as that slot\'s backup.',
+    'Deleting a franchise deletes it on every device. The SAVES screen shows the cloud status and a SYNC NOW button.',
+  ] },
   { v: 72, d: '2026-12-07', t: 'Your career stats stick', items: [
     'Your career record, titles and achievements on the title screen now always save, even after you end or delete a franchise.',
     'Fixed: classic-game replays could fill the browser\'s storage so career stats and achievements quietly stopped saving. Old replays now make room instead.',

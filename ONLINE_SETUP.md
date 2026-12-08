@@ -74,6 +74,30 @@ grant insert, update on public.daily_scores, public.arcade_scores to authenticat
 grant usage, select on all sequences in schema public to authenticated;
 ```
 
+### Cloud saves (franchises on every device)
+
+Run this too, so signed-in players can keep their 3 franchise slots in their account. Each
+player can only ever see and change their own saves.
+
+```sql
+create table public.franchise_saves (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  slot smallint not null check (slot between 1 and 3),
+  saved bigint not null,
+  deleted boolean not null default false,
+  meta jsonb,
+  data text check (data is null or char_length(data) < 4000000),
+  primary key (user_id, slot)
+);
+
+alter table public.franchise_saves enable row level security;
+
+create policy "own saves only" on public.franchise_saves for all
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.franchise_saves to authenticated;
+```
+
 Already set up the daily board before? Run only the `arcade_scores` part (from
 `create table public.arcade_scores` down).
 

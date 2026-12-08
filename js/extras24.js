@@ -100,7 +100,17 @@ const X24 = { on: false, i: 0, f: {}, tries: 0, msg: '', sig: '', keep: null, fr
 function x24On() { return X24.on && M && M.opts && M.opts.x24; }
 function x24L() { return X24_LESSONS[X24.i]; }
 function x24Start() {
-  try { if (window._x8Touring) x8End(false); } catch (e) { }
+  // leave the franchise tour quietly: ending it the normal way redraws the hub, which queues the
+  // season-settings and draft-class pop-ups on top of the practice game
+  try {
+    if (window._x8Touring) {
+      window._x8Touring = false; window._x8Asking = false;
+      if (X8.typing) { clearInterval(X8.typing); X8.typing = null; }
+      const o = $('#x8tour'); if (o) o.remove();
+      document.body.classList.remove('x8on');
+      if (window.LEAGUE) window.LEAGUE.xTut = 'done';
+    }
+  } catch (e) { }
   closeModal();
   X24.keep = window.LEAGUE || null; X24.fromLeague = !!X24.keep;
   window.LEAGUE = null; // keep franchise-only hooks out of the practice game
@@ -148,6 +158,11 @@ function x24Done() {
     <p class="small muted">Rather just call the plays? Turn on COACH MODE in Settings. The full rulebook is under HELP.</p></div>
     <div class="center">${X24.fromLeague ? '<button class="btn big" data-act="x24Exit">BACK TO MY FRANCHISE ▶</button>' : '<button class="btn big" data-act="x24Quick">PLAY A QUICK GAME ▶</button><button class="btn" data-act="x24Exit">MAIN MENU</button>'}</div>`, true);
 }
+// franchise pop-ups wait until you're back in the franchise (the hub asks again when it reopens)
+const _x24Draft = x7DraftModal;
+x7DraftModal = function () { if (X24.on) return; return _x24Draft.apply(this, arguments); };
+const _x24Prompt = x3MaybePrompt;
+x3MaybePrompt = function () { if (X24.on) return; return _x24Prompt.apply(this, arguments); };
 const _x24TPC = toPlaycall;
 toPlaycall = function () {
   if (x24On()) {
@@ -235,9 +250,12 @@ function x24Panel(force) {
   const L = x24L(); if (!L) return;
   let p = $('#x24p');
   if (!p) { p = document.createElement('div'); p.id = 'x24p'; document.body.appendChild(p); force = true; }
-  const sig = X24.i + '|' + X24.tries + '|' + X24.msg + '|' + L.tasks.map(([k]) => X24.f[k] ? 1 : 0).join('');
+  // on the play-call screen the panel shrinks to a checklist in the bottom corner so it never hides a play card
+  const pcOn = !!($('#pc') && $('#pc').classList.contains('on'));
+  const sig = X24.i + '|' + X24.tries + '|' + X24.msg + '|' + pcOn + '|' + L.tasks.map(([k]) => X24.f[k] ? 1 : 0).join('');
   if (!force && sig === X24.sig) return;
   X24.sig = sig;
+  p.classList.toggle('pc', pcOn);
   p.innerHTML = `<div class="x24h"><b>GUIDED PLAY-THROUGH</b><span>LESSON ${X24.i + 1}/${X24_LESSONS.length}</span></div>
     <h3>${L.t}${X24.tries ? ` <small>TRY ${X24.tries + 1}</small>` : ''}</h3>
     <p class="x24say">${L.say()}</p>
@@ -274,8 +292,10 @@ document.addEventListener('click', ev => {
   const t = document.getElementById('title');
   if (t) t.insertAdjacentHTML('afterbegin', '<button class="btn sm x24tBtn" data-act="x24Go">TUTORIAL</button>');
   const st = document.createElement('style');
-  st.textContent = `.x24tBtn{position:absolute;top:44px;left:12px;z-index:5}
+  // .btn:active moves a pressed button to top:3px, so keep the press effect relative to this spot
+  st.textContent = `.btn.x24tBtn{position:absolute;top:44px;left:12px;z-index:5}.btn.x24tBtn:active{top:47px}
   #x24p{position:fixed;left:8px;top:8px;z-index:9500;width:min(300px,42vw);background:rgba(16,20,42,.94);border:3px solid #ffd000;box-shadow:4px 4px 0 #000;padding:8px 10px;color:#fff;pointer-events:none}
+  #x24p.pc{top:auto;bottom:8px;width:min(250px,34vw);padding:6px 8px}#x24p.pc .x24say{display:none}#x24p.pc h3{font-size:10px}
   #x24p .x24h{display:flex;justify-content:space-between;font-size:8px;color:#ffd000;margin-bottom:4px}
   #x24p h3{margin:2px 0 4px;color:#62e0ff;font-size:12px}#x24p h3 small{color:#ffd000;font-size:8px}
   #x24p .x24say{font-size:9px;line-height:1.6;margin:0 0 6px}

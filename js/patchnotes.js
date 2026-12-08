@@ -79,7 +79,7 @@ function showPatchNotes() {
 }
 (function () {
   const st = document.createElement('style');
-  st.textContent = `.pnBtn{position:absolute;top:12px;left:12px;z-index:5}
+  st.textContent = `.btn.pnBtn{position:absolute;top:12px;left:12px;z-index:5}.btn.pnBtn:active{top:15px}
   .pnBtn.new::after{content:'NEW';margin-left:6px;padding:1px 4px;background:#ff3b4e;color:#fff;font-size:8px}
   .pnList{max-height:60vh;overflow:auto;padding-right:4px}
   .pnEntry h3{margin:0 0 2px}.pnEntry .pnT{margin:0 0 4px;color:#ffd000}

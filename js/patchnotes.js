@@ -2,6 +2,10 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 74, d: '2026-12-07', t: 'Clearer cloud saves', items: [
+    'The SAVES screen shows how many franchises are on this device and how many are in your account, so you can see where your saves are.',
+    'SYNC NOW says what it did: how many franchises it uploaded, or where to sync from if there\'s nothing to upload yet.',
+  ] },
   { v: 73, d: '2026-12-07', t: 'Cloud saves', items: [
     'Sign in on the LEADERBOARD and your franchise saves sync to your account. Sign in on another device and the same franchises are there, ready to play.',
     'Every autosave uploads on its own. The newest copy of each slot wins, and the copy it replaces is kept as that slot\'s backup.',

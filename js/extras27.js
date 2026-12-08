@@ -47,13 +47,17 @@ async function x27Sync(why) {
       else if (theirs > mine && open !== n) { await x27Pull(s, n); pulled++; }
     }
     xSave(X27K, S);
-    _x27Status = 'Synced ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const here = [1, 2, 3].filter(n => LS.get(slotKey(n))).length;
+    const acct = (await x17Api(`/rest/v1/franchise_saves?select=slot&deleted=eq.false&user_id=eq.${s.id}`) || []).length;
+    const fr = k => k + (k === 1 ? ' franchise' : ' franchises');
+    _x27Status = `Synced ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · ${fr(here)} on this device · ${fr(acct)} in your account`;
     if (pulled || removed) {
       try { $('#btnContinue').style.display = hasSave() ? '' : 'none'; } catch (e) { }
       if (xOn('#title') && $('#modal .slots')) { _x27Quiet = true; savesModal(); _x27Quiet = false; }
       toast(pulled ? `Loaded ${pulled} franchise save${pulled > 1 ? 's' : ''} from your account.` : 'A franchise deleted on another device was removed here (kept as a backup).');
     }
-    if (why === 'manual') toast(pushed || pulled ? 'Cloud saves are up to date.' : 'Everything was already in sync.');
+    if (why === 'manual') toast(pushed ? `Uploaded ${pushed} franchise${pushed > 1 ? 's' : ''} to your account.` : pulled ? 'Cloud saves are up to date.'
+      : here ? 'Everything was already in sync.' : acct ? 'Everything was already in sync.' : 'No franchises on this device or in your account yet. Sign in where you play your franchise and press SYNC NOW there.');
   } catch (e) {
     _x27Status = 'Not synced: ' + e.message;
     if (why === 'manual' || why === 'signin') toast('Cloud saves: ' + e.message, true);

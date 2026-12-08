@@ -63,6 +63,11 @@ Press **★ CAREER MODE** on the title screen and create one athlete: name, numb
 - **Recruiting:** pin the pennants of the schools that offered you, take up to 3 official visits to learn what each coach is really promising, then commit on signing day.
 - **College:** a 12-game season in a 32-school, 4-conference league, with rivalry trophies, conference title games, a 4-team playoff and bowls. Each week you plan your energy (training, film, academics, brand, rest), earn the coach's trust to win the starting job, take NIL deals and spend skill points on ratings and position abilities. You can transfer once if you're stuck on the bench.
 - **The draft:** declare after your junior year, run the combine and get drafted by one of the 32 franchise teams. Link one of your franchise saves when you create the athlete and that league's teams do the drafting: he joins the roster with a rookie contract and plays on in Franchise Mode. You can also take over the team that drafted you. With no franchise save, a fresh league is made for him.
+- **High school:** a 4-game senior season comes first. Strong games add to your star rating before Senior Night.
+- **Play as yourself:** in your games you control only your athlete. A receiver runs his route while the CPU quarterback reads and throws; when your side of the ball is off the field, those drives sim. Switch the lock off any week.
+- **Your college life:** redshirt your freshman year, meet your teammates and position coach, and play rivalry and big games with bonus goals. If a coach broke his promise to start you, you can transfer for free. Chase the Golden Helmet, climb the stat leaders and fill your trophy case.
+- **Draft lead-up:** see where the mock draft has you and answer team interviews before the combine.
+- **The pros:** after the draft, keep training, sign endorsements and track your Hall of Fame case, then retire when you're ready.
 - **Retire and coach:** take your name into College Mode. Your alma mater has a job waiting.
 
 ## Save slots
@@ -72,6 +77,12 @@ Franchise and Commissioner games share 10 save slots. Career Mode and College Mo
 ## College Mode
 
 Press **★ COLLEGE MODE** to be a college head coach. New coaches only get offers from small programs, or you can take the Rebuild Challenge with the worst team in the country. Recruit high school prospects with calls, home visits and scholarship offers, hit your athletic director's goals to keep your job, upgrade facilities, and win to raise your program's prestige. If you get fired, smaller schools give you a fresh start. When your players leave for the pros, you can send them into a franchise save's draft class.
+
+- **Coaching carousel:** CPU coaches get hot seats and firings. Win big and bigger programs offer you their job; your best coordinators may be hired away.
+- **Your roster:** set the depth chart yourself. Good backups who don't play lose morale and may enter the transfer portal, where you can also sign up to 6 transfers each offseason.
+- **Recruiting:** bring recruits to home games (a win impresses them, a big win more), build pipelines in regions where you sign players, and see your position needs. Signing day is a show, with last-minute flips both ways.
+- **Staff and skills:** hire an offensive and defensive coordinator, and spend a skill point each level on coach skills.
+- **The world:** change your non-conference games before the season, see ranking arrows and a game of the week, follow the stat leaders and the Golden Helmet race, and watch conferences realign every 4 years. The HISTORY tab keeps your program's record.
 
 ## Other modes
 

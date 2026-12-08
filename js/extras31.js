@@ -500,7 +500,7 @@ async function x31RunDraft() {
   }
   team.roster.push(pro);
   L.news = L.news || []; L.news.unshift(`${pk ? `DRAFT: with pick ${pk}, the ${team.city} ${team.name} select` : `${team.city} ${team.name} sign undrafted`} ${pro.pos} ${pro.fn} ${pro.ln} out of ${t.city}.`);
-  C.pro = { team: team.id, abbr: team.abbr, city: team.city, name: team.name, c1: team.c1, c2: team.c2, pick: pk, round: rd, slot: 0, linked: !!slot };
+  C.pro = { pid: pro.id, season: L.season, team: team.id, abbr: team.abbr, city: team.city, name: team.name, c1: team.c1, c2: team.c2, pick: pk, round: rd, slot: 0, linked: !!slot };
   C.pendingL = L; C.pendingSlot = slot;
   // the draft-day show
   const T = { c1: team.c1, c2: team.c2, abbr: team.abbr };

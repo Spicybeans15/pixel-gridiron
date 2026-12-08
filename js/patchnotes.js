@@ -2,6 +2,18 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 80, d: '2026-12-08', t: 'Bigger Career and College', items: [
+    'CAREER: play as only your athlete. A WR runs his route while the CPU quarterback reads and throws; when your unit is off the field, the drive sims. You can switch the lock off any week.',
+    'CAREER: a 4-game high school senior season before Senior Night. Big games add stars.',
+    'CAREER: promises matter now. If a coach said you would start and you don\'t, you can transfer without using up your one transfer.',
+    'CAREER: redshirt your freshman year, rivalry and big-game scenes with bonus goals, teammates and a position coach in the locker room, the Golden Helmet race, stat leaders and a trophy case.',
+    'CAREER: a draft lead-up with a mock draft and team interviews, then a pro chapter: train, sign endorsements, chase the Hall of Fame and retire on your terms.',
+    'COLLEGE: a coaching carousel. Other coaches get fired, bigger schools offer you jobs, and your coordinators can be hired away.',
+    'COLLEGE: a transfer portal in the offseason, player morale for backups, and a depth chart you set yourself.',
+    'COLLEGE: game-day recruit visits, recruiting pipelines by region, position needs, and a signing-day show with last-minute flips.',
+    'COLLEGE: hire coordinators, learn coach skills, change your non-conference schedule, and watch conferences realign every 4 years.',
+    'COLLEGE: ranking arrows, a game of the week, stat leaders, the Golden Helmet watch and a program history page.',
+  ] },
   { v: 79, d: '2026-12-08', t: 'More save slots', items: [
     'Franchise and Commissioner games now have 10 save slots instead of 3.',
     'Career Mode and College Mode each have 5 save slots: play several athletes and several coaches at once.',

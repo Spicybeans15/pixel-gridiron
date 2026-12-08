@@ -736,6 +736,15 @@ function updatePlay(dt) {
       ctrl = M.ctrl && M.ctrl.team.isUser ? M.ctrl : null;
     }
   }
+  // Career Mode player lock: you only ever control your own athlete
+  const lock = M.opts.lockPid && !P.kick ? M.ents.find(e => e.p && e.p.id === M.opts.lockPid && e.team.isUser) : null;
+  if (M.opts.lockPid && !P.kick && !(lock && lock.pos === 'QB' && lock.side === 'off')) {
+    if (!lock || lock.fall || P.over) ctrl = null;
+    else if (lock.side === 'off') ctrl = lock === holder || (lock.role === 'route' && B.state !== 'air') ? lock : null;
+    else ctrl = lock;
+    M.ctrl = ctrl;
+  }
+  M.lockQB = !!(M.opts.lockPid && !P.kick && !(lock && lock.pos === 'QB'));
   M.ctrlEnt = ctrl;
   const inp = ctrl ? userInput() : null;
   // ---- actions (keys) ----
@@ -755,7 +764,7 @@ function updatePlay(dt) {
   if (ctrl) ctrl.sprinting = !!(KEYS.z || KEYS.Z) && !inPocketQB;
   // throws by user: a tap is a bullet, holding the key (or the mouse) floats a lob
   let waiting = false;
-  if (offC().isUser && holder === P.qb && P.qb.role === 'qb' && !P.qbRan && B.state === 'held' && !P.over) {
+  if (offC().isUser && !M.lockQB && holder === P.qb && P.qb.role === 'qb' && !P.qbRan && B.state === 'held' && !P.over) {
     for (const q of (M.throwQ || []).splice(0)) { const r = P.labels.find(s => s.num === q.n); if (r) throwTo(P.qb, r, q.lob ? 'lob' : 'bullet'); }
     if (KEYS.x || KEYS.X) { KEYS.x = KEYS.X = false; throwAway(P.qb); }
     while (PTR.clickQueue.length) {

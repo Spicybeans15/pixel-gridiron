@@ -1,0 +1,90 @@
+// ===================== patch notes: a corner button on the title screen =====================
+// Newest version first. Add an entry here with each update.
+'use strict';
+const PATCH_NOTES = [
+  { v: 68, d: '2026-12-07', t: 'Line battles and the front office', items: [
+    'Release battles at the line: strength decides most of it. A strong corner holds a weak receiver up longer; a strong receiver blows right past a weak corner.',
+    'RELEASE (receivers, tight ends) and PRESS (corners, safeties) grades on player cards and in scouting.',
+    'QB SNEAK and QB PUSH on short yardage, with a timing meter: press Space in the green to surge, or to anchor on defense.',
+    'Coach mode: call the plays and make pre-snap changes, and your players run them. In Settings or on the play-call screen.',
+    'Holdouts: unhappy, underpaid stars can hold out. Negotiate, talk to him, wait, or trade him. After three weeks he demands a trade.',
+    'A decision in the inbox every week, with the staff\'s plan if you don\'t answer.',
+    'BREAKING news alerts for big stories.',
+    'Personalities change over a career.',
+    'Jump balls: the green zone on the J meter is smaller.',
+  ] },
+  { v: 67, d: '2026-12-07', t: 'Kickoffs and motion', items: [
+    'The kicker signals, runs up and kicks the ball off the tee.',
+    'Motion (E) follows a set path drawn before the snap: short motion on passes, jet motion on runs. No more running into the linemen.',
+  ] },
+  { v: 66, d: '2026-12-07', t: 'Arcade Modes', items: [
+    'New Arcade Modes hub with every challenge, cup and skills game.',
+    'RED ZONE RUSH: 3:00 at their 20, score all you can.',
+    'HAIL MARY: one heave from midfield, build a streak.',
+    'A cleaner title screen.',
+  ] },
+  { v: 65, d: '2026-12-07', t: 'Jump balls', items: [
+    'Press J to high-point a catch on offense, not just to jump a route on defense.',
+    'A wider green zone for shedding blocks.',
+  ] },
+  { v: 64, d: '2026-12-07', t: 'Front office and special teams', items: [
+    'Franchise tag, contract restructures, rookie deals with a 5th-year option, and compensatory picks.',
+    'Waiver wire, veteran mentors, position changes, a media big board and mock drafts.',
+    'Contract-year players and off-field events.',
+    'Block kicks, squib and pooch kickoffs, icing the kicker, and wall returns.',
+    'Laterals at any time, and taking control of a blocker on run plays.',
+  ] },
+  { v: 63, d: '2026-12-07', t: 'More ways to play', items: [
+    'Tournaments, fantasy draft, my teams, skills challenge and classic games.',
+    'Records, a coin shop and an online leaderboard for the daily challenge.',
+    'Hard counts, sack escapes, screens, safety reads, defender lock, fatigue meters and smarter CPU clock management.',
+  ] },
+  { v: 62, d: '2026-12-07', t: 'Weekly schedule', items: [
+    'A weekly schedule of practice, film and rest days. Film days break down your next opponent.',
+    'Receivers stay in bounds on their routes.',
+  ] },
+  { v: 61, d: '2026-12-07', t: 'Supermax', items: ['CPU teams hand out supermax contracts too.'] },
+  { v: 60, d: '2026-12-06', t: 'Sponsors on the field', items: [
+    'CPU teams sign sponsors, sponsor logos on the field, and commercial breaks.',
+    'Sharper camera angles.',
+  ] },
+  { v: 59, d: '2026-12-06', t: 'Sponsors and TV deals', items: ['Sponsors and TV deals bring in weekly income and help you land free agents and trades.'] },
+  { v: 58, d: '2026-12-06', t: 'Unhappy stars', items: [
+    'Stars on losing teams ask to be traded and come cheaper the worse it gets.',
+    'Stats from simmed games count.',
+  ] },
+  { v: 57, d: '2026-12-06', t: 'First public beta', items: ['Pixel Gridiron goes live.'] },
+];
+const PN_KEY = 'pixelGridiron.pnSeen';
+function pnSeen() { try { return +(localStorage.getItem(PN_KEY) || 0); } catch (e) { return 0; } }
+function pnRefresh() {
+  const b = document.querySelector('.pnBtn'); if (!b) return;
+  b.classList.toggle('new', pnSeen() < PATCH_NOTES[0].v);
+}
+function showPatchNotes() {
+  const cur = typeof GAME_VERSION !== 'undefined' ? GAME_VERSION.n : PATCH_NOTES[0].v;
+  modal(`<h2>PATCH NOTES</h2><p class="small muted">What changed in each update. You're on version 0.${cur}.</p>
+    <div class="pnList">${PATCH_NOTES.map((n, i) => `<div class="panel pnEntry ${i ? '' : 'latest'}">
+      <h3>VERSION 0.${n.v}${i ? '' : ' <span class="badge g">LATEST</span>'} <small class="muted">${n.d}</small></h3>
+      <p class="pnT">${esc(n.t)}</p><ul>${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="center"><button class="btn" data-act="closeModal">CLOSE</button></div>`, true);
+  try { localStorage.setItem(PN_KEY, String(PATCH_NOTES[0].v)); } catch (e) { }
+  pnRefresh();
+}
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.pnBtn{position:absolute;top:12px;left:12px;z-index:5}
+  .pnBtn.new::after{content:'NEW';margin-left:6px;padding:1px 4px;background:#ff3b4e;color:#fff;font-size:8px}
+  .pnList{max-height:60vh;overflow:auto;padding-right:4px}
+  .pnEntry h3{margin:0 0 2px}.pnEntry .pnT{margin:0 0 4px;color:#ffd000}
+  .pnEntry ul{margin:0;padding-left:16px}.pnEntry li{margin:2px 0;font-size:10px;line-height:1.5}
+  .pnEntry.latest{border-color:#62ff8a}`;
+  document.head.appendChild(st);
+  const t = document.getElementById('title'); if (!t) return;
+  t.insertAdjacentHTML('afterbegin', '<button class="btn sm pnBtn" data-act="pnShow">PATCH NOTES</button>');
+  pnRefresh();
+})();
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act="pnShow"]'); if (!b) return;
+  ev.stopPropagation(); showPatchNotes();
+});

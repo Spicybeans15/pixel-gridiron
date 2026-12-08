@@ -292,8 +292,8 @@ document.addEventListener('click', ev => {
   const t = document.getElementById('title');
   if (t) t.insertAdjacentHTML('afterbegin', '<button class="btn sm x24tBtn" data-act="x24Go">TUTORIAL</button>');
   const st = document.createElement('style');
-  // .btn:active moves a pressed button to top:3px, so keep the press effect relative to this spot
-  st.textContent = `.btn.x24tBtn{position:absolute;top:44px;left:12px;z-index:5}.btn.x24tBtn:active{top:47px}
+  // .btn:active sets top:3px on press; pin the button to the bottom-left corner in every state and press with a transform instead
+  st.textContent = `.btn.x24tBtn,.btn.x24tBtn:active{position:absolute;top:auto;bottom:14px;left:12px;z-index:5}.btn.x24tBtn:active{transform:translateY(3px)}
   #x24p{position:fixed;left:8px;top:8px;z-index:9500;width:min(300px,42vw);background:rgba(16,20,42,.94);border:3px solid #ffd000;box-shadow:4px 4px 0 #000;padding:8px 10px;color:#fff;pointer-events:none}
   #x24p.pc{top:auto;bottom:8px;width:min(250px,34vw);padding:6px 8px}#x24p.pc .x24say{display:none}#x24p.pc h3{font-size:10px}
   #x24p .x24h{display:flex;justify-content:space-between;font-size:8px;color:#ffd000;margin-bottom:4px}

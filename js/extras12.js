@@ -144,7 +144,7 @@ function x12BallSkills() {
     const d = x12JumpCand(), c = d || x12JumpOffCand();
     if (c) {
       const k = clamp(M.ball.t / M.ball.T, 0, 1), off = !d;
-      P.x12jump = { q: k >= 0.78 && k <= 0.93 ? 2 : (k >= 0.66 && k <= 1) ? 1 : 0, e: c, off };
+      P.x12jump = { q: k >= 0.81 && k <= 0.90 ? 2 : (k >= 0.66 && k <= 1) ? 1 : 0, e: c, off };
       if (!off) { c.pose = 'jump'; c.poseHold = 0.35; } // a receiver keeps running his route and leaps at the catch
       floatText(c.x, c.y - 2, (off ? ['MISTIMED', 'GOOD JUMP', 'HIGH POINT!'] : ['MISTIMED', 'GOOD JUMP', 'PERFECT TIMING'])[P.x12jump.q], ['#ff6060', '#ffd000', '#7dff7d'][P.x12jump.q]);
       if (!P.x12jump.q && !off) { c.stun = 0.35; }
@@ -200,7 +200,7 @@ drawScoreBug = function (ctx) {
       ctx.fillStyle = 'rgba(6,5,16,0.85)'; ctx.fillRect(x - 2, y - 10, W + 4, 18);
       ctx.fillStyle = '#3a3460'; ctx.fillRect(x, y, W, 5);
       ctx.fillStyle = '#ffd000'; ctx.fillRect(x + Math.round(W * 0.66), y, Math.round(W * 0.34), 5);
-      ctx.fillStyle = '#62ff8a'; ctx.fillRect(x + Math.round(W * 0.78), y, Math.round(W * 0.15), 5);
+      ctx.fillStyle = '#62ff8a'; ctx.fillRect(x + Math.round(W * 0.81), y, Math.round(W * 0.09), 5);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(x + Math.round(W * k) - 1, y - 2, 2, 9);
       drawText(ctx, d ? 'J: JUMP FOR IT' : 'J: HIGH POINT IT', VIEW_W / 2, y - 8, 1, '#ffffff', 'center');
     }

@@ -20,6 +20,9 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 - Special teams: time your jump to block field goals, extra points and punts; muffed punts; squib and pooch kickoffs; icing the kicker; and middle, left-wall or right-wall kick returns
 - Laterals at any time, and a CPU that tries the lateral game on the last play
 - Take control of a blocker on run plays and knock defenders down with a pancake
+- Release battles at the line: strength decides most of it. A strong corner holds a weak receiver up; a strong receiver blows past a weak corner. Player cards and scouting show RELEASE and PRESS grades
+- QB sneak and QB push on short yardage, with a timing meter: press Space in the green to surge (or to anchor on defense)
+- Coach mode: call the plays and make the pre-snap changes, and let your players run them
 
 ## Franchise mode
 
@@ -39,6 +42,9 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 - Commercial breaks at timeouts and quarter breaks, starring the team's sponsors
 - Rivalry trophy games, records and record watch, awards, the Hall of Fame and your Ring of Honor
 - A season recap after every season
+- Holdouts: underpaid, unhappy stars can hold out. Negotiate, talk to him, wait him out or trade him; after three weeks he demands a trade
+- A decision in the inbox every week (injury scares, locker-room fights, the media, practice plans), with the staff's plan if you don't answer
+- Breaking-news alerts for big stories, and personalities that change over a career
 
 ## Other modes
 
@@ -58,7 +64,7 @@ Quick play, exhibition, 2-player, daily challenge and practice on the title scre
 | Key | Action |
 | --- | --- |
 | Arrow keys / WASD | Move |
-| Space | Snap, kick · on defense, switch to the player nearest the ball |
+| Space | Snap, kick · on defense, switch to the player nearest the ball · QB sneak/push: surge (on defense: anchor) |
 | 1–5 | Throw to a receiver (tap for a bullet, hold for a lob) |
 | X | Throw it away · on defense, strip the ball carrier |
 | P | Lateral to a teammate behind you (QB option plays: pitch) · kickoff: pooch kick |

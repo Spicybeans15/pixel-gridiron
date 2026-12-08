@@ -2,6 +2,10 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 85, d: '2026-12-08', t: 'Early development notice', items: [
+    'A heads-up pop-up explains that Career Mode and College Mode are still in very early development, and that Franchise Mode is up and running as normal.',
+    'It shows once after each update, and before you open Career or College Mode for the first time in a session.',
+  ] },
   { v: 84, d: '2026-12-08', t: 'Play only your position', items: [
     'CAREER: with Player Lock on, you only play your own position. Unless you\'re the quarterback, you never see the play-call screen: the coach calls every play (a COACH\'S CALL banner shows it) and the ball is snapped for you.',
     'CAREER: kicks, punts, extra points, 2-point tries and onside kicks are the coach\'s call too, and there is no kick meter unless you\'re returning the kick yourself.',

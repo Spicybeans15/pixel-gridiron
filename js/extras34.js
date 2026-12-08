@@ -567,3 +567,62 @@ x9Hint = function (h) {
     return 'ARROWS: MOVE · Z SPRINT · V DIVE TACKLE · STAY WITH YOUR MAN';
   } catch (e) { return h; }
 };
+
+// ---------------------------------------------------------------------
+// EARLY-DEVELOPMENT NOTICE for Career Mode and College Mode
+// shown once per game version on startup, and the first time a beta mode is opened each session
+// ---------------------------------------------------------------------
+const X34_NOTICE_KEY = 'pixelGridiron.betaNotice';
+let x34NoticeSession = false;
+function x34Notice(then) {
+  if (document.getElementById('x34notice')) return;
+  x34NoticeSession = true;
+  try { localStorage.setItem(X34_NOTICE_KEY, String(GAME_VERSION.n)); } catch (e) { }
+  const el = document.createElement('div'); el.id = 'x34notice';
+  el.innerHTML = `<div class="x34nbox" role="dialog" aria-modal="true" aria-labelledby="x34nh">
+    <div class="x34ntag">BETA</div>
+    <h2 id="x34nh">A QUICK HEADS-UP</h2>
+    <p><b class="y">CAREER MODE</b> and <b class="y">COLLEGE MODE</b> are brand new and still in very early development.</p>
+    <p>We apologize if you run into bugs, or gameplay that doesn't work quite right yet. We're working on them, and updates are coming often.</p>
+    <p class="x34nok"><b>FRANCHISE MODE</b> is up and running as it normally is.</p>
+    <p class="small muted">Thanks for playing, and for your patience!</p>
+    <button class="btn big" data-act="x34NoticeOk">GOT IT ▶</button>
+  </div>`;
+  el._then = then;
+  document.body.appendChild(el);
+  setTimeout(() => { const b = el.querySelector('button'); if (b) b.focus(); }, 30);
+}
+function x34NoticeClose() {
+  const el = document.getElementById('x34notice'); if (!el) return;
+  const then = el._then; el.remove();
+  if (typeof then === 'function') then();
+}
+// on window (capture) so it runs before the mode buttons' own handlers
+window.addEventListener('click', (ev) => {
+  const t = ev.target.closest && ev.target.closest('[data-act]'); if (!t) return;
+  if (t.dataset.act === 'x34NoticeOk') { ev.stopImmediatePropagation(); ev.preventDefault(); return x34NoticeClose(); }
+  // the first time this session someone opens a beta mode, show the notice before it
+  if ((t.dataset.act === 'x31Enter' || t.dataset.act === 'x30Enter') && !x34NoticeSession && t.closest('#title')) {
+    ev.stopImmediatePropagation(); ev.preventDefault();
+    x34Notice(() => t.click());
+  }
+}, true);
+document.addEventListener('keydown', (e) => { if ((e.key === 'Escape' || e.key === 'Enter') && document.getElementById('x34notice')) { e.preventDefault(); e.stopPropagation(); x34NoticeClose(); } }, true);
+window.addEventListener('load', () => {
+  let seen = null; try { seen = localStorage.getItem(X34_NOTICE_KEY); } catch (e) { }
+  if (seen !== String(GAME_VERSION.n)) setTimeout(() => x34Notice(), 700);
+});
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `#x34notice{position:fixed;inset:0;z-index:9000;background:rgba(5,4,12,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+  #x34notice .x34nbox{position:relative;width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel,#1c1636);border:4px solid #ffd000;box-shadow:0 8px 0 #000;padding:34px 32px 28px;text-align:center;animation:x34pop .25s ease-out}
+  #x34notice h2{color:#ffd000;font-size:22px;margin:4px 0 18px;letter-spacing:2px}
+  #x34notice p{font-size:12px;line-height:1.9;margin:0 0 14px;color:var(--txt,#fff)}
+  #x34notice .x34nok{background:rgba(88,216,84,.12);border:2px solid #58d854;padding:10px;color:#58d854}
+  #x34notice .x34nok b{color:#58d854}
+  #x34notice .btn{margin-top:8px}
+  #x34notice .x34ntag{display:inline-block;background:#ff4f6d;color:#fff;font-size:10px;letter-spacing:2px;padding:5px 12px 4px;box-shadow:2px 2px 0 #000;text-shadow:1px 1px 0 #7a0a20}
+  @media(max-width:520px){#x34notice .x34nbox{padding:26px 16px 20px}#x34notice h2{font-size:16px}#x34notice p{font-size:10px}}
+  @keyframes x34pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}`;
+  document.head.appendChild(st);
+})();

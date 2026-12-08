@@ -42,8 +42,9 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 
 ## Other modes
 
-Quick play, exhibition, 2-player, daily challenge, arcade modes and practice, plus:
+Quick play, exhibition, 2-player, daily challenge and practice on the title screen. Everything else lives in **Arcade Modes**:
 
+- **Challenges:** scenarios, the two-minute drill, **Red Zone Rush** (3:00 at their 20, score all you can) and **Hail Mary** (one heave from midfield, build a streak)
 - **Tournament:** a 4- or 8-team single-elimination cup with a bracket
 - **Fantasy draft:** take turns with a CPU GM drafting starters from every team, then play each other
 - **My teams:** create up to 4 teams of your own for tournaments and quick games

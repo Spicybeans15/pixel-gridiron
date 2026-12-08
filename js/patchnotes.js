@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 78, d: '2026-12-08', t: 'Career Mode and College Mode', items: [
+    'CAREER MODE is here: create one athlete and play Senior Night, pick a college on recruiting day, then play college seasons with a weekly energy plan, coach trust, skill points, abilities, NIL deals and awards.',
+    'Declare for the draft, run the combine, and get drafted by one of the 32 teams in your own franchise save (or a fresh league). He joins the roster with a rookie deal and plays on in Franchise Mode.',
+    'COLLEGE MODE is here: coach a program in a 32-school league with rivalry trophies, title games, a 4-team playoff and bowls. Recruit against every other school and hit your goals or get fired.',
+    'Players leaving your college program can join a franchise save\'s draft class. Retire from Career Mode to coach at your alma mater.',
+  ] },
   { v: 77, d: '2026-12-08', t: 'Career Mode is on the way', items: [
     'The full plan for CAREER MODE is done: Senior Night (your last high school game), recruiting, a college career, the pro draft and College Mode as a head coach.',
     'Your pro career will happen in your own franchise league: link a franchise save and the 32 teams you know, Commissioner edits included, are the teams that draft you.',

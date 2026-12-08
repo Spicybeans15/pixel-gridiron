@@ -55,9 +55,19 @@ A franchise where you run the whole league. Start it from the **★ COMMISSIONER
 - **League & rules:** set the salary cap. Toggle no cap for your team, CPU teams accepting any trade, no trade deadline, players accepting any offer, and no injuries. Quick tools heal everyone, hand out skill points, reveal the draft class and sim to the end of the regular season
 - **Create player:** make a new player at any position, age and rating, and put him on any team, in free agency or in the draft class
 
-## Coming soon: Career Mode
+## Career Mode
 
-Career Mode is planned but not built yet. It goes from Senior Night (your last high school game) through recruiting and a college career to the pro draft, then into College Mode as a head coach. Your pro career happens in the franchise league itself: link a franchise save and its 32 teams are the ones that draft you. The full design is in [`docs/CAREER_MODE_DESIGN.md`](docs/CAREER_MODE_DESIGN.md).
+Press **★ CAREER MODE** on the title screen and create one athlete: name, number, position, archetype, hometown and background.
+
+- **Senior Night:** your last high school game. Play it all, play the clutch 4th quarter, or sim it. College scouts set goals for your stat line, and your grade decides your star rating and your scholarship offers.
+- **Recruiting:** pin the pennants of the schools that offered you, take up to 3 official visits to learn what each coach is really promising, then commit on signing day.
+- **College:** a 12-game season in a 32-school, 4-conference league, with rivalry trophies, conference title games, a 4-team playoff and bowls. Each week you plan your energy (training, film, academics, brand, rest), earn the coach's trust to win the starting job, take NIL deals and spend skill points on ratings and position abilities. You can transfer once if you're stuck on the bench.
+- **The draft:** declare after your junior year, run the combine and get drafted by one of the 32 franchise teams. Link one of your franchise saves when you create the athlete and that league's teams do the drafting: he joins the roster with a rookie contract and plays on in Franchise Mode. You can also take over the team that drafted you. With no franchise save, a fresh league is made for him.
+- **Retire and coach:** take your name into College Mode. Your alma mater has a job waiting.
+
+## College Mode
+
+Press **★ COLLEGE MODE** to be a college head coach. New coaches only get offers from small programs, or you can take the Rebuild Challenge with the worst team in the country. Recruit high school prospects with calls, home visits and scholarship offers, hit your athletic director's goals to keep your job, upgrade facilities, and win to raise your program's prestige. If you get fired, smaller schools give you a fresh start. When your players leave for the pros, you can send them into a franchise save's draft class.
 
 ## Other modes
 

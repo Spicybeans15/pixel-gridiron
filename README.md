@@ -48,6 +48,8 @@ No install, no build step: it's plain HTML and JavaScript, so it runs in any mod
 
 ## Other modes
 
+New players can press **TUTORIAL** on the title screen for a guided play-through: a practice game where a coach walks you through passing, motion, jump balls, running moves, a QB sneak, defense and a field goal, one live play at a time.
+
 Quick play, exhibition, 2-player, daily challenge and practice on the title screen. Everything else lives in **Arcade Modes**:
 
 - **Challenges:** scenarios, the two-minute drill, **Red Zone Rush** (3:00 at their 20, score all you can) and **Hail Mary** (one heave from midfield, build a streak)

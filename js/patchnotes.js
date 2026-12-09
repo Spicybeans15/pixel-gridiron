@@ -2,6 +2,16 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 90, d: '2026-12-09', t: 'High school recruiting and recruiting battles', items: [
+    'Career Mode: a HIGHLIGHT TAPE. Every high school game cuts clips (SPEED, POWER, CLUTCH, FOOTBALL IQ), and each college looks for different ones. Run a weekly CLUTCH REP to add a clip.',
+    'Career Mode: colleges now offer during your senior season when they like your tape, and a national position ranking moves every week.',
+    'Career Mode: verbally commit to an offer to lock it in, even if Senior Night goes badly. A bigger school may try to flip you. Flipping is allowed, but your new coaches hear about it.',
+    'Career Mode: every offer comes with a signing perk, like early enrollment, a strength plan, an NIL starter deal or family season tickets.',
+    'College Mode: 3 CPU schools bid on every recruit, and the board shows each recruit\'s top 3. When you and the leader are close, it\'s a RECRUITING BATTLE and he needs 120 interest to commit.',
+    'College Mode: commits are verbal until Signing Day. Keep calling yours or a rival can flip him, and you can flip other schools\' verbals too.',
+    'College Mode: dealbreakers (a recruit won\'t pick a school below a grade in one area), and GEM and BUST labels that scouting reveals.',
+    'College Mode: junior college players who join as sophomores, walk-on tryouts on Signing Day, and coordinators who may not follow you when you take a new job.',
+  ] },
   { v: 89, d: '2026-12-08', t: 'Control and roster decisions', items: [
     'Career Mode: a weekly practice drill on the PRACTICE FIELD. Stop the meter 3 times for a GOLD, SILVER or BRONZE medal: skill points, a rating bump and coach trust.',
     'Career Mode: the trust ladder. Quarterbacks start on the coach\'s call, then pick 1 of 3 plays (45 trust), then the full playbook (65), then audibles (85). Other positions earn a 3-play shortlist at 75 trust.',

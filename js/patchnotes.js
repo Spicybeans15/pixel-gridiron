@@ -2,6 +2,19 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 89, d: '2026-12-08', t: 'Control and roster decisions', items: [
+    'Career Mode: a weekly practice drill on the PRACTICE FIELD. Stop the meter 3 times for a GOLD, SILVER or BRONZE medal: skill points, a rating bump and coach trust.',
+    'Career Mode: the trust ladder. Quarterbacks start on the coach\'s call, then pick 1 of 3 plays (45 trust), then the full playbook (65), then audibles (85). Other positions earn a 3-play shortlist at 75 trust.',
+    'Career Mode: position battles. If you\'re close to the starter, challenge him to a 3-rep duel. Win 2 and you move up the depth chart for the rest of the season.',
+    'Career Mode: relationship meters for your head coach, position coach, roommate, position rival and family, with a WHY? breakdown. Events, games and drills move them, and each one has real effects. Call home once a week.',
+    'Career Mode: a health pool. Games and hard training wear you down, rest brings you back, and playing worn out raises your injury risk.',
+    'Career Mode: offensive linemen time a punch at the snap (space, Enter or tap). Punch on time for a stronger block; hit 70% on time for a better game grade.',
+    'Career Mode: pick your skin and hair on MY PLAYER, and a home region. Play for a school there to become a HOMETOWN HERO.',
+    'College Mode: a weekly practice plan per unit (FULL PADS, LIGHT or REST) that trades player growth against injuries and mood.',
+    'College Mode: redshirt freshmen from the player card. They keep a year of eligibility unless they play more than 4 games.',
+    'College Mode: every player has a GPA. Below 2.00 at midterms means a one-game suspension. Hire tutors from the ROSTER tab.',
+    'College Mode: try to talk early declarers into staying (2 tries each offseason), new Academic Center, Medical Center and Film Room facilities, and mood reasons on every player card.',
+  ] },
   { v: 88, d: '2026-12-08', t: 'Every week is different', items: [
     'Career Mode: off-field decisions. About 40 events can come up between games: parties, midterms, a feud with the guy ahead of you on the depth chart, a man with an envelope, shoe deals, family news and more. Some choices come back weeks later.',
     'Career Mode: a WEEKLY SPOTLIGHT on every game, with 2 goals and a theme like a rain game, homecoming, national TV, a trap game or pro scouts. Hit the goals for skill points, trust and fans.',

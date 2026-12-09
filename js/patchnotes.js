@@ -2,6 +2,15 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 87, d: '2026-12-08', t: 'Career and College cleanup', items: [
+    'College Mode: the Rebuild Challenge really gives double XP now, and players get hurt on every team. Injured players sit out and show up in an injury report on the ROSTER tab.',
+    'College Mode: coordinator schemes matter. Each one runs its own playbook in games you play, and a scheme that fits your roster wins you a few extra simmed games. See the new SCHEMES panel on the PROGRAM tab.',
+    'College Mode: click any player name on the roster or depth chart for a player card with ratings, depth, mood, injuries and season stats.',
+    'Tied games you play keep going into overtime until somebody wins, and college games can kick off in the day, at dusk or at night.',
+    'Career Mode: kickers and punters get Player Lock. You take your own kicks with the kick meter while the coach runs the offense.',
+    'Career Mode: pick a TRAINING FOCUS on the weekly plan; every 2 training sessions add a point to that rating. Punters now aim to pin a punt inside the 20.',
+    'Career Mode: every career gets its own high school coach, Senior Night rival and hometown paper. The Senior Night screen explains Player Lock, and the home tab reads LEGACY after you retire.',
+  ] },
   { v: 86, d: '2026-12-08', t: 'Story scenes with real people', items: [
     'Every Career Mode and College Mode story scene is redrawn in detailed pixel art: real people with faces, hair, uniforms and props in a locker room, packed stands, a Friday-night field, a signing-day gym and a stage.',
     'Your athlete shows up in the scenes with their own skin tone and jersey number. Your mom holds a GO sign and your kid sister waves a foam finger.',

@@ -223,7 +223,7 @@ function x30SimLine(p, share, edge) {
     case 'LB': s.tkl = R((6.5 + gauss() * 1.5 + (a.tck - 65) * 0.05) * share); s.sack = pois(0.35 * share); s.pd = pois(0.4 * share); s.dint = pois(0.08 * share); break;
     case 'CB': case 'S': s.tkl = R((4 + gauss()) * share); s.pd = pois(clamp(0.7 + (a.cov - 65) * 0.03, 0.1, 2) * share); s.dint = pois(clamp(0.2 + (a.cov - 65) * 0.012, 0.03, 0.6) * share); break;
     case 'K': s.fgm = R(clamp(1.6 + gauss(), 0, 4) * share); s.fgx = pois(clamp(0.6 - (a.kac - 60) * 0.02, 0.05, 1) * share); s.xp = R(3 * share); break;
-    case 'P': s.pnt = R(4 * share); break;
+    case 'P': s.pnt = R(4 * share); s.i20 = Math.min(s.pnt, pois(clamp(1.1 + (a.kac - 60) * 0.03, 0.2, 2.5) * share)); break;
   }
   return s;
 }
@@ -237,7 +237,7 @@ function x30LineTxt(s) {
   if (s.tkl || s.sack || s.dint || s.pd) o.push(`${s.tkl || 0} TKL${s.sack ? ', ' + s.sack + ' SACK' : ''}${s.pd ? ', ' + s.pd + ' PD' : ''}${s.dint ? ', ' + s.dint + ' INT' : ''}`);
   if (s.pbs != null && !s.rec) o.push(`${s.sa || 0} SACKS ALLOWED`);
   if (s.fgm != null || s.fgx) o.push(`${s.fgm || 0}/${(s.fgm || 0) + (s.fgx || 0)} FG${s.xp ? ', ' + s.xp + ' XP' : ''}`);
-  if (s.pnt) o.push(`${s.pnt} PUNTS`);
+  if (s.pnt) o.push(`${s.pnt} PUNTS${s.i20 ? ', ' + s.i20 + ' INSIDE 20' : ''}`);
   return o.join(' · ') || 'NO STATS';
 }
 

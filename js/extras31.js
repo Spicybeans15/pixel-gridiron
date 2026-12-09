@@ -49,7 +49,7 @@ const X31_GOALS = {
   CB: [['pd', 1, 'Break up a pass'], ['dint', 1, 'Intercept a pass'], ['tkl', 3, 'Make 3 tackles']],
   S: [['pd', 1, 'Break up a pass'], ['dint', 1, 'Intercept a pass'], ['tkl', 3, 'Make 3 tackles']],
   K: [['fgm', 1, 'Make a field goal'], ['nofgx', 0, "Don't miss a kick"], ['xp', 2, 'Make 2 extra points']],
-  P: [['pnt', 2, 'Punt twice'], ['win', 1, 'Win the game'], ['tkl', 0, 'Pin them deep']],
+  P: [['pnt', 2, 'Punt twice'], ['win', 1, 'Win the game'], ['i20', 1, 'Pin a punt inside the 20']],
 };
 const X31_DEALS = [
   ["TONY'S PIZZA BARN", 'Score a touchdown at home', (l, c) => c.home && x31Tds(l) > 0, 1500],
@@ -138,11 +138,17 @@ function x31Create() {
   X30UI.mode = 'career'; X30UI.W = W; X30UI.tab = 'home';
   closeModal(); x31Save();
   x31Story([
-    { who: 'COACH HANK PURDY', art: x31Art('locker', X31C), txt: `Forty-eight minutes, ${p.fn}. Senior night. Dry Creek is in our house, and the district title is on the line. Then it's the rest of your life.` },
+    { who: 'COACH ' + x31HsCoach(X31C).toUpperCase(), art: x31Art('locker', X31C), txt: `Forty-eight minutes, ${p.fn}. Senior night. ${x31Foe(X31C)[0].replace(/\B\w+/g, c => c.toLowerCase())} is in our house, and the district title is on the line. Then it's the rest of your life.` },
     { who: 'THE STANDS', art: x31Art('stands', X31C), txt: `Your mom has a sign. Your kid sister Jamie has a foam finger. And up in the bleachers: college scouts with clipboards, here to see number ${p.num}.` },
     { who: 'EARL GAINES · WMLB 1340', art: x31Art('field', X31C), pitch: -80, txt: `Good evening from ${T[0]}! A lotta folks came a long way to see this kid. Let's play some football.`, btn: 'TO THE FIELD ▶' },
   ], () => x31Show());
 }
+// each career gets its own high school coach, Senior Night rival and hometown paper
+const X31_FOES = [['DRY CREEK', 'Rattlers', 'DRY', '#7a1f1f', '#e6c27a'], ['PINE BLUFF', 'Panthers', 'PBF', '#1a1a1a', '#c8202a'], ['RIVERTON', 'Raiders', 'RVT', '#3a2a6a', '#c8c8c8'], ['GRANITE HILLS', 'Grizzlies', 'GRH', '#5a3a1a', '#f2b632'], ['BLACKWATER', 'Bears', 'BKW', '#0e3a2a', '#e6e6e6']];
+const X31_PAPER = { small: 'LEDGER', sub: 'GAZETTE', city: 'COURIER' };
+function x31Foe(C) { if (C.foe == null) C.foe = C.stage && C.stage !== 'hs' && C.stage !== 'sn' ? 0 : Math.floor(rnd() * X31_FOES.length); return X31_FOES[C.foe] || X31_FOES[0]; }
+function x31HsCoach(C) { if (!C.hsCoach) C.hsCoach = C.stage && C.stage !== 'hs' && C.stage !== 'sn' ? 'Hank Purdy' : `${pick(X33_FN)} ${pick(X33_LN)}`; return C.hsCoach; }
+function x31Paper(C) { return `THE ${C.hs.name} ${X31_PAPER[C.town] || 'LEDGER'}`; }
 function x31Show() { X30UI.mode = 'career'; X30UI.W = X31C.W; screen('x30'); x31Render(); }
 
 // ---------------------------------------------------------------------
@@ -159,17 +165,18 @@ function x31Interested(C) {
 function x31SNHtml(C) {
   const p = C.p, G = X31_GOALS[p.pos], sch = x31Interested(C).map(id => C.W.schools[id]);
   if (C.snRes) return x31SNResultHtml(C);
-  return `<div class="homegrid"><div><div class="panel x30next"><h3>SENIOR NIGHT · ${esc(C.hs.name)} ${esc(C.hs.mascot.toUpperCase())} VS DRY CREEK RATTLERS</h3>
+  const F = x31Foe(C), locked = C.lock !== false && typeof x34Unit === 'function' && !!x34Unit(p.pos);
+  return `<div class="homegrid"><div><div class="panel x30next"><h3>SENIOR NIGHT · ${esc(C.hs.name)} ${esc(C.hs.mascot.toUpperCase())} VS ${esc(F[0])} ${esc(F[1].toUpperCase())}</h3>
     <p class="y">STAKES: win the district title and the last playoff spot. Scouts are watching.</p>
     <h3>SCOUT GOALS</h3>${G.map(g => `<div class="goal"><span>${esc(g[2])}</span><small class="muted">${esc(sch.length ? sch[G.indexOf(g) % sch.length].abbr : '')} SCOUT</small></div>`).join('')}
-    <p class="small muted">Every goal you hit raises your grade. Your grade sets your final star rating and your college offers. You control the whole team; the goals are for ${esc(p.fn)}.</p>
+    <p class="small muted">Every goal you hit raises your grade. Your grade sets your final star rating and your college offers. ${locked ? (p.pos === 'K' || p.pos === 'P' ? 'Player Lock is on: in a live game you take your own kicks and the coach runs the rest.' : `Player Lock is on: in a live game you control only #${p.num} ${esc(p.fn)}.`) : `You control the whole team; the goals are for ${esc(p.fn)}.`}</p>
     <div class="center"><button class="btn big" data-act="x31SN" data-m="full">PLAY SENIOR NIGHT ▶</button><button class="btn" data-act="x31SN" data-m="q4">PLAY THE CLUTCH 4TH QUARTER</button><button class="btn" data-act="x31SN" data-m="sim">SIM THE GAME</button></div></div></div>
     <div><div class="panel"><h3>RECRUITING STATUS</h3><p>${x30Stars(x31BaseStars(p.ovr))} · OVR ${p.ovr}</p>${sch.map(t => `<div>${teamChip(t)} ${esc(t.city)} ${esc(t.name)} <small class="muted">${x30Stars(t.prest)}</small></div>`).join('')}</div>
     ${x31CardHtml(C, p)}</div></div>`;
 }
 function x31HsTeams(C) {
-  const T = C.hs, us = x30MkTeam([T.name, T.mascot, T.abbr, T.c1, T.c2, 'MW', 0.4], 900), them = x30MkTeam(['DRY CREEK', 'Rattlers', 'DRY', '#7a1f1f', '#e6c27a', 'MW', 0.9], 901);
-  us.city = T.name; them.city = 'DRY CREEK';
+  const T = C.hs, us = x30MkTeam([T.name, T.mascot, T.abbr, T.c1, T.c2, 'MW', 0.4], 900), F = x31Foe(C), them = x30MkTeam([F[0], F[1], F[2], F[3], F[4], 'MW', 0.9], 901);
+  us.city = T.name; them.city = F[0];
   // the hometown team is built around its star
   us.roster = us.roster.filter((q, i) => !(q.pos === C.p.pos && i === us.roster.findIndex(z => z.pos === C.p.pos)));
   us.roster.push(C.p);
@@ -218,8 +225,8 @@ function x31SNGrade(C, hs, as, line) {
   x31Save(); x31Show();
   const T = C.hs;
   x31Story([
-    { who: won ? 'DISTRICT CHAMPIONS!' : 'THE LOCKER ROOM', art: x31Art(won ? 'field' : 'locker', C), txt: won ? `${T.name} wins ${hs}-${as}! The ${T.mascot} are district champs and the town storms the field.` : `${T.name} falls ${hs}-${as}. Coach Purdy sits down next to you. "You left it all out there, kid. They saw it."` },
-    { who: 'THE MILLBROOK LEDGER', art: '<div class="x31paper">THE LEDGER</div>', txt: `${won ? `"#${C.p.num} LEADS ${T.mascot.toUpperCase()} TO THE TITLE!"` : `"EVEN IN DEFEAT, #${C.p.num} SHOWED HE BELONGS."`}  Senior Night grade: ${grade}. You're now a ${C.stars}-star recruit with ${offers.length} offers.`, btn: 'SEE MY OFFERS ▶' },
+    { who: won ? 'DISTRICT CHAMPIONS!' : 'THE LOCKER ROOM', art: x31Art(won ? 'field' : 'locker', C), txt: won ? `${T.name} wins ${hs}-${as}! The ${T.mascot} are district champs and the town storms the field.` : `${T.name} falls ${hs}-${as}. Coach ${x31HsCoach(C).split(' ').pop()} sits down next to you. "You left it all out there, kid. They saw it."` },
+    { who: x31Paper(C), art: `<div class="x31paper">THE ${esc(T.name)}<br>${X31_PAPER[C.town] || 'LEDGER'}</div>`, txt: `${won ? `"#${C.p.num} LEADS ${T.mascot.toUpperCase()} TO THE TITLE!"` : `"EVEN IN DEFEAT, #${C.p.num} SHOWED HE BELONGS."`}  Senior Night grade: ${grade}. You're now a ${C.stars}-star recruit with ${offers.length} offers.`, btn: 'SEE MY OFFERS ▶' },
   ], () => { C.stage = 'recruit'; x31Save(); x31Show(); });
 }
 function x31SNResultHtml(C) {
@@ -297,7 +304,7 @@ depth = function (team, pos) {
 function x31GameGrade(p, l, won) {
   const pts = { QB: (l.pyds || 0) / 25 + (l.ptd || 0) * 4 - (l.int || 0) * 4 + (l.rush || 0) / 10, RB: (l.rush || 0) / 10 + (l.rutd || 0) * 6 + (l.ryds || 0) / 10, WR: (l.ryds || 0) / 9 + (l.rtd || 0) * 6 + (l.rec || 0),
     TE: (l.ryds || 0) / 8 + (l.rtd || 0) * 6 + (l.rec || 0), OL: 10 - (l.sa || 0) * 4 + (won ? 4 : 0), DL: (l.tkl || 0) * 1.5 + (l.sack || 0) * 5 + (l.qbp || 0) * 1.5, LB: (l.tkl || 0) * 1.3 + (l.sack || 0) * 4 + (l.pd || 0) * 3 + (l.dint || 0) * 6,
-    CB: (l.tkl || 0) + (l.pd || 0) * 4 + (l.dint || 0) * 8, S: (l.tkl || 0) + (l.pd || 0) * 4 + (l.dint || 0) * 8, K: (l.fgm || 0) * 4 + (l.xp || 0) - (l.fgx || 0) * 4 + 3, P: (l.pnt || 0) * 1.5 + (won ? 5 : 2) }[p.pos] || 0;
+    CB: (l.tkl || 0) + (l.pd || 0) * 4 + (l.dint || 0) * 8, S: (l.tkl || 0) + (l.pd || 0) * 4 + (l.dint || 0) * 8, K: (l.fgm || 0) * 4 + (l.xp || 0) - (l.fgx || 0) * 4 + 3, P: (l.pnt || 0) * 1.5 + (l.i20 || 0) * 3 + (won ? 5 : 2) }[p.pos] || 0;
   return pts >= 16 ? 'A' : pts >= 11 ? 'B' : pts >= 6 ? 'C' : pts >= 2 ? 'D' : 'F';
 }
 function x31ApplyPlan(C, me) {

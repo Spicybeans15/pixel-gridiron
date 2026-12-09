@@ -182,7 +182,7 @@ function x34HsHtml(C) {
   const next = o ? `<h3>GAME ${i + 1} OF 4 · ${esc(C.hs.name)} VS ${esc(o[0])} ${esc(o[1].toUpperCase())}</h3>
       <p class="small muted">Every game moves your star rating. Big games get more scouts to Senior Night.</p>${x34LockHtml(C)}
       <div class="center"><button class="btn big" data-act="x34Hs" data-m="full">PLAY FULL GAME ▶</button><button class="btn" data-act="x34Hs" data-m="q4">PLAY THE 4TH QUARTER</button><button class="btn" data-act="x34Hs" data-m="sim">SIM GAME</button></div>`
-    : `<h3>THE REGULAR SEASON IS OVER</h3><p>One game left: Senior Night against Dry Creek, with the district title on the line.</p><div class="center"><button class="btn big" data-act="x34ToSN">ON TO SENIOR NIGHT ▶</button></div>`;
+    : `<h3>THE REGULAR SEASON IS OVER</h3><p>One game left: Senior Night against ${esc(x31Foe(C)[0])}, with the district title on the line.</p><div class="center"><button class="btn big" data-act="x34ToSN">ON TO SENIOR NIGHT ▶</button></div>`;
   return `<div class="homegrid"><div><div class="panel x30next"><h2 class="y" style="font-size:12px">SENIOR SEASON</h2>${next}</div>
     <div class="panel"><h3>YOUR GAMES</h3><table class="tbl">${games || '<tr><td class="muted">Your season starts now.</td></tr>'}</table></div></div>
     <div><div class="panel"><h3>RECRUITING STATUS</h3><p>${x30Stars(Math.round(x31BaseStars(p.ovr) * 2) / 2)} · OVR ${p.ovr}</p>${sch.map(t => `<div>${teamChip(t)} ${esc(t.city)} ${esc(t.name)} <small class="muted">${x30Stars(t.prest)}</small></div>`).join('')}</div>${x31CardHtml(C, p)}</div></div>`;

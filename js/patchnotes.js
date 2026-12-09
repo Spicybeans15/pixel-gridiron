@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 92, d: '2026-12-09', t: 'Cloud saves for College and Career Mode', items: [
+    'Signed in? Your 5 College Mode and 5 Career Mode slots now sync to your account, so you can keep playing them on any device.',
+    'The newest copy of each slot wins. A slot replaced from the cloud keeps this device\'s copy as a backup, and the game you\'re playing is never replaced mid-session.',
+    'Deleting a College or Career game deletes it on every device. The slot pickers show the sync status and a SYNC NOW button.',
+  ] },
   { v: 91, d: '2026-12-09', t: 'The pro chapter, and league and legacy', items: [
     'Career Mode: play your pro games as your athlete. When his franchise team plays, you can turn on player lock and play only his snaps.',
     'Career Mode: a FORM score from your last 3 pro games, and a PRO LADDER (starter, captain, pro bowler, All-Pro, champion, legend) with a comeback chapter if you lose your job.',

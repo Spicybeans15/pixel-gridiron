@@ -2,6 +2,15 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 97, d: '2026-12-09', t: 'Game day you can feel', items: [
+    'College and Career games: some players start HOT (+3, a flame over his head) or COLD (-3, a snowflake) from composure, rivalry games, senior day, big stages, the road and bad weather.',
+    'A big play warms a cold team back up. Or use SETTLE DOWN on the play-call screen to talk a cold player back to normal, 3 times a game.',
+    'The CROWD METER: road crowds get louder on third down and late in close games. Past the red line you get false starts, and the play art on your call sheet goes dark because nobody can hear the call.',
+    'QUICK ADJUST on the play-call screen: STOP RUN, NO DEEP BALLS, SPY QB and SEND HEAT on defense; QUICK GAME, GO DEEP, RUN HEAVY and PROTECT on offense. Each lasts one snap, 6 per half.',
+    'A weather FORECAST on every College game card. The weather can still change during the game.',
+    'Broadcast touches: drive-starter matchup cards, WHITE OUT, BLACK OUT and COLOR RUSH crowds for big games, and a turnover prop passed down the sideline.',
+    'College Mode: CALL PLAYS ONLY plays one game in coach mode. You call every play and the players run them.',
+  ] },
   { v: 96, d: '2026-12-09', t: 'Recruiting that makes sense', items: [
     'College Mode: CPU schools now recruit to their needs, stop when their class is full, and back off positions where they already have two blue-chip commits. No school can hoard five-stars.',
     'Every recruit signs somewhere. Signing Day and the transfer portal place leftover players at schools that need them, with a WHERE THEY LANDED list and a count that adds up.',

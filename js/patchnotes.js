@@ -2,6 +2,16 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 96, d: '2026-12-09', t: 'Recruiting that makes sense', items: [
+    'College Mode: CPU schools now recruit to their needs, stop when their class is full, and back off positions where they already have two blue-chip commits. No school can hoard five-stars.',
+    'Every recruit signs somewhere. Signing Day and the transfer portal place leftover players at schools that need them, with a WHERE THEY LANDED list and a count that adds up.',
+    'Recruit PROFILES: hometown, senior-season stats, a scouting report, what he wants, and a log of why his interest went up or down. Lose a recruit and the news tells you why.',
+    'A RETENTION BOARD in the offseason shows who might enter the portal and why. Spend booster money on a retention NIL deal to keep him.',
+    'LEAGUE RULES in SETTINGS: verbal flips on or off, how firmly verbals hold, CPU recruiting aggression, recruit class quality and injury frequency.',
+    'Edit any player\'s or recruit\'s name, and your players\' jersey numbers.',
+    'Career Mode: a DRAFT STOCK graph on MY PLAYER tracks your projected round every week, with milestones marked.',
+    'Career Mode: transfer offers now sit side by side: depth chart, team OVR, NIL, academics and a signing perk.',
+  ] },
   { v: 95, d: '2026-12-09', t: 'A living world', items: [
     'College and Career Mode: a new SCORES tab with every game of every week: ranks at kickoff, UPSET tags and a box score for each final.',
     'A new NEWS tab: next week\'s top games, the big results, players of the week (offense, defense, special teams), poll movers and a hot seat watch.',

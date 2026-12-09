@@ -2,6 +2,16 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 88, d: '2026-12-08', t: 'Every week is different', items: [
+    'Career Mode: off-field decisions. About 40 events can come up between games: parties, midterms, a feud with the guy ahead of you on the depth chart, a man with an envelope, shoe deals, family news and more. Some choices come back weeks later.',
+    'Career Mode: a WEEKLY SPOTLIGHT on every game, with 2 goals and a theme like a rain game, homecoming, national TV, a trap game or pro scouts. Hit the goals for skill points, trust and fans.',
+    'Career Mode: a press room after big games, standout games and ugly losses. Answer humble, confident or fiery to build your press reputation. Your hometown paper prints a headline after every game.',
+    'Career Mode: a fan feed, 14 new NIL deals, and up to 3 deal slots as your fan count grows.',
+    'College Mode: program decisions and press conferences after big games, plus THE COLLEGE GAZETTE on the home page with upsets and rivalry results every week.',
+    'College Mode: school and national record books with a RECORD! splash when one of your players breaks a mark.',
+    'College Mode: awards night after every season, with Golden Helmet finalists, All-Americans and Coach of the Year. The HISTORY tab now has a trophy shelf, the record books and a program Hall of Fame.',
+    'College Mode: athletic director goals are FIRM or STRETCH, every AD is patient, balanced or impatient, and new hires get a 2-season grace period. Press WHY? to see exactly what is moving your job security.',
+  ] },
   { v: 87, d: '2026-12-08', t: 'Career and College cleanup', items: [
     'College Mode: the Rebuild Challenge really gives double XP now, and players get hurt on every team. Injured players sit out and show up in an injury report on the ROSTER tab.',
     'College Mode: coordinator schemes matter. Each one runs its own playbook in games you play, and a scheme that fits your roster wins you a few extra simmed games. See the new SCHEMES panel on the PROGRAM tab.',

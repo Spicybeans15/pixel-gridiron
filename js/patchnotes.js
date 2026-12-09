@@ -2,6 +2,14 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 95, d: '2026-12-09', t: 'A living world', items: [
+    'College and Career Mode: a new SCORES tab with every game of every week: ranks at kickoff, UPSET tags and a box score for each final.',
+    'A new NEWS tab: next week\'s top games, the big results, players of the week (offense, defense, special teams), poll movers and a hot seat watch.',
+    'AROUND THE NATION: at halftime of your live college games, see the halftime scores of the biggest games.',
+    'College Mode: recruits on a game-day visit are listed on the game card, and each one reacts after the game.',
+    'Every finished season goes into a SEASON ARCHIVE: final top 10, conference champions, the national champion and every school\'s record.',
+    'PROGRAM PAGES for every school: all-time record, titles, playoff trips, bowl record, weeks ranked and at #1, pros produced and recent seasons. (College: HISTORY tab. Career: NEWS tab.)',
+  ] },
   { v: 94, d: '2026-12-09', t: 'Respect your time', items: [
     'College and Career Mode: a new SETTINGS button. Pick your progression speed: skill points from 0.75x to 3x, player growth and coach XP up to FASTEST.',
     'STORY SCENES: FULL, SHORT (just the last panel) or OFF.',

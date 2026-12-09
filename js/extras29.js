@@ -231,7 +231,7 @@ Hub.render = function () {
   try {
     if (!x29On()) return;
     const nav = $('#hubNav'), home = nav && nav.querySelector('[data-tab="home"]');
-    if (home && !nav.querySelector('[data-tab="commish"]')) home.insertAdjacentHTML('afterend', `<button class="tab x29tab ${this.tab === 'commish' ? 'on' : ''}" data-act="tab" data-tab="commish">★ COMMISSIONER</button>`);
+    if (home && !nav.querySelector('[data-tab="commish"]')) home.insertAdjacentHTML('afterend', `<button class="tab x29tab ${this.tab === 'commish' ? 'on' : ''}" data-act="tab" data-tab="commish">COMMISSIONER</button>`);
     const sub = $('#hubTop .ht-sub');
     if (sub && !sub.querySelector('.x29badge')) sub.insertAdjacentHTML('afterbegin', '<span class="x29badge link" data-act="tab" data-tab="commish">COMMISSIONER</span> ');
     if (this.tab !== 'commish') return;
@@ -307,7 +307,7 @@ showTeamPick = function () {
 const _x29PickTeam = pickTeam;
 pickTeam = function () {
   _x29PickTeam.apply(this, arguments);
-  try { if (!window._x29New) return; const b = document.querySelector('#modal [data-act="startFranchise"]'); if (b) b.textContent = 'START COMMISSIONER LEAGUE ▶'; const h = $('#modal h2'); if (h) h.insertAdjacentHTML('afterend', '<p class="small">COMMISSIONER MODE: you still run this team, but you can edit any player, contract or team in the league from the ★ COMMISSIONER tab.</p>'); } catch (e) { }
+  try { if (!window._x29New) return; const b = document.querySelector('#modal [data-act="startFranchise"]'); if (b) b.textContent = 'START COMMISSIONER LEAGUE ▶'; const h = $('#modal h2'); if (h) h.insertAdjacentHTML('afterend', '<p class="small">COMMISSIONER MODE: you still run this team, but you can edit any player, contract or team in the league from the COMMISSIONER tab.</p>'); } catch (e) { }
 };
 const _x29StartF = startFranchise;
 startFranchise = function () {
@@ -317,7 +317,7 @@ startFranchise = function () {
     if (!com) return;
     window._x29New = false;
     const L = x29L(); L.commish = { on: 1 };
-    L.news.unshift('Welcome, Commissioner. The ★ COMMISSIONER tab lets you change anything in the league.');
+    L.news.unshift('Welcome, Commissioner. The COMMISSIONER tab lets you change anything in the league.');
     saveLeague(); Hub.render();
   } catch (e) { console.warn(e); }
 };
@@ -411,7 +411,7 @@ showHelp = function () {
   _x29Help.apply(this, arguments);
   try {
     const h = $('#modal .help'); if (!h) return;
-    h.insertAdjacentHTML('beforeend', `<h3>COMMISSIONER MODE</h3><p>Start it from the title screen. It plays like a franchise, but the <b>★ COMMISSIONER</b> tab lets you change anything:</p>
+    h.insertAdjacentHTML('beforeend', `<h3>COMMISSIONER MODE</h3><p>Start it from the title screen. It plays like a franchise, but the <b>COMMISSIONER</b> tab lets you change anything:</p>
     <p><b>PLAYERS:</b> search every player in the league (free agents and the draft class too) and edit his name, position, number, age, every rating, potential, morale, personality, skill points, contract and team. You can also heal him or remove him from the league. Every player card has an <b>✎ EDIT</b> button.</p>
     <p><b>TEAMS:</b> rename any team, change its colors, record, fans, funds and dead money, heal its players, fill empty roster spots, or take control of it.</p>
     <p><b>LEAGUE & RULES:</b> set the salary cap, and turn on no cap for your team, CPU teams accepting any trade, no trade deadline, players accepting any offer, or no injuries. Quick tools heal everyone, hand out skill points, reveal the draft class and more.</p>
@@ -437,6 +437,6 @@ showHelp = function () {
 // the big COMMISSIONER MODE button sits under CONTINUE / NEW FRANCHISE on the title screen
 (function () {
   const big = document.querySelector('#title .menu .x5big'); if (!big || document.querySelector('[data-act="x29Commish"]')) return;
-  const b = document.createElement('button'); b.className = 'btn x29menu'; b.dataset.act = 'x29Commish'; b.textContent = '★ COMMISSIONER MODE';
+  const b = document.createElement('button'); b.className = 'btn x29menu'; b.dataset.act = 'x29Commish'; b.textContent = 'COMMISSIONER MODE';
   big.appendChild(b);
 })();

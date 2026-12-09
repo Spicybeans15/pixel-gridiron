@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 86, d: '2026-12-08', t: 'Story scenes with real people', items: [
+    'Every Career Mode and College Mode story scene is redrawn in detailed pixel art: real people with faces, hair, uniforms and props in a locker room, packed stands, a Friday-night field, a signing-day gym and a stage.',
+    'Your athlete shows up in the scenes with their own skin tone and jersey number. Your mom holds a GO sign and your kid sister waves a foam finger.',
+    'Fixed: the UNDER 26 age filter (it showed a broken symbol), and the half stars in college recruit ratings.',
+    'The Commissioner, Career and College buttons drop their stars.',
+  ] },
   { v: 85, d: '2026-12-08', t: 'Early development notice', items: [
     'A heads-up pop-up explains that Career Mode and College Mode are still in very early development, and that Franchise Mode is up and running as normal.',
     'It shows once after each update, and before you open Career or College Mode for the first time in a session.',

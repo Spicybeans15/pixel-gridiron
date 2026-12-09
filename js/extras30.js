@@ -599,7 +599,7 @@ function x30RankClass(cls) {
 // ---------- coach creation and jobs ----------
 function x30NewCoachModal(pre) {
   const P = pre || {};
-  modal(`<h2>★ COLLEGE MODE · NEW COACH</h2><p class="small">Take over a struggling program and build it into a powerhouse. New coaches only get offers from small programs.</p>
+  modal(`<h2>COLLEGE MODE · NEW COACH</h2><p class="small">Take over a struggling program and build it into a powerhouse. New coaches only get offers from small programs.</p>
     <div class="x30form"><label>FIRST NAME<input id="x30fn" value="${esc(P.fn || 'Hank')}" maxlength="14"></label><label>LAST NAME<input id="x30ln" value="${esc(P.ln || 'Purdy')}" maxlength="16"></label>
     <label>DIFFICULTY<select id="x30diff">${DIFFS.map(([n, v], i) => `<option value="${v}" ${i === 1 ? 'selected' : ''}>${['ROOKIE', 'VARSITY', 'ALL-AMERICAN', 'LEGEND'][i] || n}</option>`).join('')}</select></label></div>
     <h3>BACKGROUND</h3><div class="x30pick">${Object.entries(X30_BG).map(([k, [n, d]], i) => `<label class="pbopt"><input type="radio" name="x30bg" value="${k}" ${i === 0 ? 'checked' : ''}><b>${n}</b><small>${d}</small></label>`).join('')}</div>
@@ -684,7 +684,7 @@ async function x30Enter() {
   window.LEAGUE = null; SFX.init();
   const o = await x30Load('coach');
   if (o && o.coach) {
-    modal(`<h2>★ COLLEGE MODE</h2><p>${esc(o.coach.fn)} ${esc(o.coach.ln)} at ${esc(o.schools[o.user].city)} · ${o.year}</p>
+    modal(`<h2>COLLEGE MODE</h2><p>${esc(o.coach.fn)} ${esc(o.coach.ln)} at ${esc(o.schools[o.user].city)} · ${o.year}</p>
       <div class="center"><button class="btn big" data-act="x30Cont">CONTINUE ▶</button><button class="btn danger" data-act="x30NewAsk">NEW COACH</button><button class="btn" data-act="closeModal">BACK</button></div>`);
     window._x30Saved = o;
   } else x30NewCoachModal();
@@ -692,7 +692,7 @@ async function x30Enter() {
 (function () {
   const big = document.querySelector('#title .menu .x5big'); if (!big) return;
   const row = document.createElement('div'); row.className = 'x30modes';
-  row.innerHTML = '<button class="btn x30menu" data-act="x31Enter">★ CAREER MODE</button><button class="btn x30menu" data-act="x30Enter">★ COLLEGE MODE</button>';
+  row.innerHTML = '<button class="btn x30menu" data-act="x31Enter">CAREER MODE</button><button class="btn x30menu" data-act="x30Enter">COLLEGE MODE</button>';
   big.appendChild(row);
   const sp = document.getElementById('splashTxt'); if (sp) { sp.querySelector('span').textContent = 'CAREER MODE IS HERE!'; sp.setAttribute('aria-label', 'Career Mode is here'); }
   const sp2 = document.querySelector('#title .splash.right'); if (sp2) { sp2.querySelector('span').textContent = 'COLLEGE MODE IS HERE!'; sp2.setAttribute('aria-label', 'College Mode is here'); }

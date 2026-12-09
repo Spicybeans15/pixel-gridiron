@@ -99,7 +99,7 @@ function x31Art(kind, C) {
 function x31CreateModal() {
   const m = slotsMeta();
   const link = slotNums().map(n => m[n] ? `<option value="${n}">FRANCHISE SLOT ${n}: ${esc(m[n].abbr || '')} ${esc(m[n].name || 'SAVE')} · ${m[n].season || ''}${m[n].commish ? ' · COMMISSIONER' : ''}</option>` : '').join('');
-  modal(`<h2>★ CAREER MODE · CREATE YOUR ATHLETE</h2><p class="small">From Senior Night to the pros. Your pro career happens in the league from one of your franchise saves.</p>
+  modal(`<h2>CAREER MODE · CREATE YOUR ATHLETE</h2><p class="small">From Senior Night to the pros. Your pro career happens in the league from one of your franchise saves.</p>
     <div class="x30form"><label>FIRST NAME<input id="x31fn" value="Jesse" maxlength="14"></label><label>LAST NAME<input id="x31ln" value="Carter" maxlength="16"></label>
     <label>NUMBER<input id="x31num" type="number" value="7" min="0" max="99"></label>
     <label>POSITION<select id="x31pos">${POS_LIST.map(p => `<option ${p === 'QB' ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
@@ -610,7 +610,7 @@ async function x31Enter() {
   const o = await x30Load('career');
   if (o && o.W) {
     const me = (() => { if (o.school != null) { const p = o.W.schools[o.school].roster.find(x => x.x31me); if (p) return p; } return o.p; })();
-    modal(`<h2>★ CAREER MODE</h2><p>#${me.num} ${esc(me.fn)} ${esc(me.ln)} · ${me.pos} · OVR ${me.ovr} · ${o.stage === 'college' ? esc(o.W.schools[o.school].city) + ' ' + o.W.year : o.stage.toUpperCase()}</p>
+    modal(`<h2>CAREER MODE</h2><p>#${me.num} ${esc(me.fn)} ${esc(me.ln)} · ${me.pos} · OVR ${me.ovr} · ${o.stage === 'college' ? esc(o.W.schools[o.school].city) + ' ' + o.W.year : o.stage.toUpperCase()}</p>
       <div class="center"><button class="btn big" data-act="x31Cont">CONTINUE ▶</button><button class="btn danger" data-act="x31NewAsk">NEW ATHLETE</button><button class="btn" data-act="closeModal">BACK</button></div>`);
     window._x31Saved = o;
   } else x31CreateModal();

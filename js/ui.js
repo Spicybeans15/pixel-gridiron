@@ -817,7 +817,7 @@ const SORT_KEYS = {
   pos: ['POSITION', p => POS_LIST.indexOf(p.pos) * 1000 - p.ovr], name: ['NAME', p => p.ln + ' ' + p.fn], sp: ['SKILL PTS', p => p.sp || 0],
 };
 const FILTERS = {
-  age: ['AGE', [['all', 'ALL'], ['y', '≤25'], ['m', '26-29'], ['v', '30+']], (p, v) => v === 'y' ? p.age <= 25 : v === 'm' ? p.age >= 26 && p.age <= 29 : v === 'v' ? p.age >= 30 : true],
+  age: ['AGE', [['all', 'ALL'], ['y', 'UNDER 26'], ['m', '26-29'], ['v', '30+']], (p, v) => v === 'y' ? p.age <= 25 : v === 'm' ? p.age >= 26 && p.age <= 29 : v === 'v' ? p.age >= 30 : true],
   ovr: ['OVR', [['0', 'ANY'], ['60', '60+'], ['70', '70+'], ['80', '80+'], ['90', '90+']], (p, v) => p.ovr >= +v],
   pot: ['POT', [['0', 'ANY'], ['70', '70+'], ['80', '80+'], ['90', '90+']], (p, v) => p.pot >= +v],
 };

@@ -2,6 +2,14 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 93, d: '2026-12-09', t: 'Academics', items: [
+    'Career Mode: pick a college MAJOR (General Studies, Communications, Business, Kinesiology or Engineering). Harder majors have tougher grades but better perks.',
+    'Career Mode: you take 4 real classes each season, each with its own letter grade. Your weekly ACADEMICS energy is your study time, and your GPA comes from your classes.',
+    'Career Mode: MIDTERMS in week 6 and FINALS in week 12. Study the weeks before and the exam meter slows down. Or skip class for +2 energy, if your grades can take it.',
+    'Career Mode: Dean\'s List, Academic All-American and a degree as season honors. Finish below a 2.00 and you\'re on academic probation (-2 energy a week).',
+    'College Mode: spend 20 STAFF HOURS a week on practice, recruiting, academics and boosters (+2 hours every 5 coach levels).',
+    'College Mode: a season-end academic report. A team GPA below 2.50 costs recruiting points next season; 3.20+ earns an academic honor and job security.',
+  ] },
   { v: 92, d: '2026-12-09', t: 'Cloud saves for College and Career Mode', items: [
     'Signed in? Your 5 College Mode and 5 Career Mode slots now sync to your account, so you can keep playing them on any device.',
     'The newest copy of each slot wins. A slot replaced from the cloud keeps this device\'s copy as a backup, and the game you\'re playing is never replaced mid-session.',

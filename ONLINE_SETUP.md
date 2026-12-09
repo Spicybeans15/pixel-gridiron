@@ -98,6 +98,32 @@ create policy "own saves only" on public.franchise_saves for all
 grant select, insert, update, delete on public.franchise_saves to authenticated;
 ```
 
+### Cloud saves for College Mode and Career Mode
+
+Run this to let signed-in players keep their 5 College Mode and 5 Career Mode slots in their
+account. It works like `franchise_saves`, with one extra `mode` column, and each player can
+only ever see and change their own saves.
+
+```sql
+create table public.mode_saves (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  mode text not null check (mode in ('coach', 'career')),  -- 'coach' = College Mode
+  slot smallint not null check (slot between 1 and 5),
+  saved bigint not null,                                   -- last save time (ms), newest copy wins
+  deleted boolean not null default false,                  -- deleted on one device = deleted everywhere
+  meta jsonb,                                              -- the slot card: name, team, colors
+  data text check (data is null or char_length(data) < 4000000),
+  primary key (user_id, mode, slot)
+);
+
+alter table public.mode_saves enable row level security;
+
+create policy "own mode saves only" on public.mode_saves for all
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.mode_saves to authenticated;
+```
+
 Already set up the daily board before? Run only the `arcade_scores` part (from
 `create table public.arcade_scores` down).
 

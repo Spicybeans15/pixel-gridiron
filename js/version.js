@@ -1,5 +1,5 @@
 // Game version. tools/bump-version.ps1 raises this by one on every published update.
-const GAME_VERSION = { n: 90, stage: 'BETA', date: '2026-12-09' };
+const GAME_VERSION = { n: 91, stage: 'BETA', date: '2026-12-09' };
 const GAME_VERSION_STR = '0.' + GAME_VERSION.n;
 (function () {
   const el = document.getElementById('verTxt');

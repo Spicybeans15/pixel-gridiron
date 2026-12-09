@@ -2,6 +2,18 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 91, d: '2026-12-09', t: 'The pro chapter, and league and legacy', items: [
+    'Career Mode: play your pro games as your athlete. When his franchise team plays, you can turn on player lock and play only his snaps.',
+    'Career Mode: a FORM score from your last 3 pro games, and a PRO LADDER (starter, captain, pro bowler, All-Pro, champion, legend) with a comeback chapter if you lose your job.',
+    'Career Mode: an agent who can ask for a contract extension or push for a trade, plus a legacy timeline of every pro season.',
+    'Career Mode: more Combine Day events, a bench press and a football IQ test, that raise your draft stock.',
+    'College Mode: the coach skills are now a tree with 3 tracks and 4 tiers each, including 4 new skills.',
+    'College Mode: a COACHES POLL next to the media poll, head-to-head tiebreakers, and an optional 8-team playoff.',
+    'College Mode: a conference editor in the offseason and a school editor for your program\'s name and colors.',
+    'College Mode: NIL offers to recruits, paid from the booster wallet on Signing Day.',
+    'College Mode: 13 achievements, and 2 harder challenges they unlock (HOT SEAT and DYNASTY KILLER).',
+    'College Mode: win a national title or reach coach level 8 and you can take a pro head-coach job in a new Franchise.',
+  ] },
   { v: 90, d: '2026-12-09', t: 'High school recruiting and recruiting battles', items: [
     'Career Mode: a HIGHLIGHT TAPE. Every high school game cuts clips (SPEED, POWER, CLUTCH, FOOTBALL IQ), and each college looks for different ones. Run a weekly CLUTCH REP to add a clip.',
     'Career Mode: colleges now offer during your senior season when they like your tape, and a national position ranking moves every week.',

@@ -2,6 +2,16 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 94, d: '2026-12-09', t: 'Respect your time', items: [
+    'College and Career Mode: a new SETTINGS button. Pick your progression speed: skill points from 0.75x to 3x, player growth and coach XP up to FASTEST.',
+    'STORY SCENES: FULL, SHORT (just the last panel) or OFF.',
+    'SIM TO: sim to the next big game, the end of the regular season, the end of the season or the next decision. You get a one-screen digest of what happened.',
+    'Before you advance, a short checklist shows only what still needs you: unused energy, skill points, an exam, staff hours or recruiting points. Turn it off any time.',
+    'College Mode: a RECRUITING COORDINATOR can spend your weekly points for you: offers at need positions, visits to your closest targets, then calls.',
+    'Career Mode: save up to 3 weekly plan presets and load them in one click.',
+    'Fresher weeks: event cards wait about two seasons before repeating, new cards come first, and there are new 3-part stories in both modes.',
+    'Saves now carry a version number, so future updates can upgrade old saves safely.',
+  ] },
   { v: 93, d: '2026-12-09', t: 'Academics', items: [
     'Career Mode: pick a college MAJOR (General Studies, Communications, Business, Kinesiology or Engineering). Harder majors have tougher grades but better perks.',
     'Career Mode: you take 4 real classes each season, each with its own letter grade. Your weekly ACADEMICS energy is your study time, and your GPA comes from your classes.',

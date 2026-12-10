@@ -2,6 +2,16 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 98, d: '2026-12-09', t: 'Your ceiling, your legacy', items: [
+    'Career Mode: build your athlete. Height and weight move your ratings and your rating CEILINGS, and 14 ceiling points raise the ones you care about. Your archetype follows your build.',
+    'LEGACY: earn it with A and B games, rival wins, awards, titles and degrees. Climb from LOCAL HERO to ALL-TIME GREAT.',
+    'CEILING RAISERS from big awards and every new legacy tier: +2 to any rating\'s ceiling.',
+    'OVR CEILING MODE (in SETTINGS, off by default): your OVR is capped at 85, 90, 95, then 99 as your legacy grows.',
+    'A YEAR-END REVIEW in the coach\'s office grades your field, classroom and practice. It renews a perk for next season, names TEAM CAPTAINS, and warns you before it pulls your scholarship. Lose it and you can transfer (it won\'t use your one transfer) or stay as a walk-on.',
+    'In games: an ON PACE FOR grade on the play-call screen. Two disastrous quarters (2 picks, 2 sacks allowed or 2 missed kicks each) and you sit for a quarter. Turn BENCHING off in SETTINGS.',
+    'Midterms and finals can be 5 questions from your major. Study enough and your notes rule out a wrong answer.',
+    'Pick 3 OFF-FIELD ABILITIES (academics, leadership, brand) like CLUTCH, ROAD DOG and WEATHERPROOF. Each sleeps while its meter is low.',
+  ] },
   { v: 97, d: '2026-12-09', t: 'Game day you can feel', items: [
     'College and Career games: some players start HOT (+3, a flame over his head) or COLD (-3, a snowflake) from composure, rivalry games, senior day, big stages, the road and bad weather.',
     'A big play warms a cold team back up. Or use SETTLE DOWN on the play-call screen to talk a cold player back to normal, 3 times a game.',

@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 103, d: '2026-12-09', t: 'Other teams are calling', items: [
+    'Franchise: after every owner review, up to 3 teams offer you a job: struggling teams that want a fresh start, and after a winning season a contender too. The offers show on the owner review and on HOME during the offseason.',
+    'Take a job to start fresh with a new roster, a new owner and new goals, or press STAY to keep your team. Staying earns +4 job security for your loyalty.',
+    'College Mode: offers now come after any decent season, not just great ones. A winning year brings offers from programs your size or bigger, a .500 year brings sideways moves, and a rough year may still bring one program that just fired its coach.',
+    'College Mode: a new STAY button under the offers. Turn them down and get +4 job security.',
+  ] },
   { v: 102, d: '2026-12-09', t: 'Team pages in College and Career', items: [
     'College and Career: click any school\'s logo, or its row in the standings, polls or schedule, to open its team page, like in Franchise.',
     'The team page shows the ranking, record, conference, prestige, head coach and playbooks, 8 team ratings, and the full roster with class, OVR, dev trait and key ratings. Filter by ALL, OFF, DEF or ST.',

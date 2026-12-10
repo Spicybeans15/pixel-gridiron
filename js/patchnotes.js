@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 106, d: '2026-12-10', t: 'Game plan fixes', items: [
+    'College and Career: opposing coaches now use their real college coach rating for how hard they stick to their style, and the film room shows the same game plan the opponent actually brings to kickoff.',
+    'College Mode: your own program\'s style follows your coordinators as soon as you change them.',
+    'Simulated pressures no longer count as blitzes: not in the film room\'s blitz percentage, and not when the computer offense decides whether you\'re blitzing too much.',
+    'Your play-calling habits are now always remembered after a game for the next opponent\'s plan.',
+  ] },
   { v: 105, d: '2026-12-09', t: 'New looks', items: [
     'New defensive playbook: the 3-3-5 STACK. Three down linemen, three stacked linebackers and five defensive backs, with 8 calls from Stack Quarters to Stack Zero. New leagues and new College worlds can hand it to computer teams, and you can pick it too.',
     'SIMULATED PRESSURES in every defensive playbook (Sim Cross, Creeper, Tampa Sim, Nickel Creeper, Bear Sim, Dime Sim, Stack Sim): linebackers walk up like a blitz, then drop into coverage while only 4 rush.',

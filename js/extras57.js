@@ -28,7 +28,8 @@ function x57IsDeep(op) { return !!(op && op.t === 'pass' && (op.r || []).some(r 
 function x57IsQuick(op) { return !!(op && op.t === 'pass' && (op.drop === 'q' || op.screen != null)); }
 // the college world this school belongs to, if any
 function x57World(team) {
-  const W = window.X30UI && X30UI.W;
+  // X30UI is a top-level const, so it is never on window: test the binding itself
+  const W = typeof X30UI !== 'undefined' && X30UI.W;
   if (W && W.schools && W.schools[team.id] === team) return W;
   const C = window.X31C && X31C.W;
   if (C && C.schools && C.schools[team.id] === team) return C;
@@ -42,7 +43,10 @@ function x57Coach(team) {
 }
 function x57Style(team) {
   if (!team) return { d: 'SWARM', o: 'BALANCED', str: 2 };
-  const c = x57Coach(team), sig = `${team.defPB}|${team.offPB}|${c.n}|${c.r}`;
+  const c = x57Coach(team), Wu = x57World(team);
+  let tr = '';
+  if (Wu && Wu.user === team.id && typeof x36Schemes === 'function') { try { const S = x36Schemes(Wu); tr = `|${S.dtr || ''}|${S.otr || ''}`; } catch (e) { } }
+  const sig = `${team.defPB}|${team.offPB}|${c.n}|${c.r}${tr}`;
   if (team.x57 && team.x57.sig === sig) return team.x57;
   let d = X57_DBASE[team.defPB] || 'SWARM', o = X57_OBASE[team.offPB] || 'BALANCED';
   // your own college program follows your coordinators
@@ -115,9 +119,11 @@ const _x57Start = startMatch;
 startMatch = function (opts) {
   // remember how you played, for next week's plan
   try {
-    if (opts && !opts.x24 && !opts.watch && typeof opts.onEnd === 'function' && !opts.x57wrap) {
-      const end = opts.onEnd; opts.x57wrap = 1;
+    // the wrapped function carries the mark, so a copied opts with a new onEnd still gets wrapped
+    if (opts && !opts.x24 && !opts.watch && typeof opts.onEnd === 'function' && !opts.onEnd.x57w) {
+      const end = opts.onEnd;
       opts.onEnd = function () { try { x57Record(); } catch (e) { console.warn(e); } return end.apply(this, arguments); };
+      opts.onEnd.x57w = 1;
     }
   } catch (e) { }
   const r = _x57Start.apply(this, arguments);
@@ -250,7 +256,7 @@ if (typeof xHalftimePanel === 'function') {
 // ---------- film: their style and plan ----------
 function x57CtxUser() {
   try {
-    const m = window.X30UI && X30UI.mode;
+    const m = typeof X30UI !== 'undefined' && X30UI.mode;
     if (m === 'coach' && X30UI.W && xOn('#x30')) return x30User(X30UI.W);
     if (m === 'career' && window.X31C && X31C.W && xOn('#x30')) return X31C.W.schools[X31C.W.user];
     if (window.LEAGUE) return userTeam();

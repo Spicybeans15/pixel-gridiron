@@ -81,12 +81,20 @@ function x58After(op, dp) {
   const los = M.los;
   // simulated pressure: the linebackers who will drop line up like blitzers, just off the defensive line
   if (dp.sim) for (const e of P.cov) if (e.pos === 'LB') { e.x = e.homeX = los + 3; }
+  // a sim pressure only rushes 4: the computer offense's blitz memory (extras15) shouldn't count yours as a blitz
+  if (dp.sim && !M.rebuild && defC().isUser && !offC().isUser && M.x15Blitz && M.x15Blitz.length) M.x15Blitz[M.x15Blitz.length - 1] = x57IsBlitz(dp);
   // disguise rate by coach style (re-rolled only on a fresh play, kept through audibles)
   if (M.rebuild || defC().isUser || M.twoPt || M.los >= 88 || dp.cov === 'pv' || typeof x19Disguise !== 'function') return;
   const sty = typeof x57Style === 'function' ? x57Style(defC().team) : { d: '' };
   const on = window._x58Force ? true : rnd() < (X58_DIS[sty.d] || 0.3);
   if (on !== !!M.x19Dis) { M.x19Dis = on; x19Disguise(on); }
 }
+// film room blitz %: sim pressures (4 rushers) are not blitzes
+x54Tend = function (team) {
+  const pl = x54DefPlays(team), n = Math.max(1, pl.length);
+  const man = pl.filter(p => COVERAGES[p.cov] && COVERAGES[p.cov].man).length, bl = pl.filter(x57IsBlitz).length;
+  return `Defense: <b>${esc(team.defPB)}</b> · about <b>${Math.round(man / n * 100)}%</b> man coverage and <b>${Math.round(bl / n * 100)}%</b> blitzes in their book.`;
+};
 const _x58Setup = setupPlay;
 setupPlay = function (op, dp) {
   const r = _x58Setup.apply(this, arguments);

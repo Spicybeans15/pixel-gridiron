@@ -2,6 +2,15 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 99, d: '2026-12-09', t: 'Running the program', items: [
+    'College Mode: a SEASON BUDGET on the PROGRAM tab splits the booster wallet between staff, facilities, recruit NIL and roster NIL. Stick to it and the boosters give 10% more; every line you blow costs 8%. AUTO picks a split for your coaching style.',
+    'SUPPORT STAFF: one slot per prestige star. Hire a quality control coach, recruiting analyst, strength coach, head trainer or donor relations lead at Bronze, Silver or Gold before the season.',
+    'FACILITY UPKEEP at season end. If you can\'t pay, facilities slip a level, and rebuilding a level you already had costs half. You can turn upkeep and the budget review off in SETTINGS.',
+    'The JOB MARKET: in bowl season, flag interest in up to 3 hot-seat jobs. If one opens, it calls you first. But recruits notice your COACH STABILITY grade drop, and your school may answer with an extension.',
+    'COACH PAGES for every head coach: record, stops and titles. Coordinators who leave really become head coaches, and they show up in YOUR COACHING TREE.',
+    'STADIUM IDENTITY: pick a WHITE OUT, BLACK OUT or COLOR RUSH crowd, choose when it happens, and write 3 student-section chants.',
+    'Career Mode: the pro chapter adds an AROUND THE LEAGUE scoreboard, league news and a MARKET VALUE tracker.',
+  ] },
   { v: 98, d: '2026-12-09', t: 'Your ceiling, your legacy', items: [
     'Career Mode: build your athlete. Height and weight move your ratings and your rating CEILINGS, and 14 ceiling points raise the ones you care about. Your archetype follows your build.',
     'LEGACY: earn it with A and B games, rival wins, awards, titles and degrees. Climb from LOCAL HERO to ALL-TIME GREAT.',

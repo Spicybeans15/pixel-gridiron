@@ -109,7 +109,7 @@ function x51BuilderHtml() {
     <p class="small muted">Taller: better hands, less agility. Heavier: more strength and blocking, less speed. Size moves both your ratings and your ceilings.</p>
     <p class="small">CEILING POINTS <b class="${used > X51_POOL ? 'neg' : 'y'}">${X51_POOL - used}</b> LEFT · each point raises one rating's ceiling (1 point below 93, 2 below 96, 3 above)</p>
     <div class="x51caps">${keys.map(k => `<div class="x31rate"><span>${(ATTR_NAMES[k] || k).toUpperCase()}</span><b>${caps[k]}</b>
-      <button class="btn xs" data-act="x51Pt" data-k="${k}" data-v="-1" ${(B.pts[k] || 0) > 0 ? '' : 'disabled'}>−</button><button class="btn xs" data-act="x51Pt" data-k="${k}" data-v="1" ${caps[k] >= 99 || used + x51StepCost(caps[k]) > X51_POOL ? 'disabled' : ''}>+</button></div>`).join('')}</div>
+      <button class="btn xs" data-act="x51Pt" data-k="${k}" data-v="-1" ${(B.pts[k] || 0) > 0 ? '' : 'disabled'}>-</button><button class="btn xs" data-act="x51Pt" data-k="${k}" data-v="1" ${caps[k] >= 99 || used + x51StepCost(caps[k]) > X51_POOL ? 'disabled' : ''}>+</button></div>`).join('')}</div>
     <h3>OFF-FIELD ABILITIES</h3><p class="small muted">One from each. An ability sleeps while its meter is low.</p>
     <div class="x30form">${Object.entries(X51_AB).map(([g, [n, need, L]]) => `<label>${n} <small class="muted">(${need})</small><select id="x51ab_${g}">${L.map(([a, d]) => `<option value="${a}" ${B.abil[g] === a ? 'selected' : ''} title="${esc(d)}">${a}</option>`).join('')}</select><small class="muted" id="x51abd_${g}">${esc((L.find(x => x[0] === (B.abil[g] || L[0][0])) || L[0])[1])}</small></label>`).join('')}</div></div>`;
 }

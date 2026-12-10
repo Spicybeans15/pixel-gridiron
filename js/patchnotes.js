@@ -2,6 +2,14 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 100, d: '2026-12-09', t: 'A whole new league', items: [
+    'The pro league now plays in 32 real pro football cities, each with a brand-new team name: the Buffalo Blizzard, Kansas City Pioneers, Philadelphia Founders and the rest.',
+    'Every team starts with its 2026 starters and key backups: about 685 players with lookalike names (and ratings to match). The rest of each roster is generated as before.',
+    'The salary cap is now $400M, but contracts are paid on the same scale as before, so every team starts with plenty of cap room.',
+    'The new league is for NEW franchises and exhibitions. Your franchise saves keep their teams, players and cap.',
+    'College and Career: like Franchise, you pick difficulty, quarter length and the other game rules before each season, and they stay locked until the next one. Mode rules (progression speed, league rules, athlete and program money options) can only be changed between seasons.',
+    'Fixed: the ceiling builder at Career creation no longer overlaps, and the MY PLAYER rating rows show their full numbers with normal-sized + buttons.',
+  ] },
   { v: 99, d: '2026-12-09', t: 'Running the program', items: [
     'College Mode: a SEASON BUDGET on the PROGRAM tab splits the booster wallet between staff, facilities, recruit NIL and roster NIL. Stick to it and the boosters give 10% more; every line you blow costs 8%. AUTO picks a split for your coaching style.',
     'SUPPORT STAFF: one slot per prestige star. Hire a quality control coach, recruiting analyst, strength coach, head trainer or donor relations lead at Bronze, Silver or Gold before the season.',

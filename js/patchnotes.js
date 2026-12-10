@@ -294,9 +294,9 @@ function pnRefresh() {
 }
 function showPatchNotes() {
   const cur = typeof GAME_VERSION !== 'undefined' ? GAME_VERSION.n : PATCH_NOTES[0].v;
-  modal(`<h2>PATCH NOTES</h2><p class="small muted">What changed in each update. You're on version 0.${cur}.</p>
+  modal(`<h2>PATCH NOTES</h2><p class="small muted">What changed in each update. You're on version ${gameVerStr(cur)}.</p>
     <div class="pnList">${PATCH_NOTES.map((n, i) => `<div class="panel pnEntry ${i ? '' : 'latest'}">
-      <h3>VERSION 0.${n.v}${i ? '' : ' <span class="badge g">LATEST</span>'} <small class="muted">${n.d}</small></h3>
+      <h3>VERSION ${gameVerStr(n.v)}${i ? '' : ' <span class="badge g">LATEST</span>'} <small class="muted">${n.d}</small></h3>
       <p class="pnT">${esc(n.t)}</p><ul>${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
     <div class="center"><button class="btn" data-act="closeModal">CLOSE</button></div>`, true);
   try { localStorage.setItem(PN_KEY, String(PATCH_NOTES[0].v)); } catch (e) { }

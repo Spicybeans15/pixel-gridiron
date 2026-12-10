@@ -14,4 +14,5 @@ $html = Join-Path $PSScriptRoot '..\index.html'
 $h = [IO.File]::ReadAllText($html)
 $h = [regex]::Replace($h, 'src="(js/[^"?]+\.js)(\?v=\d+)?"', "src=`"`$1?v=$n`"")
 [IO.File]::WriteAllText($html, $h)
-Write-Output "Version is now 0.$n ($today)"
+$label = if ($n -ge 100) { ($n / 100).ToString('0.00') } else { "0.$n" }
+Write-Output "Version is now $label ($today)"

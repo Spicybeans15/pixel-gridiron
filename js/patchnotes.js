@@ -2,6 +2,15 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 101, d: '2026-12-09', t: 'Real schools, film and defense at the line', items: [
+    'College and Career: the 32 schools are now real programs with mascots of their own (the Ohio State Stags, Alabama Thunder, Texas Steers and more), rivals paired up, in 4 conferences of 8.',
+    'Each school starts with lookalike versions of its best-known 2026 players (about 330 in all) and its head coach. Everyone else is generated as before.',
+    'Pro league: all 32 teams now start with a lookalike version of their head coach.',
+    'These changes are for NEW College, Career and Franchise games. Your saves keep their schools, teams and coaches.',
+    'FILM ON THEIR DEFENSE: study your next opponent\'s defensive calls. Franchise: film days now break down their defense in the FILM ROOM too. College: a new FILM row in STAFF HOURS and a FILM ROOM button. Career: put points into FILM in your weekly plan, then open FILM.',
+    'When the opponent calls a defense you studied, your offense may get a FILM READ: the coverage is shown before the snap (MAN, ZONE or DEEP over their defensive backs) and your offense gets +3 that play.',
+    'Defense at the line: press U to AUDIBLE to another defensive call (1-4), and Y to set your corners\' CUSHION: NORMAL, PRESS (up on the line) or SOFT (off, playing deep). Your cushion stays set from play to play.',
+  ] },
   { v: 100, d: '2026-12-09', t: 'A whole new league', items: [
     'The pro league now plays in 32 real pro football cities, each with a brand-new team name: the Buffalo Blizzard, Kansas City Pioneers, Philadelphia Founders and the rest.',
     'Every team starts with its 2026 starters and key backups: about 685 players with lookalike names (and ratings to match). The rest of each roster is generated as before.',

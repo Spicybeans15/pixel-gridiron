@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 107, d: '2026-12-10', t: 'Bug sweep', items: [
+    'College and Career: the season rules you lock in (fumbles, penalties, injuries, interceptions, momentum and the rest) now really apply in the games you play. Before, played games quietly went back to your normal settings.',
+    'College and Career: during a game, SETTINGS now shows the locked season rules as locked.',
+    'If your browser storage is full when a league moves into a save slot (going pro in Career, for example), you now get a message instead of a button that does nothing.',
+  ] },
   { v: 106, d: '2026-12-10', t: 'Game plan fixes', items: [
     'College and Career: opposing coaches now use their real college coach rating for how hard they stick to their style, and the film room shows the same game plan the opponent actually brings to kickoff.',
     'College Mode: your own program\'s style follows your coordinators as soon as you change them.',

@@ -1444,7 +1444,7 @@ async function exportSave(slot) { const s = LS.get(slotKey(slot)); if (!s) retur
 async function importSave(code, slot) {
   const L = await parseSave(code);
   L.slot = slot; const s = await gzEncode(JSON.stringify(L));
-  if (!LS.set(slotKey(slot), s)) throw new Error('browser storage is full');
+  if (!LS.set(slotKey(slot), s)) { if (window.toast) toast('Save failed: browser storage is full. Export your save or delete a slot.', true); throw new Error('browser storage is full'); }
   const m = slotsMeta(); m[slot] = metaFor(L); LS.set(SLOT_META, JSON.stringify(m));
   return L;
 }

@@ -160,27 +160,35 @@ x31Render = function () {
   return r;
 };
 // a played game uses the locked difficulty and quarter length
+// Franchise's startMatch wrapper (extras3) restores the global settings for every non-franchise game,
+// which used to wipe the season rules applied here; hold that restore while a College/Career game starts
+const _x53Restore = x3Restore;
+x3Restore = function () { if (window._x53Hold) return; return _x53Restore.apply(this, arguments); };
 const _x53Start = startMatch;
 startMatch = function (o) {
+  let hold = false;
   try {
     if (o && o.x30 && !o.watch) {
       const ob = x53Obj();
       if (ob && x53Cur(ob)) {
-        x53Apply(ob);
+        x53Apply(ob); hold = true;
         const V = ob.x53set.vals;
         o.difficulty = X3_DIFFN[V.diff] != null ? X3_DIFFN[V.diff] : o.difficulty;
         if (o.qlen === 120 && V.qlen) o.qlen = V.qlen;
       }
     }
   } catch (e) { console.warn(e); }
-  return _x53Start.apply(this, arguments);
+  window._x53Hold = hold;
+  try { return _x53Start.apply(this, arguments); } finally { window._x53Hold = false; }
 };
 // GAME SETTINGS greys out what's locked
 const _x53SetModal = settingsModal;
 settingsModal = function () {
   _x53SetModal.apply(this, arguments);
   try {
-    const o = x53Obj(); if (!x53Cur(o) || !window._x3Saved || !xOn('#x30') && !window.M) return;
+    // M is a top-level let (never on window): during a College/Career game, test the match itself
+    const inGame = typeof M !== 'undefined' && M && M.opts && M.opts.x30 && xOn('#game');
+    const o = x53Obj(); if (!x53Cur(o) || !window._x3Saved || !xOn('#x30') && !inGame) return;
     const m = $('#modal'), lock = x3Lock();
     m.querySelectorAll('.warn').forEach(p => { if (/FRANCHISE/.test(p.textContent)) p.remove(); });
     m.querySelectorAll('[data-act="gset"]').forEach(b => { if (lock.includes(b.dataset.k)) { b.disabled = true; b.title = 'Locked for this season'; } });

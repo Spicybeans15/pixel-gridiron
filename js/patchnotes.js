@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 105, d: '2026-12-09', t: 'New looks', items: [
+    'New defensive playbook: the 3-3-5 STACK. Three down linemen, three stacked linebackers and five defensive backs, with 8 calls from Stack Quarters to Stack Zero. New leagues and new College worlds can hand it to computer teams, and you can pick it too.',
+    'SIMULATED PRESSURES in every defensive playbook (Sim Cross, Creeper, Tampa Sim, Nickel Creeper, Bear Sim, Dime Sim, Stack Sim): linebackers walk up like a blitz, then drop into coverage while only 4 rush.',
+    'New formations: SHOTGUN EMPTY (5 receivers, nobody in the backfield) and I-FORM HEAVY (2 tight ends and a fullback), with 12 new plays spread across the offensive playbooks.',
+    'DISGUISES now depend on the coach: BEND DON\'T BREAK defenses show you a fake safety look almost half the time, LOCKDOWN about a third, BLITZ HAPPY the least. Studied film still sees through them: a FILM READ shows the real coverage.',
+    'Fixes for v1.04: the film room and the game now agree on which of their calls you studied in College and Career, and the THEY\'RE ADJUSTING flash no longer gets cut off.',
+  ] },
   { v: 104, d: '2026-12-09', t: 'They have a plan for you', items: [
     'Every computer team now has a coach style on each side of the ball. Defense: BLITZ HAPPY, BEND DON\'T BREAK, LOCKDOWN or SWARM. Offense: AIR IT OUT, GROUND & POUND, BALANCED or QUICK GAME. Two teams with the same playbook can play you very differently.',
     'Before each game they build a GAME PLAN against you from your ratings and how you played your last 3 games. Run a lot and they load the box. Throw deep and they sit back. A weak line gets blitzed.',

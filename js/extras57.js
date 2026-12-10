@@ -210,7 +210,8 @@ setupPlay = function (op, dp) {
   } catch (e) { console.warn('x57 track', e); }
   const r = _x57Setup.apply(this, arguments);
   try {
-    if (x57On() && M.x57msg && !M.x57shown && M.qtr >= 3 && !M.rebuild && typeof x9Flash === 'function') { M.x57shown = 1; x9Flash("THEY'RE ADJUSTING", M.x57msg, '#ff9a3c', 2.4); }
+    // one label (the flash fits 26 characters); wait a snap if a FILM READ is showing
+    if (x57On() && M.x57msg && !M.x57shown && M.qtr >= 3 && !M.rebuild && !(M.play && M.play.x54Read) && typeof x9Flash === 'function') { M.x57shown = 1; x9Flash("THEY'RE ADJUSTING", M.x57msg.split(' · ')[0], '#ff9a3c', 2.4); }
   } catch (e) { }
   return r;
 };
@@ -256,10 +257,14 @@ function x57CtxUser() {
   } catch (e) { }
   return null;
 }
+function x57MeFor(team) { const W = x57World(team); return W ? W.schools[W.user] : window.LEAGUE ? userTeam() : null; }
 const _x57Seen = x54Seen;
 x54Seen = function (team, key, n) {
   try {
-    const pl = x54DefPlays(team), sty = x57Style(team), plan = x57Plan(team, x57CtxUser());
+    // the user facing this team: its own college world's user school, else the franchise team (not the visible screen,
+    // which has already switched to the game when kickoff calls this)
+    const me = x57MeFor(team);
+    const pl = x54DefPlays(team), sty = x57Style(team), plan = x57Plan(team, me);
     const base = x54Order(pl, key), rank = {}; base.forEach((nm, i) => rank[nm] = (i + 1) / (base.length + 1));
     const order = pl.slice().sort((a, b) => rank[a.n] / x57DefMult(a, sty, plan.d) - rank[b.n] / x57DefMult(b, sty, plan.d)).map(p => p.n);
     return new Set(order.slice(0, Math.max(0, n)));
@@ -279,7 +284,7 @@ x54RoomModal = function () {
   const r = _x57Room.apply(this, arguments);
   try {
     const X = x54Ctx(); const g = document.querySelector('#modal .pcgrid');
-    if (X && g && !document.querySelector('#modal .x57plan')) g.insertAdjacentHTML('beforebegin', x57PlanHtml(X.o.team, x57CtxUser(), X.n > 0));
+    if (X && g && !document.querySelector('#modal .x57plan')) g.insertAdjacentHTML('beforebegin', x57PlanHtml(X.o.team, x57MeFor(X.o.team), X.n > 0));
   } catch (e) { console.warn('x57 room', e); }
   return r;
 };

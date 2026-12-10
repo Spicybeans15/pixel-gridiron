@@ -2,6 +2,14 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 104, d: '2026-12-09', t: 'They have a plan for you', items: [
+    'Every computer team now has a coach style on each side of the ball. Defense: BLITZ HAPPY, BEND DON\'T BREAK, LOCKDOWN or SWARM. Offense: AIR IT OUT, GROUND & POUND, BALANCED or QUICK GAME. Two teams with the same playbook can play you very differently.',
+    'Before each game they build a GAME PLAN against you from your ratings and how you played your last 3 games. Run a lot and they load the box. Throw deep and they sit back. A weak line gets blitzed.',
+    'At halftime they adjust to whatever is working for you. Watch for THEY\'RE ADJUSTING on the halftime screen and at the start of the 3rd quarter.',
+    'Better coaches stick to their style and plan harder. Every call stays possible: a plan changes their odds, never the whole book, and they never see your play call.',
+    'Film rooms (Franchise, College and Career) now show THEIR GAME PLAN: their styles, their plan against you and the calls they lean on. The calls they lean on are studied first.',
+    'Works in every mode with a computer opponent. The tutorial is unchanged.',
+  ] },
   { v: 103, d: '2026-12-09', t: 'Other teams are calling', items: [
     'Franchise: after every owner review, up to 3 teams offer you a job: struggling teams that want a fresh start, and after a winning season a contender too. The offers show on the owner review and on HOME during the offseason.',
     'Take a job to start fresh with a new roster, a new owner and new goals, or press STAY to keep your team. Staying earns +4 job security for your loyalty.',

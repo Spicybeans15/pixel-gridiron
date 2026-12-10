@@ -2,6 +2,10 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 102, d: '2026-12-09', t: 'Team pages in College and Career', items: [
+    'College and Career: click any school\'s logo, or its row in the standings, polls or schedule, to open its team page, like in Franchise.',
+    'The team page shows the ranking, record, conference, prestige, head coach and playbooks, 8 team ratings, and the full roster with class, OVR, dev trait and key ratings. Filter by ALL, OFF, DEF or ST.',
+  ] },
   { v: 101, d: '2026-12-09', t: 'Real schools, film and defense at the line', items: [
     'College and Career: the 32 schools are now real programs with mascots of their own (the Ohio State Stags, Alabama Thunder, Texas Steers and more), rivals paired up, in 4 conferences of 8.',
     'Each school starts with lookalike versions of its best-known 2026 players (about 330 in all) and its head coach. Everyone else is generated as before.',

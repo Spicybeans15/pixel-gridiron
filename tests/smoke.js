@@ -7,8 +7,9 @@ for (const mode of ['quick', 'exhibition', 'two', 'daily', 'arcade', 'franchise'
   });
 }
 test('quick play reaches a snap without keys (skip setting off)', async (t) => {
-  if (typeof SET !== 'undefined' && 'x62skip' in SET) SET.x62skip = 'off';
+  const was = GSET.x62skip; GSET.x62skip = 'off';
   await hx.start('quick');
+  GSET.x62skip = was;
   let f = 0, live = false;
   while (f < 1800 && !live) { for (let i = 0; i < 30; i++, f++) { hx.tick(1); if (M.phase === 'live') { live = true; break; } } if (!live) { const pc = document.getElementById('pc'); if (M.phase === 'playcall' && pc && pc.classList.contains('on')) { const c = [...document.querySelectorAll('#pc .pcard:not(.static)')].find(b => b.offsetParent); if (c) c.click(); } } await new Promise(r => setTimeout(r, 2)); }
   t.ok(live, 'no live snap within 1800 frames');

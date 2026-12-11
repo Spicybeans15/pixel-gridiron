@@ -2,6 +2,19 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 112, d: '2026-12-10', t: 'The broadcast package', items: [
+    'COIN TOSS: the visitors call it. If you win, press R to receive or D to defer (3 seconds, then you defer). CPU coaches defer most of the time.',
+    'A short cold open before kickoff: the matchup, the weather and a tale of the tape. Any key skips it.',
+    'Drive summary after every score and change of possession: plays, yards and time, with a strip of green, red and yellow (flag) marks.',
+    'Down tags on the score bug: 3RD & LONG, & INCHES, GOAL TO GO, 4TH & GOAL. The bug edge flashes red in the red zone.',
+    'Down and distance are white now. Yellow means a flag: a yellow FLAG slab slides out of the bug when one is thrown.',
+    'Pro games get a TWO-MINUTE WARNING in each half that stops the clock and shows timeouts and what the trailing team needs. Quarter breaks show a line score.',
+    'Storylines (at most one a quarter): 100-yard watch, 300-yard watch, shutout watch, comeback watch. In the huddle you\'ll see 3rd-down, red-zone and time-of-possession inserts.',
+    'Replays draw the ball\'s path and circle the key player. Halftime shows the first half in review. The final screen adds THREE STARS and the key stat.',
+    'Night games and big games get their own score-bug edge, and playoff games show the round.',
+    'New settings: BROADCAST EXTRAS (full, short or off) and an optional WIN PROBABILITY strip.',
+    'Fixed: the GAME-DAY CONDITION banner showed a broken symbol between names.',
+  ] },
   { v: 111, d: '2026-12-10', t: 'A smarter CPU coach', items: [
     'The CPU now calls plays by the situation: balanced when it\'s close, throwing when it\'s down big late, running the clock when it\'s ahead.',
     'Every CPU coach has a 4th-down personality. Across the league they go for it on 4th and short about 70% of the time, like real coaches today.',

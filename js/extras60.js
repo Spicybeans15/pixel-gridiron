@@ -59,7 +59,7 @@ function x60GameInit() {
         if (M.T[s].isUser) lines.push(`${p.pos} ${(p.ln || '').toUpperCase()} ${v > 0 ? (v >= 4 ? 'PEAK' : 'GOOD') : (v <= -4 ? 'POOR' : 'OFF DAY')}`);
       }
     }
-    if (lines.length) queueBanner('GAME-DAY CONDITION', lines.slice(0, 2).join(' Â· '), 1.6, '#9fd8ff');
+    if (lines.length) queueBanner('GAME-DAY CONDITION', lines.slice(0, 2).join(' · '), 1.6, '#9fd8ff');
   }
 }
 
@@ -208,8 +208,8 @@ x9Hint = function (h) {
   h = _x60Hint.apply(this, arguments);
   try {
     if (M && M.phase === 'presnap' && defC().isUser && !offC().isUser && !(M.opts && M.opts.two)) {
-      const s = M.x60sell ? `SELL-OUT: ${X60_SELL_N[M.x60sell]} (PRESS AGAIN TO CANCEL)` : 'SELL OUT? 6 RUN LEFT Â· 7 RUN RIGHT Â· 8 SHORT Â· 9 DEEP';
-      return h ? h + ' Â· ' + s : s;
+      const s = M.x60sell ? `SELL-OUT: ${X60_SELL_N[M.x60sell]} (PRESS AGAIN TO CANCEL)` : 'SELL OUT? 6 RUN LEFT · 7 RUN RIGHT · 8 SHORT · 9 DEEP';
+      return h ? h + ' · ' + s : s;
     }
   } catch (e) { }
   return h;
@@ -375,7 +375,7 @@ function x60OtGive(side) {
   M.clock = 900; M.qtr = 4 + ot.n;
   M.poss = side; M.los = 75; M.down = 1; M.togo = 10; M.ballY = MID_Y;
   M.ents = []; M.ball = null; M.play = null; M.phase = 'post';
-  if (ot.n >= 3) { queueBanner('2PT SHOOTOUT', `${M.T[side].team.abbr} Â· ROUND ${ot.n - 2}`, 1.3, '#ffd000'); queueBanner(null, null, 0, null, () => startTwoPt(side)); return; }
+  if (ot.n >= 3) { queueBanner('2PT SHOOTOUT', `${M.T[side].team.abbr} · ROUND ${ot.n - 2}`, 1.3, '#ffd000'); queueBanner(null, null, 0, null, () => startTwoPt(side)); return; }
   queueBanner(`OVERTIME ${ot.n}`, `${M.T[side].team.abbr} BALL AT THE 25`, 1.4, '#ffd000');
   queueBanner(null, null, 0, null, () => toPlaycall());
 }

@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 122, d: '2026-12-11', t: 'Fewer clicks', items: [
+    'CONTINUE on the title screen picks up whatever you played last: Franchise, Commissioner, Career or College.',
+    'Press Enter to hit a window\'s main button. ESC still closes it.',
+    'Hold TAB to fast-forward CPU drives, kickoffs and replays at 3x.',
+    'Press G on the play-call screen to run your last play again. Your last 3 calls show up as quick picks.',
+    'In Franchise, number keys 1-9 jump straight to the tabs. Press / or Ctrl+K to search for a screen.',
+  ] },
   { v: 121, d: '2026-12-11', t: 'Storm the field', items: [
     'FIELD STORM: when a home team upsets a ranked opponent in College or Career, the students pour onto the field and the screen reads UPSET!',
     'CAREER LINE on MY PLAYER: your athlete\'s high school game, every college season and the draft in one table.',

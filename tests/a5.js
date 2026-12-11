@@ -14,7 +14,7 @@ test('a club adds a player once per season', async (t) => {
 
 test('a traded player keeps a row for each team', async (t) => {
   const L = hx.newLeague(); L.phase = 'regular';
-  const A = L.teams[0], B = L.teams[1], p = x64Pick(L, 'RB', 0), q = x64Pick(L, 'RB', 1);
+  const A = userTeam(), B = L.teams.find(x => x.id !== L.user), p = A.roster.find(x => x.pos === 'RB'), q = B.roster.find(x => x.pos === 'RB');
   for (const { p: x } of leaguePlayers()) x.stats = {};
   p.cs = {}; p.stats = { rush: 300 }; q.stats = { rush: 250 };
   swapPlayers(A, p, B, q, true);

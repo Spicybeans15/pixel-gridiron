@@ -2,6 +2,15 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 115, d: '2026-12-11', t: 'A smarter front office', items: [
+    'CPU teams draft smarter: no first-round pick at a spot where they already have a young star starter.',
+    'CPU-to-CPU trades now have to be fair and fill a need. The trade wire says why ("needed a CB").',
+    'CPU teams keep some cap room by letting older, overpaid veterans go.',
+    'REVENGE GAME: a player facing a team he used to play for gets a boost and a banner.',
+    'Your owner has a type (WIN-NOW, PROFIT-FIRST, PATIENT or MEDDLER), shown in a new FRONT OFFICE panel on HOME.',
+    'DYNASTY WATCH counts your titles in the last 5 and 10 years.',
+    'UNDO LAST SIM: changed your mind after simming a week? Undo it once per week from HOME.',
+  ] },
   { v: 114, d: '2026-12-11', t: 'Stats that remember', items: [
     'CLUBS: 1,000-yard rushers and receivers, 2,000-yard rushers, 4,000 and 5,000-yard passers, 10-sack, 100-tackle and 15-touchdown seasons. When a player gets there mid-game you see JOINS THE CLUB, and HOME lists this season\'s members.',
     'CAREER HIGH: when a player passes his best single game, the broadcast tells you.',

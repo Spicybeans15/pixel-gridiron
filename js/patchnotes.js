@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 124, d: '2026-12-11', t: 'Hits you can feel', items: [
+    'HIT-STOP: big hits and sacks freeze the action for a split second. REDUCE MOTION turns it off.',
+    'On a big hit, both players flash white for a moment.',
+    'NICKNAMES: standout players earn one from their ratings, like JETS, ICE, BIG RIG, LOCKDOWN or GLUE. Change one or clear it on the player card.',
+    'Touchdown banners show the scorer\'s nickname.',
+  ] },
   { v: 123, d: '2026-12-11', t: 'Easier to read, easier to play', items: [
     'Hover over an abbreviation like OVR, POT, COV or GTD to see what it means. HELP now has a searchable GLOSSARY.',
     'New REDUCE MOTION setting turns off camera shake, slow motion, confetti and flashes.',

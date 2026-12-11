@@ -2,6 +2,14 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 123, d: '2026-12-11', t: 'Easier to read, easier to play', items: [
+    'Hover over an abbreviation like OVR, POT, COV or GTD to see what it means. HELP now has a searchable GLOSSARY.',
+    'New REDUCE MOTION setting turns off camera shake, slow motion, confetti and flashes.',
+    'New COLORBLIND METERS setting: kick meter zones use blue and orange stripes instead of green. Every good zone now has ▼ markers.',
+    'New TEXT SIZE setting for menus and windows: NORMAL, LARGE or X-LARGE.',
+    'New VERY SLOW game speed.',
+    'REBIND KEYS in Settings lets you move jump, swat, strip and sprint to any key. RESET KEYS puts them back.',
+  ] },
   { v: 122, d: '2026-12-11', t: 'Fewer clicks', items: [
     'CONTINUE on the title screen picks up whatever you played last: Franchise, Commissioner, Career or College.',
     'Press Enter to hit a window\'s main button. ESC still closes it.',

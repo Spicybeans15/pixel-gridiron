@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 118, d: '2026-12-11', t: 'Couch rivals', items: [
+    'BLIND PLAY CALLS in 2-Player: both players pick at the same time (P1 uses 1-4, P2 uses 7-0). The board only shows READY ✓ until both lock in, and there\'s a 10-second timer. No more looking away.',
+    'Type your 3-letter initials and the game keeps your all-time head-to-head record: wins, points, longest touchdown and who\'s on a streak.',
+    'BEST OF 3 and BEST OF 5 series, with the score shown between games.',
+    'HANDICAPS: give either player +5 or +10 OVR or a 7 or 14-point head start. TOURNAMENT RULES turns them all off.',
+    'REMATCH and SWAP TEAMS buttons on the final screen.',
+  ] },
   { v: 117, d: '2026-12-11', t: 'Party rules', items: [
     'Exhibition has PARTY RULES: NO FLAGS, LONG BOMB (40+ yard touchdowns score 9), SUDDEN DEATH, 4 DOWNS ALWAYS, BACKYARD (no kickoffs, every drive starts at the 25) and SURVIVAL (every touchdown tires out the team that scored).',
     'New win conditions: FIRST TO 21 and FIRST TO 3 TDs. The clock stays off.',

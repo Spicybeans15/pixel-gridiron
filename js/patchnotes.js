@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 117, d: '2026-12-11', t: 'Party rules', items: [
+    'Exhibition has PARTY RULES: NO FLAGS, LONG BOMB (40+ yard touchdowns score 9), SUDDEN DEATH, 4 DOWNS ALWAYS, BACKYARD (no kickoffs, every drive starts at the 25) and SURVIVAL (every touchdown tires out the team that scored).',
+    'New win conditions: FIRST TO 21 and FIRST TO 3 TDs. The clock stays off.',
+    'RUN IT BACK on the final screen replays the same two teams with home and away swapped. NEW MATCHUP picks you a fresh opponent.',
+    'Party games still give coins, but never change records or career highs.',
+  ] },
   { v: 116, d: '2026-12-11', t: 'The league office', items: [
     'Commissioner Mode has a new LEAGUE OFFICE tab.',
     'EXPANSION: add 2 or 4 new teams in the offseason. Every club protects 30 players, the new clubs draft from the rest, and they pick in the top 3 of the next draft.',

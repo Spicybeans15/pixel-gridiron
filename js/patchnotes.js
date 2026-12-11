@@ -2,6 +2,17 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 113, d: '2026-12-11', t: 'Stadiums, weather and the crowd', items: [
+    'Wind matters: above 20 mph, long field goals and deep throws get much harder. The run game doesn\'t care.',
+    'Every team has its own stadium: dome or open air, grass or turf, its own crowd colours. Domes never get weather.',
+    'Heat games early in the season in warm cities (players tire faster, less so if they\'re used to it) and the odd FOG game that hides the far end of the field.',
+    'Teams used to snow and rain hold on to the ball a little better in it.',
+    'Pro home crowds now have a CROWD meter. A loud crowd rattles the road offense on 3rd down and in the red zone, a little less than in college.',
+    'Group TD celebrations (BOWLING, TEAM PHOTO, BOBSLED, JUMP SHOT), THE LEAP into the stands, snow angels, sack flexes and pick-six poses.',
+    'Win a title and the coach gets the COOLER DUMP.',
+    'Pregame rituals for every home team, a fight song for every team, a score horn after home TDs, 3rd-down claps, DE-FENSE stomps, groans after a late home miss, and a quiet stadium when the road team breaks a long one. Sounds no longer repeat too often.',
+    'Night games: camera flashes in the stands on big plays. Playoffs: a WIN OR GO HOME card and confetti in the winner\'s colours.',
+  ] },
   { v: 112, d: '2026-12-10', t: 'The broadcast package', items: [
     'COIN TOSS: the visitors call it. If you win, press R to receive or D to defer (3 seconds, then you defer). CPU coaches defer most of the time.',
     'A short cold open before kickoff: the matchup, the weather and a tale of the tape. Any key skips it.',

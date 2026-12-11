@@ -56,9 +56,10 @@ test('new penalties', async (t) => {
 
 test('trick plays run', async (t) => {
   for (const n of ['TE THROWBACK', 'DOUBLE PASS', 'STATUE OF LIBERTY', 'SWINGING GATE', 'FUMBLEROOSKI']) t.ok(TRICKS.some(x => x.n === n), n + ' missing');
-  await hx.start('quick');
+  const was = GSET.x62skip; GSET.x62skip = 'off';
+  await hx.start('quick'); GSET.x62skip = was;
   for (const n of ['STATUE OF LIBERTY', 'DOUBLE PASS']) {
-    const ok = await toUserPlaycall(); if (!ok) { t.ok(false, 'never reached a user play call'); return; }
+    const ok = await toUserPlaycall(20000); if (!ok) { t.ok(false, 'never reached a user play call'); return; }
     callPlay(Object.assign({}, TRICKS.find(x => x.n === n)));
     hx.step(300);
   }

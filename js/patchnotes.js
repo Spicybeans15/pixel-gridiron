@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 119, d: '2026-12-11', t: 'The daily habit', items: [
+    'DAILY STREAK with a 7-day strip. Every 7 days in a row earns a STREAK SHIELD that covers one missed day.',
+    'COPY RESULT on the final screen: a one-line card with your score, every drive (TD, FG, PUNT, TO) and your streak. It never gives away the matchup.',
+    'Your first finished Daily Challenge each day is your RANKED attempt. Play it again as much as you like; those runs are PRACTICE and never post.',
+    'A DAILY MODIFIER each day: SNOW GAME, WINDY, BACKUP QB, NO TIMEOUTS or KICKER HURT.',
+    'If the online board isn\'t set up (or refuses a score), your scores are kept on this device and the board says so.',
+  ] },
   { v: 118, d: '2026-12-11', t: 'Couch rivals', items: [
     'BLIND PLAY CALLS in 2-Player: both players pick at the same time (P1 uses 1-4, P2 uses 7-0). The board only shows READY ✓ until both lock in, and there\'s a 10-second timer. No more looking away.',
     'Type your 3-letter initials and the game keeps your all-time head-to-head record: wins, points, longest touchdown and who\'s on a streak.',

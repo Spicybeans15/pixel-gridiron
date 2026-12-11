@@ -162,3 +162,36 @@ above are what protect the data. **Never** put the `service_role` key in the gam
   a problem, scores would need to be checked on a server.
 - Collecting emails means you're responsible for them: consider a short privacy note, and
   if kids play, check the rules where you live (for example COPPA in the US).
+
+### Daily ranked/practice, weekly ladder
+
+Pixel Gridiron 1.19 posts only your **first** finished Daily Challenge each day (later runs are
+practice and stay on your device), and adds a weekly ladder board. Run this in **SQL Editor →
+New query** to turn both on. Until you do, the game keeps scores on each player's device and
+shows "ONLINE BOARD NOT SET UP YET".
+
+```sql
+-- which attempt of the day a daily row came from (the game posts attempt 1 only)
+alter table public.daily_scores add column if not exists attempt smallint not null default 1 check (attempt between 1 and 50);
+
+-- one row per player per week: the weekly ladder
+create table if not exists public.weekly_scores (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  week date not null,
+  name text not null check (char_length(name) between 2 and 16),
+  score integer not null check (score between 0 and 100000),
+  created_at timestamptz not null default now(),
+  unique (user_id, week)
+);
+
+alter table public.weekly_scores enable row level security;
+
+create policy "read weekly"        on public.weekly_scores for select using (true);
+create policy "insert own weekly"  on public.weekly_scores for insert with check (auth.uid() = user_id);
+create policy "update own weekly"  on public.weekly_scores for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+grant select on public.weekly_scores to anon, authenticated;
+grant insert, update on public.weekly_scores to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+```

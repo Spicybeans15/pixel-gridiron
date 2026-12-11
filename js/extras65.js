@@ -48,7 +48,7 @@ function x65TradeFair(a, b) {
 function x65Fills(t, incoming) { const needs = x65Needs(t); return incoming.some(p => needs.includes(p.pos) || !x65Starter(t, p.pos) || p.ovr > x65Starter(t, p.pos).ovr); }
 function x65CpuGate(a, ap, ak, b, bp, bk) {
   const L = LEAGUE;
-  if (a.id === L.user || b.id === L.user) return true;
+  if (a.id === L.user || b.id === L.user || window.x66Force) return true;
   const f = x65TradeFair({ players: ap, picks: ak }, { players: bp, picks: bk });
   const fills = x65Fills(b, ap) || x65Fills(a, bp);
   const recent = ap.concat(bp).some(p => p.x65got && p.x65got.season === L.season);

@@ -2,6 +2,15 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 116, d: '2026-12-11', t: 'The league office', items: [
+    'Commissioner Mode has a new LEAGUE OFFICE tab.',
+    'EXPANSION: add 2 or 4 new teams in the offseason. Every club protects 30 players, the new clubs draft from the rest, and they pick in the top 3 of the next draft.',
+    'AUTO REALIGN rebuilds the 8 divisions after the league grows.',
+    'RULE VOTES each offseason (cap changes, trade deadline, injuries and more). Needs 3/4 of the owners to pass, and you can VETO anything that passes.',
+    'REVIEW CPU TRADES: turn it on and every CPU-to-CPU trade waits for your ✓ or ✕.',
+    'FREEZE HISTORY stops the votes when you want the league left alone.',
+    'FINANCE MONITOR: every team\'s fans, cap room and dead money in one table.',
+  ] },
   { v: 115, d: '2026-12-11', t: 'A smarter front office', items: [
     'CPU teams draft smarter: no first-round pick at a spot where they already have a young star starter.',
     'CPU-to-CPU trades now have to be fair and fill a need. The trade wire says why ("needed a CB").',

@@ -12,6 +12,7 @@
 // =====================================================================
 'use strict';
 const X59_BLK = ['ol', 'pp', 'blk', 'x9trail'];
+const X59_JOG = 0.55; // route assist: how fast an unsteered receiver jogs his route
 function x59Me() { return M && M.opts && M.opts.lockPid && M.ents ? M.ents.find(e => e.p && e.p.id === M.opts.lockPid && e.team && e.team.isUser) || null : null; }
 function x59CarrierActive(P) { return P.carrier && P.carrier.side === 'off' && (P.carrier !== P.qb || P.qbRan || P.isRun); }
 // is he blocking on this snap (a lineman, a back in pass protection, or anyone once the ball is past the line)?
@@ -31,6 +32,12 @@ function lockIdle(e, P) {
   if (P.kick && e !== B.holder) return false;
   // a ball thrown to you: he tracks it in if you aren't steering
   if (B.state === 'air' && e.side === 'off' && (B.target === e || B.tipped)) return false;
+  // light assist: a receiver you aren't steering jogs his route (steer to run it at full speed)
+  // (once you've steered him well off it, he waits for you instead of jogging back to it)
+  if (e.side === 'off' && e.role === 'route' && e !== B.holder && !x59CarrierActive(P) && B.state !== 'air') {
+    const nx = e.pts && e.pts[e.ri], off = e.x59steer === P && nx && Math.hypot(nx.x - e.x, nx.y - e.y) > 4;
+    if (!off) { runRoute(e); e.mul = X59_JOG; return true; }
+  }
   e.dvx = 0; e.dvy = 0; e.mul = 1;
   if (e === B.holder) e.pose = 'carry';
   else if (e.side === 'off' && x59Blocker(e, P)) e.pose = 'block';
@@ -50,6 +57,7 @@ function x59Pre(dt) {
   if (!P || !B || !M.opts || !M.opts.lockPid || P.kick) return;
   const me = x59Me(); if (!me) return;
   if (me.x59cd > 0) me.x59cd -= dt;
+  if (M.phase === 'live' && (KEYS.ArrowRight || KEYS.ArrowLeft || KEYS.ArrowUp || KEYS.ArrowDown || KEYS.w || KEYS.a || KEYS.s || KEYS.d || KEYS.W || KEYS.A || KEYS.S || KEYS.D || PTR.down)) me.x59steer = P;
   // the throw you called for leaves the QB's hand a beat later
   if (P.x59Q && !P.over && P.t >= P.x59Q.at) {
     const q = P.x59Q; P.x59Q = null;
@@ -201,7 +209,7 @@ x9Hint = function (h) {
       if (B.state === 'air') return B.target === me ? 'THE BALL IS COMING TO YOU: GET UNDER IT · J HIGH POINT' : 'BALL IN THE AIR… GET DOWNFIELD AND BLOCK';
       if (x59Blocker(me, P)) return 'ARROWS: GET IN FRONT OF A DEFENDER TO BLOCK HIM · Z SPRINT';
       if (P.isRun && me === P.runner) return 'TAKE THE HANDOFF…';
-      if (me.role === 'route') return 'ARROWS: RUN YOUR ROUTE (YELLOW DOTS) · Z SPRINT · SPACE: CALL FOR THE BALL WHEN YOU\'RE OPEN';
+      if (me.role === 'route') return 'HE JOGS THE YELLOW ROUTE · ARROWS: RUN IT FULL SPEED OR BREAK OFF · Z SPRINT · SPACE: CALL FOR THE BALL';
       return 'ARROWS: MOVE · Z SPRINT';
     }
     if (me.eng) return 'BLOCKED: PRESS SPACE WHEN THE WHITE MARK HITS GREEN TO SHED HIM';
@@ -214,9 +222,9 @@ x9Hint = function (h) {
 // ---------------------------------------------------------------------
 const X59_HOW = {
   QB: 'You drop back and throw, and call plays as the coach trusts you more.',
-  RB: 'Take the handoff and run it yourself. On passes, run your route (SPACE calls for the ball) or pick up a blitzer.',
-  WR: 'Run your route with the arrows (yellow dots show it) and press SPACE to call for the ball when you\'re open. On runs, block: steer into a defender and press SPACE on the green to drive him.',
-  TE: 'Run your route and press SPACE to call for the ball when you\'re open. On runs, block: steer into a defender and press SPACE on the green to drive him.',
+  RB: 'Take the handoff and run it yourself. On passes, he jogs his route until you steer (SPACE calls for the ball) or pick up a blitzer.',
+  WR: 'He jogs his route on his own (yellow dots show it); steer to run it at full speed, and press SPACE to call for the ball when you\'re open. On runs, block: steer into a defender and press SPACE on the green to drive him.',
+  TE: 'He jogs his route on his own; steer to run it at full speed, and press SPACE to call for the ball when you\'re open. On runs, block: steer into a defender and press SPACE on the green to drive him.',
   OL: 'Steer into a rusher to block him. SPACE right at the snap is your punch, and SPACE on the green while blocking drives him back, or pancakes him.',
   DL: 'Beat your blocker: SPACE on the green sheds him. Then chase the ball and make the tackle.',
   LB: 'Read the play and fill your gap or cover your man. J jumps a route, K swats, B strips, V dives.',

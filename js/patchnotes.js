@@ -2,6 +2,10 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 109, d: '2026-12-10', t: 'Route assist', items: [
+    'Career Mode: when you aren\'t steering, your receiver, tight end or back jogs his route at about half speed. Steer to run it at full speed or break it off.',
+    'Once you\'ve steered well off the route, he stays where you leave him instead of jogging back to it.',
+  ] },
   { v: 108, d: '2026-12-10', t: 'You play your position', items: [
     'Career Mode: with Player Lock on, your athlete no longer plays himself. After the snap he moves only when you move him, at every position.',
     'Receivers, tight ends and backs: run your own route (yellow dots show the play\'s route) and press SPACE to call for the ball. If you\'re open, the QB throws it to you. If you\'re covered, he tells you.',

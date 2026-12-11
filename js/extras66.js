@@ -169,6 +169,7 @@ swapPlayers = function (ta, p, tb, q, silent) {
   const L = x66L();
   if (L && ta && tb && x66Held(ta, tb)) {
     (L.x66pending || (L.x66pending = [])).push({ kind: 'swap', a: ta.id, b: tb.id, ap: [p.id], bp: [q.id], season: L.season, week: L.week });
+    x66Trim(L);
     return false;
   }
   return _x66Swap.apply(this, arguments);
@@ -178,10 +179,17 @@ doPackage = function (a, ap, ak, b, bp, bk) {
   const L = x66L();
   if (L && a && b && x66Held(a, b)) {
     (L.x66pending || (L.x66pending = [])).push({ kind: 'pkg', a: a.id, b: b.id, ap: ap.map(p => p.id), bp: bp.map(p => p.id), ak: ak.map(k => k.id), bk: bk.map(k => k.id), season: L.season, week: L.week });
+    x66Trim(L);
     return false;
   }
   return _x66Pkg.apply(this, arguments);
 };
+// drop deals from past seasons or whose players have moved on; keep the newest 30
+function x66Trim(L) {
+  if (!L || !L.x66pending) return;
+  const on = (tid, ids) => { const t = L.teams[tid]; return !!t && (ids || []).every(id => t.roster.some(p => p.id === id)); };
+  L.x66pending = L.x66pending.filter(x => x.season === L.season && on(x.a, x.ap) && on(x.b, x.bp)).slice(-30);
+}
 function x66PendTxt(x) {
   const L = x66L(), a = L.teams[x.a], b = L.teams[x.b];
   const nm = (t, ids) => ids.map(id => { const p = t.roster.find(y => y.id === id); return p ? `${p.pos} ${pname(p)}` : '?'; }).join(' + ');
@@ -221,7 +229,7 @@ function x66OfficeHtml() {
     <h3>DIVISIONS</h3><div class="center"><button class="btn xs" data-act="x66Auto">AUTO REALIGN</button></div></div>`;
   if ((L.x66votes || []).length) h += `<div class="panel"><h3>${L.season} RULE VOTES</h3>${L.x66votes.map((v, i) => `<div class="goal"><span>${esc(v.txt)} <small class="muted">${v.yes}-${v.no}</small></span><b>${v.vetoed ? 'VETOED' : v.passed ? 'PASSED' : 'FAILED'}</b>${v.passed && !v.vetoed ? ` <button class="btn xs" data-act="x66VetoRule" data-i="${i}">VETO</button>` : ''}</div>`).join('')}</div>`;
   h += '</div><div>';
-  const pend = L.x66pending || [];
+  x66Trim(L); const pend = L.x66pending || [];
   h += `<div class="panel"><h3>TRADES WAITING (${pend.length})</h3>${pend.length ? pend.map((x, i) => `<div class="goal"><span class="small">${esc(x66PendTxt(x))}</span><span><button class="btn xs" data-act="x66Ok" data-i="${i}">✓</button> <button class="btn xs" data-act="x66No" data-i="${i}">✕</button></span></div>`).join('') : '<p class="small muted">None right now.</p>'}</div>`;
   h += `<div class="panel"><h3>FINANCE MONITOR</h3><table class="tbl"><tr><th>TEAM</th><th>FANS</th><th>CAP ROOM</th><th>DEAD</th></tr>${L.teams.slice().sort((a, b) => capSpace(a) - capSpace(b)).map(t => `<tr><td>${esc(t.abbr)}</td><td>${t.fans == null ? '-' : t.fans}</td><td class="${capSpace(t) < L.cap * 0.05 ? 'neg' : ''}">${money(capSpace(t))}</td><td>${money(t.deadCap || 0)}</td></tr>`).join('')}</table></div>`;
   return h + '</div></div>';

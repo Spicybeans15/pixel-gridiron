@@ -41,7 +41,7 @@ test('codes work in casual games, never in ranked', async (t) => {
 });
 test('arcade board posts fall back to this device', async (t) => {
   const rf = window.fetch, rc = x17Cfg, rs = x17Fresh;
-  window.fetch = async () => new Response('{"message":"bad mode"}', { status: 400 });
+  window.fetch = async () => new Response('{"message":"Could not find the table"}', { status: 404 });
   x17Cfg = () => ({ url: 'https://example.invalid', key: 'k' }); x17Fresh = async () => ({ id: 'u1', name: 'TEST', access_token: 't' });
   let res; try { res = await x70Post('three20', 24); } finally { window.fetch = rf; x17Cfg = rc; x17Fresh = rs; }
   t.ok(res === 'local', 'result ' + res);

@@ -18,7 +18,7 @@ async function x17Api(path, { method = 'GET', body, auth = true, prefer } = {}) 
   if (prefer) h.Prefer = prefer;
   const r = await fetch(C.url + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
-  if (!r.ok) throw new Error((j && (j.msg || j.error_description || j.message || j.error)) || ('Request failed (' + r.status + ')'));
+  if (!r.ok) throw Object.assign(new Error((j && (j.msg || j.error_description || j.message || j.error)) || ('Request failed (' + r.status + ')')), { status: r.status });
   return j;
 }
 function x17Keep(j) {

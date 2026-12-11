@@ -177,10 +177,10 @@ function x70EnterCode(code) {
 function x70Code(k) { return !!(M && M.x70codes && M.x70codes[k]); }
 const _x70Start = startMatch;
 startMatch = function (opts) {
-  try { if (opts && X70_ON.tourney && !(opts.daily || opts.arcadeRanked || opts.scenario || opts.cup || opts.tourney || opts.ranked)) opts.x68tourney = true; } catch (e) { }
+  try { if (opts && X70_ON.tourney && !(opts.daily || opts.arcadeRanked || opts.scenario || opts.cup || opts.tourney || opts.x16cup || opts.ranked)) opts.x68tourney = true; } catch (e) { }
   const r = _x70Start.apply(this, arguments);
   try {
-    const ranked = x60IsRanked() || !!(M.opts && M.opts.scenario);
+    const ranked = x60IsRanked() || !!(M.opts && (M.opts.scenario || M.opts.x16cup));
     M.x70codes = {};
     if (!ranked) for (const k in X70_ON) if (X70_ON[k]) M.x70codes[k] = true;
     const on = Object.keys(M.x70codes);
@@ -251,7 +251,8 @@ endGame = function () {
         if (m === 'tugofwar' && won) x70Feat('tug');
         if (m === 'backyard7' && won) x70Feat('yard7');
         if (m === 'three20' && su >= 20) x70Feat('t20');
-        if (score > 0) x70Post(m, score);
+        const post = m === 'three20' ? score : (R.wins || 0); // win modes rank by total wins
+        if (post > 0) x70Post(m, post);
       }
     }
   } catch (e) { console.warn('x70 end', e); }

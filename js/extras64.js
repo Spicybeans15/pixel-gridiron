@@ -126,6 +126,11 @@ swapPlayers = function (ta, p, tb, q) {
   try { x64Split(p, ta.id); x64Split(q, tb.id); } catch (e) { console.warn('x64 swap', e); }
   return _x64Swap.apply(this, arguments);
 };
+const _x64Pkg = doPackage;
+doPackage = function (a, ap, ak, b, bp, bk) {
+  try { for (const p of ap || []) x64Split(p, a.id); for (const q of bp || []) x64Split(q, b.id); } catch (e) { console.warn('x64 package', e); }
+  return _x64Pkg.apply(this, arguments);
+};
 const _x64Books = endOfSeasonBooks;
 endOfSeasonBooks = function () {
   const L = LEAGUE;

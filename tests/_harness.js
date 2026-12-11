@@ -25,6 +25,41 @@
     try { W.x24Done = () => true; } catch (e) { }
     document.getElementById('x34notice')?.remove(); W.x34NoticeSession = true;
   };
+  // canvas-text lint: every string argument of a drawing call stays in the charset
+  W.X99_LINT_OK = /^[A-Z0-9\-.!:' \/?+#&%<>·—(),\n${}]*$/;
+  W.x99Lint = function (src) {
+    const bad = [], re = /\b(drawText|floatText|x9Flash|queueBanner|x62Card|x62Banner)\(/g;
+    let m;
+    while ((m = re.exec(src))) {
+      const fn = m[1]; let i = re.lastIndex, depth = 1; const strs = [];
+      while (i < src.length && depth > 0) {
+        const c = src[i];
+        if (c === '(' || c === '[' || c === '{') depth++;
+        else if (c === ')' || c === ']' || c === '}') depth--;
+        else if (c === '/' && src[i + 1] === '/') { while (i < src.length && src[i] !== '\n') i++; continue; }
+        else if (c === "'" || c === '"' || c === '`') {
+          let j = i + 1, s = '';
+          while (j < src.length && src[j] !== c) {
+            if (src[j] === '\\') { s += src[j + 1]; j += 2; continue; }
+            if (c === '`' && src[j] === '$' && src[j + 1] === '{') { let d = 1; j += 2; while (j < src.length && d) { if (src[j] === '{') d++; else if (src[j] === '}') d--; j++; } continue; }
+            s += src[j]; j++;
+          }
+          const cmp = /[=!]==?\s*$/.test(src.slice(Math.max(0, i - 5), i)) || /^\s*[=!]==?/.test(src.slice(j + 1, j + 6));
+          if (depth === 1 && !cmp) strs.push(s);
+          i = j + 1; continue;
+        }
+        i++;
+      }
+      strs.forEach((s, k) => {
+        if (/^#[0-9a-fA-F]{3,8}$/.test(s) || /^rgba?\(/.test(s) || s === '') return; // colours
+        if (fn === 'x62Card' && k === 0 && /^[a-z0-9]+$/.test(s)) return; // the card kind, not shown
+        if (/^(left|center|right)$/.test(s)) return; // alignment
+        if (!X99_LINT_OK.test(s)) bad.push(`${fn} text outside charset: "${s}"`);
+        if (fn === 'x9Flash' && k === 0) { if (s.length > 26) bad.push(`x9Flash over 26 chars: "${s}"`); if (s.includes('·')) bad.push(`x9Flash uses ·: "${s}"`); }
+      });
+    }
+    return bad;
+  };
   hx.close = function () { try { GameUI.close && GameUI.close(); } catch (e) { } try { closeModal(); } catch (e) { } };
   hx.clickThrough = function () {
     const h = vis('[data-act="half2"]')[0]; if (h) h.click();

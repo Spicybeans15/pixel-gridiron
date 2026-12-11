@@ -82,7 +82,7 @@ startMatch = function (opts) {
     if (opts && opts.two) {
       const eff = x68Eff(opts);
       if (eff.home.ovr || eff.away.ovr) M.x68eff = eff;
-      for (const s of ['home', 'away']) if (eff[s].pts) { M.score[s] += eff[s].pts; M.lastSc[s] = M.score[s]; }
+      for (const s of ['home', 'away']) if (eff[s].pts) { M.score[s] += eff[s].pts; M.qs[s][0] += eff[s].pts; M.lastSc[s] = M.score[s]; }
       if (opts.x68p1 && opts.x68p2) M.alerts.push({ txt: x68RecTxt(opts.x68p1, opts.x68p2), good: true });
       if (X68S && X68S.n > 1 && X68S.g > 0) M.alerts.push({ txt: x68SeriesTxt(), good: true });
     }
@@ -154,9 +154,15 @@ GameUI.showPlaycall = function () {
     if (!x68Blind() || M.x68b) return;
     if (M.phase !== 'playcall' || document.querySelector('#pc .fourth')) return; // the 4th-down decision stays as it was
     if (M.x5stage === 'def') return;
+    if (document.querySelector('#modal.on [data-act="x60Q"]')) { M.x68wait = true; return; } // the injury card first, then the board
     x68Open();
   } catch (e) { console.warn('x68 board', e); }
 };
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-act="x60Q"]'); if (!b || !M || !M.x68wait) return;
+  M.x68wait = false;
+  try { if (M.phase === 'playcall' && x68Blind() && !M.x68b) x68Open(); } catch (e) { console.warn('x68 board', e); }
+});
 window.addEventListener('keydown', e => {
   if (!M || !M.x68b || e.repeat) return;
   for (const s of ['home', 'away']) {

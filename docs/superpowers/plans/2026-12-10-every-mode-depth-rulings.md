@@ -49,12 +49,14 @@ Task C2: Ruling: built C2.1, C2.2, C2.3 (no first-launch notice), C2.5, C2.6, C2
 Task C3: Ruling: nicknames come from ratings only, so x74Nick returns null for most players; a set or cleared nickname is stored on the player as x74nick — cost if wrong: fewer nicknamed players than the plan imagined.
 Task C3: Ruling: built C3.1, C3.2 (flash only, no trauma-squared shake), C3.7; left out first-down pop and count-up, ball trails, sound variety, weather permanence, milestone timeline, title postcard, retirement card, quotes, easter eggs, pun headlines and the bigger shop — cost if wrong: eleven rows not built.
 Final: Ruling: re-graded Minor 6 (rebind wait swallows a key after closing Settings) to Important — it can eat a key mid-game and reopen Settings — cost if wrong: one extra small fix.
-Final: minor (deferred): opts.cup/opts.tourney are never set, so tournaments are not ranked (extras60:31, extras70:180)
-Final: minor (deferred): 2P blind-call board replaces the injury card, so the hurt player sits without being asked (extras68:157)
-Final: minor (deferred): a nicknamed scorer's TD banner drops its original subtitle (extras74:76)
-Final: minor (deferred): 2P head-start points are not in the quarter-by-quarter scores (extras68:85)
-Final: minor (deferred): any network error shows ONLINE BOARD NOT SET UP YET, even when it is set up (extras69:131)
-Final: minor (deferred): BACKYARD 7s posts 1 or 0 to the arcade board, so every winner ties (extras70:246)
-Final: minor (deferred): year-by-year stat split runs on swapPlayers only, not multi-player trades (extras64:124)
-Final: minor (deferred): x66pending is never trimmed (extras66:171,180)
-Final: minor (deferred): lint.js checks only the first string argument, so subtitles are not linted (tests/lint.js:9)
+Final: minor (fixed in v1.26): opts.cup/opts.tourney are never set, so tournaments are not ranked (extras60:31, extras70:180)
+Final: minor (fixed in v1.26): 2P blind-call board replaces the injury card, so the hurt player sits without being asked (extras68:157)
+Final: minor (fixed in v1.26): a nicknamed scorer's TD banner drops its original subtitle (extras74:76)
+Final: minor (fixed in v1.26): 2P head-start points are not in the quarter-by-quarter scores (extras68:85)
+Final: minor (fixed in v1.26): any network error shows ONLINE BOARD NOT SET UP YET, even when it is set up (extras69:131)
+Final: minor (fixed in v1.26): BACKYARD 7s posts 1 or 0 to the arcade board, so every winner ties (extras70:246)
+Final: minor (fixed in v1.26): year-by-year stat split runs on swapPlayers only, not multi-player trades (extras64:124)
+Final: minor (fixed in v1.26): x66pending is never trimmed (extras66:171,180)
+Final: minor (fixed in v1.26): lint.js checks only the first string argument, so subtitles are not linted (tests/lint.js:9)
+v1.26: Ruling: a network error and a missing table now differ; a 404 or "table not found" still reads ONLINE BOARD NOT SET UP YET, other failures read COULD NOT REACH THE ONLINE BOARD (tests/b6.js now uses a 404) — cost if wrong: a server error other than 404 on an unset board shows the connection message.
+v1.26: Ruling: BACKYARD 7s and TUG OF WAR post total wins (their badge unit) instead of 1 — cost if wrong: the board ranks how often you win, not one best game.

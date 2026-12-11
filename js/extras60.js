@@ -28,7 +28,7 @@ const _x60Start = startMatch;
 startMatch = function (opts) {
   try {
     if (opts) {
-      if (opts.scenario || opts.cup || opts.tourney) opts.arcadeRanked = true;
+      if (opts.scenario || opts.cup || opts.tourney || opts.x16cup) opts.arcadeRanked = true;
       _x60R = opts.daily && typeof xSeedRng === 'function' ? xSeedRng('pg-x60-' + (opts.daily.key || '')) : null;
     }
   } catch (e) { console.warn(e); }

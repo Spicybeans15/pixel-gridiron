@@ -2,6 +2,16 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 126, d: '2026-12-11', t: 'Small fixes', items: [
+    'Fixed: Tournament games now count as ranked, so STAR POWERS and cheat codes stay off in them.',
+    'Fixed: in 2-Player, the blind play-call board waits until you answer a QUESTIONABLE injury card instead of covering it.',
+    'Fixed: touchdown banners with a nickname keep the team name too.',
+    'Fixed: 2-Player head-start points now show in the 1st-quarter score.',
+    'Fixed: when the online board can\'t be reached, it now says COULD NOT REACH THE ONLINE BOARD instead of NOT SET UP YET.',
+    'Fixed: BACKYARD 7s and TUG OF WAR now post your total wins to the arcade board, so winners no longer all tie.',
+    'Fixed: players moved in multi-player trades now keep a separate stat line for each team they played for that season.',
+    'Fixed: Commissioner TRADES WAITING drops deals from past seasons and deals whose players have moved on.',
+  ] },
   { v: 125, d: '2026-12-11', t: 'Bug sweep', items: [
     'Fixed: UNDO LAST SIM could show up in a different save and copy the wrong league over it. It now only works in the league it came from.',
     'Fixed: pressing Enter on an ARE YOU SURE? window no longer confirms it. Click YES yourself.',

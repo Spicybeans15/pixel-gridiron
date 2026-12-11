@@ -128,14 +128,18 @@ async function x69Post(board, row) {
     X69_OFF[board] = false;
     return 'online';
   } catch (e) {
-    if (!e.signin) X69_OFF[board] = true;
+    if (!e.signin) X69_OFF[board] = x69NotSetUp(e) ? true : 'net';
     try { x69SaveLocal(board, row); } catch (er) { }
     return 'local';
   }
 }
+// not set up: no config, or the server says the table is missing; anything else is a connection problem
+function x69NotSetUp(e) { return !!(e && (e.off || e.status === 404 || /not set up|does not exist|could not find the table/i.test(e.message || ''))); }
 function x69BoardHtml(board) {
   const rows = (window._x69mem && window._x69mem[board]) || x69LocalRows(board);
-  const head = X69_OFF[board] ? '<p class="warn">ONLINE BOARD NOT SET UP YET</p><p class="small muted">Your scores are kept on this device for now.</p>' : '';
+  const off = X69_OFF[board];
+  const head = off === 'net' ? '<p class="warn">COULD NOT REACH THE ONLINE BOARD</p><p class="small muted">Your scores are kept on this device for now. Check your connection and try again.</p>'
+    : off ? '<p class="warn">ONLINE BOARD NOT SET UP YET</p><p class="small muted">Your scores are kept on this device for now.</p>' : '';
   return `${head}<h3>THIS DEVICE</h3>${rows.length ? `<table class="tbl"><tr><th>#</th><th>DAY</th><th>SCORE</th></tr>${rows.slice(0, 10).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.day || '')}</td><td>${(+r.score || 0).toLocaleString()}</td></tr>`).join('')}</table>` : '<p class="small muted">No scores on this device yet.</p>'}`;
 }
 

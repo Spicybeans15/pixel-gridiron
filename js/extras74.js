@@ -73,7 +73,7 @@ queueBanner = function (text, sub) {
   try {
     if (text && /TOUCHDOWN!|PICK SIX!|DEFENSIVE TD!/.test(text) && M && M.play && M.play.carrier && M.play.carrier.p) {
       const p = M.play.carrier.p, n = x74Nick(p);
-      if (n) { const args = Array.from(arguments); args[1] = `${n} ${p.ln}`.toUpperCase().replace(/[^A-Z0-9 \-.!']/g, ''); return _x74Banner.apply(this, args); }
+      if (n) { const args = Array.from(arguments), nm = `${n} ${p.ln}`.toUpperCase().replace(/[^A-Z0-9 \-.!']/g, ''); args[1] = sub ? `${sub} · ${nm}` : nm; return _x74Banner.apply(this, args); }
     }
   } catch (e) { }
   return _x74Banner.apply(this, arguments);

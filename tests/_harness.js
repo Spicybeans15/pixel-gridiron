@@ -32,7 +32,16 @@
     if (xOn('#modal')) { const bs = vis('#modal button').filter(b => !/✕/.test(b.textContent)); const b = bs.find(b => /WITHOUT A PLAN/.test(b.textContent)) || bs.find(b => /▶|LOCK IN|CONTINUE|DONE|OK\b|START|CLOSE/.test(b.textContent)) || bs[0]; if (b) b.click(); else closeModal(); }
     if (M && M.phase === 'playcall' && document.getElementById('pc')?.classList.contains('on')) { let cs = vis('#pc .pcard:not(.static)'); if (!cs.length) cs = vis('#pc button').filter(b => /GO FOR IT|PUNT|FIELD GOAL/.test(b.textContent) && !/FAKE/.test(b.textContent)); if (cs.length) cs[Math.floor(Math.random() * cs.length)].click(); }
   };
-  hx.tick = function (n) { for (let i = 0; i < (n || 1); i++) { if (M.x13ad && typeof x13BreakEnd === 'function') x13BreakEnd(); if (M.phase === 'kickaim') KEYS[' '] = true; update(1 / 60); } };
+  hx.autoSnap = true;
+  hx.tick = function (n) {
+    for (let i = 0; i < (n || 1); i++) {
+      if (M.x13ad && typeof x13BreakEnd === 'function') x13BreakEnd();
+      if (M.phase === 'kickaim') KEYS[' '] = true;
+      // the user's offense snaps the ball itself after half a second
+      if (hx.autoSnap && M.phase === 'presnap' && offC().isUser && !(M.opts && M.opts.lockPid)) { if ((M._hxPre = (M._hxPre || 0) + 1) > 30) { M._hxPre = 0; try { snapBall(); } catch (e) { } } } else M._hxPre = 0;
+      update(1 / 60);
+    }
+  };
   hx.step = function (n, keys) { for (let i = 0; i < n; i++) { if (keys) for (const k of keys) KEYS[k] = true; hx.tick(1); } if (keys) for (const k of keys) KEYS[k] = false; };
   hx.newLeague = function () { const L = newLeague(4, 'West Coast', '4-3 Over'); W.LEAGUE = L; return L; };
   hx.stripFields = function (obj, keys) { const seen = new Set(); const walk = o => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); for (const k of Object.keys(o)) { if (keys.some(p => k.startsWith(p))) delete o[k]; else walk(o[k]); } }; walk(obj); return obj; };

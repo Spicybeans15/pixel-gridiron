@@ -2,6 +2,18 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 110, d: '2026-12-10', t: 'New rules and big plays', items: [
+    'SELL-OUT CALL: on defense, guess the play before the snap (6 run left, 7 run right, 8 short, 9 deep). Guess right and your defense flies to the ball. Guess wrong and a lane opens.',
+    'College overtime: each team gets the ball at the 25. From the 2nd overtime you must go for two, and from the 3rd it\'s a two-point shootout.',
+    'Pro overtime in Franchise: both teams get the ball, so a field goal on the first drive no longer ends it.',
+    'New flags: roughing the passer, facemask, intentional grounding, too many men and encroachment. College games add targeting, with a replay review and an ejection.',
+    'Five new trick plays: TE throwback, double pass, statue of liberty, swinging gate, and the fumblerooski in college games.',
+    'A player with 3 big plays in a game catches fire (+3 until he\'s stopped). Optional STAR POWERS in Settings give each team\'s top 2 players a power after 2 big plays.',
+    'Wear: hits add up and lower a player\'s energy cap until a timeout, the quarter break or halftime.',
+    'When one of your starters gets hurt, you choose: sit him, or put him back in and risk worse.',
+    'Quick Play, Exhibition and arcade games roll game-day condition: a few players have a peak day or an off day.',
+    'Optional MODERN KICKOFF in Settings: coverage lines up at the receivers\' 40 and nobody moves until the catch.',
+  ] },
   { v: 109, d: '2026-12-10', t: 'Route assist', items: [
     'Career Mode: when you aren\'t steering, your receiver, tight end or back jogs his route at about half speed. Steer to run it at full speed or break it off.',
     'Once you\'ve steered well off the route, he stays where you leave him instead of jogging back to it.',

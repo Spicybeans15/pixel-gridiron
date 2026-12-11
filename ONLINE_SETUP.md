@@ -195,3 +195,18 @@ grant select on public.weekly_scores to anon, authenticated;
 grant insert, update on public.weekly_scores to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 ```
+
+### New arcade boards
+
+Pixel Gridiron 1.20 adds BACKYARD 7s, TUG OF WAR and 3 TRIES FOR 20 (plus room for the drills
+that come later). Run this so the arcade board accepts the new modes. Until you do, those
+scores stay on each player's device and the board shows "ONLINE BOARD NOT SET UP YET".
+
+```sql
+alter table public.arcade_scores drop constraint if exists arcade_scores_mode_check;
+alter table public.arcade_scores add constraint arcade_scores_mode_check check (mode in (
+  'rz', 'hail', 'drill', 'kick', 'qb', 'dash', 'titles',
+  'backyard7', 'tugofwar', 'three20',
+  'knockout', 'goalline', 'puntpin', 'gauntlet', 'hands', 'returnduel', 'combine'
+));
+```

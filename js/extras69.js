@@ -116,9 +116,15 @@ async function x69Post(board, row) {
   try {
     if (!x17Cfg()) throw Object.assign(new Error('off'), { off: true });
     const s = await x17Fresh(); if (!s) throw Object.assign(new Error('signin'), { signin: true });
-    if (board === 'daily') await x17Submit({ day: row.day, score: row.score, won: !!row.won, goal: !!row.goal });
-    if (board === 'daily') { const D = x17Day(); if (D && D.day === row.day) { D.posted = Math.max(D.posted, row.score); xSave(X17K.day, D); } }
-    else await x17Api('/rest/v1/' + (board === 'weekly' ? 'weekly_scores' : board), { method: 'POST', body: Object.assign({ user_id: s.id, name: s.name }, row), prefer: 'return=minimal' });
+    if (board === 'daily') {
+      await x17Submit({ day: row.day, score: row.score, won: !!row.won, goal: !!row.goal });
+      const D = x17Day(); if (D && D.day === row.day) { D.posted = Math.max(D.posted, row.score); xSave(X17K.day, D); }
+    } else if (board === 'arcade') { // one all-time best per player per mode
+      const q = `?user_id=eq.${s.id}&mode=eq.${encodeURIComponent(row.mode)}`;
+      const have = await x17Api('/rest/v1/arcade_scores' + q + '&select=score') || [];
+      if (!have.length) await x17Api('/rest/v1/arcade_scores', { method: 'POST', body: { user_id: s.id, mode: row.mode, name: s.name, score: row.score }, prefer: 'return=minimal' });
+      else if (row.score > have[0].score) await x17Api('/rest/v1/arcade_scores' + q, { method: 'PATCH', body: { name: s.name, score: row.score }, prefer: 'return=minimal' });
+    } else await x17Api('/rest/v1/' + (board === 'weekly' ? 'weekly_scores' : board), { method: 'POST', body: Object.assign({ user_id: s.id, name: s.name }, row), prefer: 'return=minimal' });
     X69_OFF[board] = false;
     return 'online';
   } catch (e) {

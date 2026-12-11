@@ -2,6 +2,15 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 120, d: '2026-12-11', t: 'Small fields, big rules', items: [
+    'BACKYARD 7s: seven a side, no punts or field goals, every drive from the 25, first to 35.',
+    'TUG OF WAR: one play each from wherever the ball stops. Every 5 sets both end zones grow 10 yards. First score wins.',
+    '3 TRIES FOR 20: 1st and 20 with three downs. Every first down is worth 2 points. Throw a pick and the run is over.',
+    'BADGES on every new arcade card, from BRONZE to DIAMOND, with what you need for the next one.',
+    'ALBUM: a card for each first-time feat, like a 90-yard touchdown, a pick-six or a 50-point game.',
+    'CODES on the arcade screen. Try 200, 111 and 404. They never work in ranked games.',
+    'If the online board isn\'t set up for the new modes yet, your scores are kept on this device.',
+  ] },
   { v: 119, d: '2026-12-11', t: 'The daily habit', items: [
     'DAILY STREAK with a 7-day strip. Every 7 days in a row earns a STREAK SHIELD that covers one missed day.',
     'COPY RESULT on the final screen: a one-line card with your score, every drive (TD, FG, PUNT, TO) and your streak. It never gives away the matchup.',

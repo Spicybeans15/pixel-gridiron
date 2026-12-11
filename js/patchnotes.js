@@ -2,6 +2,15 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 111, d: '2026-12-10', t: 'A smarter CPU coach', items: [
+    'The CPU now calls plays by the situation: balanced when it\'s close, throwing when it\'s down big late, running the clock when it\'s ahead.',
+    'Every CPU coach has a 4th-down personality. Across the league they go for it on 4th and short about 70% of the time, like real coaches today.',
+    'The CPU goes back to a play that worked twice, and plays it safe for a snap or two after a sack or an interception.',
+    'Before a drive, the CPU looks for its best matchup against you, and a SCOUTING banner sometimes tells you what it\'s attacking.',
+    'ADAPTIVE CPU in Settings (off, normal, aggressive): the defense learns your run/pass habits by down, and at halftime tells you what it has seen.',
+    'Play-action never counts as a run, and it gets a small boost against a defense sitting on the run.',
+    'Now and then a CPU sideline makes a human mistake, like wasting a timeout.',
+  ] },
   { v: 110, d: '2026-12-10', t: 'New rules and big plays', items: [
     'SELL-OUT CALL: on defense, guess the play before the snap (6 run left, 7 run right, 8 short, 9 deep). Guess right and your defense flies to the ball. Guess wrong and a lane opens.',
     'College overtime: each team gets the ball at the 25. From the 2nd overtime you must go for two, and from the 3rd it\'s a two-point shootout.',

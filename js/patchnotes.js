@@ -2,6 +2,15 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 114, d: '2026-12-11', t: 'Stats that remember', items: [
+    'CLUBS: 1,000-yard rushers and receivers, 2,000-yard rushers, 4,000 and 5,000-yard passers, 10-sack, 100-tackle and 15-touchdown seasons. When a player gets there mid-game you see JOINS THE CLUB, and HOME lists this season\'s members.',
+    'CAREER HIGH: when a player passes his best single game, the broadcast tells you.',
+    'MILESTONE WATCH on HOME for players close to big career marks (10,000 rush yards, 300 pass TDs, 100 sacks and more), with a banner in the game they get there.',
+    'Player cards now have a YEAR BY YEAR table that follows the player across teams. A midseason trade splits the season into a row for each team.',
+    'The record book remembers every holder of every season record, not just the current one.',
+    'Weekly POWER RANKINGS in the Franchise news, with arrows for who\'s rising and falling.',
+    'All of this is saved with Franchise, Commissioner, College and Career. Party games never change it.',
+  ] },
   { v: 113, d: '2026-12-11', t: 'Stadiums, weather and the crowd', items: [
     'Wind matters: above 20 mph, long field goals and deep throws get much harder. The run game doesn\'t care.',
     'Every team has its own stadium: dome or open air, grass or turf, its own crowd colours. Domes never get weather.',

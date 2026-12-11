@@ -139,9 +139,11 @@ A = function (e, k) { const v = _x65A.apply(this, arguments); try { if (M.x65rev
 // UNDO LAST SIM: a snapshot before each week, one undo per week
 // ---------------------------------------------------------------------
 let _x65Snap = null, _x65Used = null;
-function x65Snapshot() { const L = window.LEAGUE; if (!L) return; _x65Snap = { key: L.season + ':' + L.week, json: JSON.stringify(L), pid: typeof _pid !== 'undefined' ? _pid : null }; }
+function x65Id(L) { return [L.slot, L.user, (L.teams || []).map(t => t.abbr + t.city).join(',')].join('|'); }
+function x65SnapOk() { const L = window.LEAGUE; return !!(_x65Snap && L && _x65Snap.id === x65Id(L) && _x65Used !== _x65Snap.key); }
+function x65Snapshot() { const L = window.LEAGUE; if (!L) return; _x65Snap = { id: x65Id(L), key: x65Id(L) + ':' + L.season + ':' + L.week, json: JSON.stringify(L), pid: typeof _pid !== 'undefined' ? _pid : null }; }
 function x65Undo() {
-  if (!_x65Snap || _x65Used === _x65Snap.key) return false;
+  if (!x65SnapOk()) return false;
   const L = JSON.parse(_x65Snap.json);
   L.slot = window.LEAGUE ? window.LEAGUE.slot : L.slot;
   window.LEAGUE = L;
@@ -171,7 +173,7 @@ if (typeof Hub !== 'undefined' && Hub.r_home) {
       const u = userTeam(), o = x65OwnerType(u), dy = x65Dynasty(L, L.user);
       let add = `<div class="panel x65fo"><h3>FRONT OFFICE</h3><div class="goal"><span>OWNER</span><b title="${esc(X65_OWNER_WHY[o])}">${o}</b></div><p class="small muted">${esc(X65_OWNER_WHY[o])}</p>`;
       if (dy.five >= 2) add += `<p class="pos">DYNASTY WATCH: ${dy.five} TITLES IN 5 YEARS${dy.ten > dy.five ? ` · ${dy.ten} IN 10` : ''}</p>`;
-      if (_x65Snap && _x65Used !== _x65Snap.key && L.phase === 'regular') add += `<div class="center"><button class="btn xs" data-act="x65Undo">◀ UNDO LAST SIM</button></div>`;
+      if (x65SnapOk() && L.phase === 'regular') add += `<div class="center"><button class="btn xs" data-act="x65Undo">◀ UNDO LAST SIM</button></div>`;
       add += '</div>';
       h += add;
     } catch (e) { console.warn('x65 home', e); }

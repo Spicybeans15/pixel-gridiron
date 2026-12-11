@@ -50,7 +50,13 @@ const _x61Off = cpuOffPlay;
 cpuOffPlay = function () {
   try {
     if (!M || M.twoPt || M.opts.practice) return _x61Off.apply(this, arguments);
+    // the older AI (late sideline throws, quick throws on blitzes, sneaks, coach styles) decides first
+    const was = M.x15Beat; M.x15Beat = false;
+    const orig = _x61Off.apply(this, arguments);
+    const beat = M.x15Beat; M.x15Beat = was || beat;
     const S = x61Mem(), side = x61Side(), pb = OFF_PLAYBOOKS[offC().offPB].plays;
+    if (!pb.includes(orig) || beat) return orig;
+    if (M.qtr >= 4 && M.clock < 150 && scoreDiff() < 0) return orig;
     const last = S.last[side];
     // chase what's working: the same concept again
     if (last && last.hot >= 2 && rnd() < 0.5) { last.hot = 0; return last.play; }
@@ -62,6 +68,7 @@ cpuOffPlay = function () {
       const safe = pb.filter(p => p.t === 'run' || (p.t === 'pass' && !(p.r || []).some(r => X61_DEEP.includes(r))));
       if (safe.length) return pick(safe);
     }
+    if (typeof x57On === 'function' && x57On()) return orig; // the coach's style picks run or pass
     const want = rnd() < w ? 'pass' : 'run';
     const opts = pb.filter(p => p.t === want);
     return pick(opts.length ? opts : pb);

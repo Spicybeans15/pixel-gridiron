@@ -98,7 +98,7 @@ let _x67Last = null;
 const _x67Start = startMatch;
 startMatch = function (cfg) {
   try {
-    if (cfg && cfg.exhibition && !cfg.practice && !cfg.daily && !cfg.arcade && !cfg.franchise && !cfg.scenario && !cfg.two) _x67Last = Object.assign({}, cfg);
+    if (cfg && cfg.exhibition && !cfg.practice && !cfg.daily && !cfg.arcade && !cfg.franchise && !cfg.scenario && !cfg.two && !cfg.x16cup && !cfg.x16fantasy && !cfg.playoff && !cfg.x24 && !cfg.x30) _x67Last = Object.assign({}, cfg);
     else _x67Last = null;
   } catch (e) { }
   return _x67Start.apply(this, arguments);

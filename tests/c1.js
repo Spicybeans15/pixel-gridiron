@@ -47,12 +47,11 @@ test('holding TAB runs CPU drives at 3x, user drives at 1x', async (t) => {
 });
 test('G calls the last play again', async (t) => {
   await hx.start('quick');
-  const t0 = performance.now();
-  while (performance.now() - t0 < 20000) {
+  for (let k = 0; k < 30000; k++) {
     hx.tick(1);
     if (M.phase === 'playcall' && M.poss === userSide() && document.querySelector('#pc.on') && !document.querySelector('#pc .fourth')) break;
     if (M.phase !== 'live' && !(M.phase === 'playcall' && M.poss === userSide())) hx.clickThrough();
-    await new Promise(r => setTimeout(r, 1));
+    if (k % 200 === 0) await new Promise(r => setTimeout(r, 0));
   }
   t.ok(M.phase === 'playcall' && M.poss === userSide(), 'never reached the user play call');
   const p = OFF_PLAYBOOKS[M.T[userSide()].offPB].plays[2]; M.lastOp = p;

@@ -47,7 +47,7 @@ setTimeout(x72TitleBtn, 400);
 // ---------------------------------------------------------------------
 // Enter fires the main button of an open window
 // ---------------------------------------------------------------------
-function x72MainBtn(box) { return box.querySelector('.btn.big:not([disabled])') || box.querySelector('.btn:not([disabled])'); }
+function x72MainBtn(box) { if (box.querySelector('[data-act="yes"], .btn.danger')) return null; return box.querySelector('.btn.big:not([disabled])') || box.querySelector('.btn:not([disabled])'); }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.repeat) return;
   const m = document.querySelector('#modal.on'); if (!m) return;
@@ -112,7 +112,7 @@ GameUI.showPlaycall = function () {
     const pb = OFF_PLAYBOOKS[M.T[userSide()].offPB], list = X72_RECENT.filter(x => pb && pb.plays.includes(x));
     if (!list.length) return;
     const bt = pc.querySelector('.pc-btns');
-    const html = `<div class="x72rec small">RECENT: ${list.map((x, i) => `<button class="btn xs" data-act="x72Re" data-i="${i}">${esc(x.n)}</button>`).join(' ')} <span class="muted">G = SAME PLAY</span></div>`;
+    const html = `<div class="x72rec small">RECENT: ${list.map((x, i) => `<button class="btn xs" data-act="x72Re" data-n="${esc(x.n)}">${esc(x.n)}</button>`).join(' ')} <span class="muted">G = SAME PLAY</span></div>`;
     if (bt) bt.insertAdjacentHTML('beforebegin', html); else pc.insertAdjacentHTML('beforeend', html);
   } catch (e) { }
 };
@@ -155,7 +155,7 @@ document.addEventListener('click', e => {
   const b = e.target && e.target.closest && e.target.closest('[data-act="x72Cont"],[data-act="x72Re"]'); if (!b) return;
   e.stopPropagation();
   if (b.dataset.act === 'x72Cont') x72Continue();
-  else { const p = X72_RECENT[+b.dataset.i]; if (p && M && M.phase === 'playcall') { GameUI.hidePlaycall(); callPlay(p); } }
+  else { const pb = M && OFF_PLAYBOOKS[M.T[userSide()].offPB], p = pb && pb.plays.find(x => x.n === b.dataset.n); if (p && M && M.phase === 'playcall') { GameUI.hidePlaycall(); callPlay(p); } }
 }, true);
 (function () {
   const st = document.createElement('style');

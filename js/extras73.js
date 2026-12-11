@@ -130,6 +130,7 @@ function x73Route(key) {
 }
 function x73SetKey(def, on) { KEYS[def] = on; if (def.length === 1) KEYS[def.toUpperCase()] = on; }
 window.addEventListener('keydown', e => {
+  if (X73_WAIT && !document.querySelector('#modal.on')) X73_WAIT = null;
   if (X73_WAIT) { if (e.key === 'Escape') { X73_WAIT = null; settingsModal(); e.stopImmediatePropagation(); return; } e.preventDefault(); e.stopImmediatePropagation(); x73Bind(X73_WAIT, e.key); X73_WAIT = null; settingsModal(); return; }
   if (!M || !M._loop || document.querySelector('#modal.on')) return;
   const r = x73Route(e.key); if (!r) return;

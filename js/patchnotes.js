@@ -2,6 +2,14 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 125, d: '2026-12-11', t: 'Bug sweep', items: [
+    'Fixed: UNDO LAST SIM could show up in a different save and copy the wrong league over it. It now only works in the league it came from.',
+    'Fixed: pressing Enter on an ARE YOU SURE? window no longer confirms it. Click YES yourself.',
+    'Fixed: Tournament, Fantasy and other cup games no longer offer RUN IT BACK, which could skip or flip a bracket result.',
+    'Fixed: the CPU offense again throws to the sideline when it trails late, quick-throws against blitzes, sneaks on short yardage and follows its coach\'s style.',
+    'Fixed: a RECENT play button could call a play from a different team\'s playbook.',
+    'Fixed: closing Settings while REBIND KEYS was waiting for a key no longer grabs your next key press.',
+  ] },
   { v: 124, d: '2026-12-11', t: 'Hits you can feel', items: [
     'HIT-STOP: big hits and sacks freeze the action for a split second. REDUCE MOTION turns it off.',
     'On a big hit, both players flash white for a moment.',

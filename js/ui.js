@@ -128,6 +128,7 @@ function showHelp() {
   <p><b>Before the snap:</b> <b>Q / E</b> shift the defensive line, <b>R</b> press coverage (corners jam receivers at the line — win and he's slowed, lose and he's gone), <b>F</b> put a linebacker on the QB as a <b>spy</b>, <b>G</b> crowd the box against the run.</p>
   <p>CPU defenders take real pursuit angles, the edge man keeps contain, the front seven fill their gaps on runs and deep safeties stay over the top.</p>
   <p>Don't want to play defense? Press <b>SIM DRIVE</b> on the play-call screen.</p>
+  <p><b>Timeouts:</b> press <b>T</b> at any time. Between plays the clock stops right away; during a play it stops at the whistle. CPU teams use their timeouts late in each half too.</p>
   <h3>OTHER</h3>
   <p><b>ESC</b> pause · <b>M</b> mute · FG / PUNT buttons appear on the play-call screen.</p>
   <h3>FRANCHISE</h3>

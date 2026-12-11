@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 128, d: '2026-12-11', t: 'Timeouts and the clock', items: [
+    'Press T at any time to call a timeout. Between plays the clock stops right away; during a play it stops at the whistle.',
+    'CPU teams now call timeouts in every mode: late in the 2nd quarter to drive for points, and late in the 4th when they\'re behind (on offense to save time, on defense to get the ball back).',
+    'More time comes off the clock between plays, and more the longer your quarters: about 7 seconds with 2-minute quarters, 9 with 3, 13 with 5 and 19 with 8. Hurry-up takes less; a team protecting a late lead takes more.',
+  ] },
   { v: 127, d: '2026-12-11', t: 'Career: play your position', items: [
     'Fixed: the $400M salary cap now carries into every new season. Next season\'s projection on CONTRACTS shows $400M, and leagues that had dropped back to $301.2M get $400M again.',
     'Career QB: after a handoff or a catch, the ball carrier runs on his own. You only control your quarterback (and he chases after a turnover).',

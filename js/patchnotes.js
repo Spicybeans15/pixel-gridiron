@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 121, d: '2026-12-11', t: 'Storm the field', items: [
+    'FIELD STORM: when a home team upsets a ranked opponent in College or Career, the students pour onto the field and the screen reads UPSET!',
+    'CAREER LINE on MY PLAYER: your athlete\'s high school game, every college season and the draft in one table.',
+    'TARGETING now follows the real ladder: a Career athlete ejected in the 2nd half sits the 1st half of the next game.',
+    'TOUGHEST PLACES TO PLAY on the CAREER tab ranks every stadium by home record and road false starts.',
+  ] },
   { v: 120, d: '2026-12-11', t: 'Small fields, big rules', items: [
     'BACKYARD 7s: seven a side, no punts or field goals, every drive from the 25, first to 35.',
     'TUG OF WAR: one play each from wherever the ball stops. Every 5 sets both end zones grow 10 yards. First score wins.',

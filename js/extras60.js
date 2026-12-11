@@ -272,7 +272,7 @@ rollPenalty = function (P, r) {
       M.inj[d.p.id] = { type: 'Ejected', tier: 0, wk: 0, x60ej: true };
       floatText(d.x, d.y - 1.5, 'EJECTED', '#ff6060');
       pbpLog(`TARGETING: ${d.team.team.abbr} ${d.pos} ${pname(d.p)} is ejected`, 'pen');
-      if (d.p.x31career) d.p.x60ejHalf = { s: M.qtr <= 2 ? 3 : 5 };
+      if (d.p.x31career || d.p.x31me) d.p.x60ejHalf = { s: M.qtr <= 2 ? 3 : 5 };
       return { k: 'x60tgt', on: d.team.side, txt: 'TARGETING', who: d, yds: 15 };
     }
     if (!P.isRun && P.throwAway && rnd() < 0.18 * pm) return x60MakePen('ig', P);

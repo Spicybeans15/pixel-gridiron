@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 129, d: '2026-12-11', t: 'Career: key snaps and fair grades', items: [
+    'Career: SIM REST OF GAME is now in the pause menu, even after you\'ve played some snaps. Your athlete gets his share of the stats for the part that\'s simmed.',
+    'Career: new PLAY KEY SNAPS button on the game card (high school and college). You play the snaps that matter: 3rd and 4th downs, the red zone, two-point tries, the 2-minute drill, a close 4th quarter, plus a few featured snaps. The CPU plays the rest at speed while you watch, and your athlete stays on the field.',
+    'Career: game grades are now fair when you barely play. You\'re graded on your pace per snap, a game where you never got in counts as a C, and a quiet game with only a few snaps and no turnovers is never worse than a C.',
+    'Career: a backup who sits the whole game still gets his share of the snaps in the box score.',
+  ] },
   { v: 128, d: '2026-12-11', t: 'Timeouts and the clock', items: [
     'Press T at any time to call a timeout. Between plays the clock stops right away; during a play it stops at the whistle.',
     'CPU teams now call timeouts in every mode: late in the 2nd quarter to drive for points, and late in the 4th when they\'re behind (on offense to save time, on defense to get the ball back).',

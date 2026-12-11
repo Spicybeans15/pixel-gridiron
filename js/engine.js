@@ -744,7 +744,7 @@ function updatePlay(dt) {
   if (lockOn && !lockQBMode) {
     if (!lock || lock.fall || P.over) ctrl = null;
     else if (P.kick) ctrl = lock === holder ? lock : null;
-    else if (lock.side === 'off') ctrl = lock === holder || (lock.role === 'route' && B.state !== 'air') ? lock : null;
+    else if (lock.side === 'off') ctrl = (typeof lockOffCtrl === 'function' ? lockOffCtrl(lock, P, B) : lock === holder || (lock.role === 'route' && B.state !== 'air')) ? lock : null;
     else ctrl = lock;
     M.ctrl = ctrl;
   }
@@ -811,6 +811,8 @@ function updatePlay(dt) {
       if (e === holder && !P.windup) e.pose = 'carry';
       continue;
     }
+    // Career Mode player lock: your athlete only moves when you move him (extras59 decides)
+    if (e === ctrl && lockOn && !lockQBMode && typeof lockIdle === 'function' && lockIdle(e, P)) continue;
     if (e === ctrl && e === holder && e.role === 'qb' && !P.qbRan) { qbBehaviour(e, P, true); continue; }
     if (P.kick && !P.turnover) kickBehaviour(e, P);
     else if (e.side === 'off') offBehaviour(e, P); else defBehaviour(e, P);

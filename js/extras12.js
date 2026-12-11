@@ -1077,11 +1077,13 @@ function x12OutCheck() {
       if (p.x12out && (!disc || p.x12out.tid !== t.id)) { delete p.x12out; continue; }
       if (p.x12out) { p.x12out.d = disc; n++; }
     }
+    // stars give their team most of the season: new requests only come in the last 2 weeks before the trade deadline
+    if (L.week < TRADE_DEADLINE - 1 || L.week > TRADE_DEADLINE) continue;
     const cap = disc >= 0.25 ? 2 : 1;
     for (const p of t.roster.slice().sort((a, b) => b.ovr - a.ovr)) {
       if (n >= cap || !disc) break;
       if (p.x12out || !x12IsStar(p, t) || p.age >= 34 || tradeIneligible(p)) continue;
-      if (rnd() < 0.05 + disc * 0.5) {
+      if (rnd() < 0.03 + disc * 0.4) {
         n++;
         p.x12out = { tid: t.id, d: disc, s: L.season, w: L.week };
         const rec = `${t.w}-${t.l}${t.t ? '-' + t.t : ''}`;

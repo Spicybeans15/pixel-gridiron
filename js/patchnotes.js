@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 108, d: '2026-12-10', t: 'You play your position', items: [
+    'Career Mode: with Player Lock on, your athlete no longer plays himself. After the snap he moves only when you move him, at every position.',
+    'Receivers, tight ends and backs: run your own route (yellow dots show the play\'s route) and press SPACE to call for the ball. If you\'re open, the QB throws it to you. If you\'re covered, he tells you.',
+    'Blocking: linemen, and anyone blocking on a run, steer into a defender to lock on. SPACE while blocking is a timing meter: hit the green to drive him back, or pancake him.',
+    'Defenders: you steer your man the whole play, with shed, jump, swat, strip and dive. Running backs still take the handoff on their own, then the run is yours.',
+    'Stars on losing teams no longer ask out after 3 games. Trade requests now come in the last 2 weeks before the trade deadline, and a little less often.',
+  ] },
   { v: 107, d: '2026-12-10', t: 'Bug sweep', items: [
     'College and Career: the season rules you lock in (fumbles, penalties, injuries, interceptions, momentum and the rest) now really apply in the games you play. Before, played games quietly went back to your normal settings.',
     'College and Career: during a game, SETTINGS now shows the locked season rules as locked.',

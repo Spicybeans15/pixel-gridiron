@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 127, d: '2026-12-11', t: 'Career: play your position', items: [
+    'Fixed: the $400M salary cap now carries into every new season. Next season\'s projection on CONTRACTS shows $400M, and leagues that had dropped back to $301.2M get $400M again.',
+    'Career QB: after a handoff or a catch, the ball carrier runs on his own. You only control your quarterback (and he chases after a turnover).',
+    'Career: the CPU times the jump for teammates on jump balls and for kick blocks. The J meter only shows when the ball is coming to you.',
+    'Career QB: the coach decides 4th down: punt, field goal or go for it.',
+    'Career: the coach also accepts or declines penalties, ices the kicker and throws challenge flags.',
+  ] },
   { v: 126, d: '2026-12-11', t: 'Small fixes', items: [
     'Fixed: Tournament games now count as ranked, so STAR POWERS and cheat codes stay off in them.',
     'Fixed: in 2-Player, the blind play-call board waits until you answer a QUESTIONABLE injury card instead of covering it.',

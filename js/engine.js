@@ -747,6 +747,10 @@ function updatePlay(dt) {
     else if (lock.side === 'off') ctrl = (typeof lockOffCtrl === 'function' ? lockOffCtrl(lock, P, B) : lock === holder || (lock.role === 'route' && B.state !== 'air')) ? lock : null;
     else ctrl = lock;
     M.ctrl = ctrl;
+  } else if (lockQBMode && holder && holder !== lock) {
+    // a career QB runs only himself: a teammate with the ball runs on his own, and after a turnover the QB chases
+    ctrl = holder.team.isUser || lock.fall ? null : lock;
+    M.ctrl = ctrl;
   }
   M.lockQB = lockOn && !lockQBMode;
   M.ctrlEnt = ctrl;

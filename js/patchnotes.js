@@ -2,11 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
-  { v: 140, d: '2026-12-11', t: 'A new look for every menu', items: [
+  { v: 140, d: '2026-12-12', t: 'A new look for every menu', items: [
     'Every menu has a bold new 8-bit look: navy cards with double white frames, white-framed tabs and buttons, gold calls to action, with the title screen\'s live stadium crowd playing behind it all.',
     'The main menu sits on a framed card with one gold button for your next step. Exhibition, team select, Career and College, every franchise tab and every pop-up wear the same frames.',
     'Pixel helmets in team colors sit next to your team name, on the next-opponent line and face to face on the game card. TO DO has a clipboard, the trophy case shows its trophies, and a sideline snapshot shows your head coach next to your best player.',
-    'Games themselves look the same as before; the franchise hub also has a green cap space box.',
+    'The pause menu and in-game pop-ups like Game Settings wear the same frames. The game field itself looks the same as before.',
   ] },
   { v: 139, d: '2026-12-11', t: 'The whole league looks real', items: [
     '520 more lookalikes now match the real player they are based on: skin tone, hairstyle, facial hair and hair color, taken from photos. That makes 625 of the league\'s 685 lookalikes.',

@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 136, d: '2026-12-11', t: 'Lifelike face cards', items: [
+    'Face cards now look like real studio headshots: soft lighting from one side, shaded skin, cheekbones, a real jawline and chin, proper ears, and a neck that runs into shoulder pads and a V-neck collar.',
+    'Every player has his own face: wide or narrow, round or square jaw, pointed or broad chin, eye color, eyebrow shape, nose width, lip size and expression (straight face, slight smile or a grin). It is the same every time you see him.',
+    'Big men look the part: linemen and tight ends get wider faces and thicker necks. Veterans past 30 show some lines, and some older players have a receding hairline.',
+    'Every hairstyle and beard from the PLAYER LOOK editor was redrawn to match, with highlights and shadows. Long hair falls naturally past the shoulders, and beards follow the jaw.',
+    'His number is on the shoulders, and the backdrop is lit in his team colors. The new faces show everywhere: player cards, the tutorial guide, the jumbotron and player of the game.',
+  ] },
   { v: 135, d: '2026-12-11', t: 'Deep coverage and tough coaches', items: [
     'Career: bad games now hurt with the head coach. A D game costs 5 relationship and 1 trust, an F costs 10 and 2, and a disaster (3+ turnovers) costs 15 and 4. The recap shows what he said.',
     'Man coverage: a defender on a receiver going deep now stays on top of him instead of chasing from behind. SOFT cushion gives him the most room, PRESS the least.',

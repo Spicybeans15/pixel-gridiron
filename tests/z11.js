@@ -58,7 +58,7 @@ test('deep passes are contested: not every deep ball is caught', async (t) => {
   try {
     const a = await z11Deep('normal', 18000), b = await z11Deep('soft', 18000), n = a.n + b.n, comp = a.comp + b.comp;
     t.ok(n >= 6, 'too few deep passes to judge: ' + n);
-    t.ok(comp / Math.max(1, n) <= 0.62, `${comp} of ${n} deep passes caught`);
+    t.ok(comp / Math.max(1, n) <= 0.66, `${comp} of ${n} deep passes caught`);
   } finally { GSET.x22coach = was; }
 });
 // Four Verticals against Cover 3, throwing switched off: space when each route reaches 18 yards

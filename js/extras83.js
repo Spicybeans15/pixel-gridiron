@@ -117,6 +117,7 @@ function x83Decorate() {
   const cur = x83Cur(), on = x83On() && cur && cur !== 'game';
   document.body.classList.toggle('flook', !!on);
   document.body.classList.toggle('fl-title', !!on && cur === 'title');
+  document.body.classList.toggle('fl-pop', x83On());
   if (!on) return;
   if (cur !== 'title') x83Backdrop(true);
   if (cur !== 'hub' || !window.LEAGUE) return;

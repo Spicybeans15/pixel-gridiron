@@ -19,6 +19,7 @@ test('every menu has the look, the game does not; switching it off restores the 
   screen('title'); t.ok(document.body.classList.contains('flook') && document.body.classList.contains('fl-title'), 'on for the title menu');
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'game')); x83Decorate();
   t.ok(!document.body.classList.contains('flook'), 'off during a game');
+  t.ok(document.body.classList.contains('fl-pop'), 'game pop-ups keep the look');
   Hub.show(); closeModal(); t.ok(document.body.classList.contains('flook'), 'back on in hub');
   const keep = x83On; x83On = () => false; Hub.render();
   t.ok(!document.body.classList.contains('flook'), 'off when switched off');

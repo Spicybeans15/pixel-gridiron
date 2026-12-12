@@ -2,6 +2,9 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 141, d: '2026-12-12', t: 'Classic main menu buttons', items: [
+    'The main menu keeps its classic gold buttons over the live stadium. Every other menu and pop-up keeps the new navy framed look.',
+  ] },
   { v: 140, d: '2026-12-12', t: 'A new look for every menu', items: [
     'Every menu has a bold new 8-bit look: navy cards with double white frames, white-framed tabs and buttons, gold calls to action, with the title screen\'s live stadium crowd playing behind it all.',
     'The main menu sits on a framed card of white-framed navy buttons that light up gold. Exhibition, team select, Career and College, every franchise tab and every pop-up wear the same frames.',

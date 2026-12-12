@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 138, d: '2026-12-11', t: 'Stars look like the real thing', items: [
+    'All 64 quarterbacks and the league\'s best 41 players now have the skin tone, hairstyle, facial hair and hair color of the real player each lookalike is based on, matched from photos. Look for the long blond hair, the mullet, the red beards and the braids.',
+    'New franchises and exhibitions get the looks right away. Your current saves get them the next time you load, and any player whose look you already changed keeps yours.',
+    'You can still restyle anyone in PLAYER LOOK. The rest of the league keeps rolled looks for now.',
+  ] },
   { v: 137, d: '2026-12-11', t: 'Realistic players on the field', items: [
     'Players on the field are built like real athletes: longer legs and torso with the same size helmet, wide shoulder pads tapering to a narrower waist (linemen stay thick through the middle).',
     'Short sleeves over the pads with bare biceps and forearms, a sleeve stripe, light on the front of the thighs, a stripe at the top of the socks and cleats with a sole.',

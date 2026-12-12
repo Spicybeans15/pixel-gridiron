@@ -111,6 +111,24 @@ function x83Backdrop(on) {
 
 function x83Teams(abbrs) { const L = window.LEAGUE; return L ? abbrs.map(a => L.teams.find(t => t.abbr === a)).filter(Boolean) : []; }
 
+// title screen: the logo, tagline and version sit on a framed scoreboard card (the trophy stays above it)
+function x83TitleBoard(on) {
+  const tin = document.querySelector('#title .title-in'); if (!tin) return;
+  const board = tin.querySelector(':scope > .fl-board');
+  if (on) {
+    if (board) return;
+    const logo = tin.querySelector(':scope > .logo'); if (!logo) return;
+    const sub = logo.nextElementSibling && logo.nextElementSibling.classList.contains('subtitle') ? logo.nextElementSibling : null;
+    const ver = tin.querySelector(':scope > .verline');
+    const b = document.createElement('div'); b.className = 'fl-board';
+    b.innerHTML = '<h4>★ WELCOME TO THE STADIUM</h4>';
+    logo.before(b);
+    for (const el of [logo, sub, ver]) if (el) b.appendChild(el);
+  } else if (board) {
+    for (const el of [...board.children]) if (el.tagName !== 'H4') board.before(el);
+    board.remove();
+  }
+}
 // every menu screen gets the look; only the game itself keeps the old style
 function x83Cur() { const s = document.querySelector('.screen.on'); return s ? s.id : ''; }
 function x83Decorate() {
@@ -118,6 +136,7 @@ function x83Decorate() {
   document.body.classList.toggle('flook', !!on);
   document.body.classList.toggle('fl-title', !!on && cur === 'title');
   document.body.classList.toggle('fl-pop', x83On());
+  x83TitleBoard(!!on && cur === 'title');
   if (!on) return;
   if (cur !== 'title') x83Backdrop(true);
   if (cur !== 'hub' || !window.LEAGUE) return;

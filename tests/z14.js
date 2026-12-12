@@ -27,3 +27,14 @@ test('every menu has the look, the game does not; switching it off restores the 
   t.ok(document.body.classList.contains('flook'), 'on again');
   screen('title');
 });
+test('title logo sits on a framed board; once; off restores it', async t => {
+  screen('title'); x83Decorate(); x83Decorate();
+  const tin = document.querySelector('#title .title-in'), b = tin.querySelectorAll('.fl-board');
+  t.ok(b.length === 1, 'one board');
+  t.ok(b[0] && b[0].querySelector('.logo') && b[0].querySelector('.verline'), 'logo and version inside');
+  t.ok(b[0] && /WELCOME TO THE STADIUM/.test(b[0].querySelector('h4').textContent), 'border title');
+  t.ok(tin.querySelector('#trophyCv').nextElementSibling === b[0], 'trophy above the board');
+  const keep = x83On; x83On = () => false; x83Decorate();
+  t.ok(!tin.querySelector('.fl-board') && tin.querySelector('#trophyCv').nextElementSibling.classList.contains('logo'), 'off restores');
+  x83On = keep; x83Decorate();
+});

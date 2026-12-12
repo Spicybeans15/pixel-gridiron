@@ -4,7 +4,7 @@
 const PATCH_NOTES = [
   { v: 140, d: '2026-12-12', t: 'A new look for every menu', items: [
     'Every menu has a bold new 8-bit look: navy cards with double white frames, white-framed tabs and buttons, gold calls to action, with the title screen\'s live stadium crowd playing behind it all.',
-    'The main menu sits on a framed card with one gold button for your next step. Exhibition, team select, Career and College, every franchise tab and every pop-up wear the same frames.',
+    'The main menu sits on a framed card of white-framed navy buttons that light up gold. Exhibition, team select, Career and College, every franchise tab and every pop-up wear the same frames.',
     'Pixel helmets in team colors sit next to your team name, on the next-opponent line and face to face on the game card. TO DO has a clipboard, the trophy case shows its trophies, and a sideline snapshot shows your head coach next to your best player.',
     'The pause menu and in-game pop-ups like Game Settings wear the same frames. The game field itself looks the same as before.',
   ] },

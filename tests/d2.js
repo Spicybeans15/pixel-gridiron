@@ -79,3 +79,30 @@ test('setup pop-up: teams show no ratings, 3 minutes by default', async t => {
   t.ok($('#x85Team').options.length === TEAM_DATA.length && !/\(\d+\)/.test($('#x85Team').textContent), 'teams without OVR');
   t.ok($('#x85Q').value === '180', '3-minute default'); closeModal();
 });
+
+test('incoming: nothing during a game, shown on a menu', async t => {
+  const row = { id: 'i1', from_id: LO, to_id: ME, status: 'sent', from_team: 1, qlen: 300, created_at: new Date().toISOString() };
+  const f = d2Fake({ me: ME, answer: p => /challenges\?/.test(p) ? [row] : /profiles\?user_id=eq/.test(p) ? [{ name: 'ZED' }] : [] });
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'game'));
+  await x85IncTick(); t.ok(!$('#x85inc'), 'not during a game');
+  screen('title'); await x85IncTick();
+  t.ok($('#x85inc') && /ZED CHALLENGES YOU/.test($('#x85inc').textContent) && /5-MIN/.test($('#x85inc').textContent), 'shown on the title');
+  $('#x85inc').remove(); f.restore();
+});
+test('incoming: accepting a friend you are also waiting on cancels your own challenge', async t => {
+  const mine = { id: 'mine', status: 'sent', from_team: 0, qlen: 180, created_at: new Date().toISOString() };
+  const theirs = { id: 'theirs', from_id: LO, to_id: ME, status: 'sent', from_team: 1, qlen: 180, created_at: new Date().toISOString() };
+  const f = d2Fake({ me: ME, answer: (p, o) => o.method === 'PATCH' ? (/theirs/.test(p) ? [Object.assign({}, theirs, { status: 'accepted', to_team: 2 })] : []) : [mine] });
+  x85Wait(mine, fr()); x85ShowInc(theirs, 'ZED'); $('#x85IncTeam').value = '2';
+  $('#x85inc [data-act="x85Yes"]').click(); await new Promise(r => setTimeout(r, 60));
+  t.ok(f.calls.some(c => c.method === 'PATCH' && /mine/.test(c.path) && c.body.status === 'cancelled'), 'own challenge cancelled');
+  t.ok(!X85.poll && /MATCH READY/.test($('#modal').textContent) && !$('#x85inc'), 'ready');
+  closeModal(); f.restore();
+});
+test('incoming: declining marks it seen and sends declined', async t => {
+  const row = { id: 'i3', from_id: LO, to_id: ME, status: 'sent', from_team: 1, qlen: 180, created_at: new Date().toISOString() };
+  const f = d2Fake({ me: ME, answer: () => [Object.assign({}, row, { status: 'declined' })] });
+  x85ShowInc(row, 'ZED'); $('#x85inc [data-act="x85Nope"]').click(); await new Promise(r => setTimeout(r, 60));
+  t.ok(f.calls.some(c => c.method === 'PATCH' && c.body.status === 'declined') && X85.seen.i3 && !$('#x85inc'), 'declined');
+  f.restore();
+});

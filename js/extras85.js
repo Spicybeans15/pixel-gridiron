@@ -123,3 +123,52 @@ document.addEventListener('click', ev => {
   if (act === 'x85Go') return void x85Go(b.dataset.id);
   if (act === 'x85Cancel') { const o = X85.out; x85StopWait(); if (o) x85Close(o.id, 'cancelled').catch(() => { }); return void x84Open(); }
 });
+
+// ---------------------------------------------------------------------
+// receiving a challenge: its own overlay, so it never wipes an open pop-up
+// ---------------------------------------------------------------------
+function x85HideInc() { if (X85.incTimer) clearInterval(X85.incTimer); X85.incTimer = null; X85.inc = null; const el = $('#x85inc'); if (el) el.remove(); }
+function x85ShowInc(row, name) {
+  x85HideInc();
+  X85.inc = { row, name };
+  const left = () => Math.max(0, Math.ceil((X85_TTL - (Date.now() - Date.parse(row.created_at))) / 1000));
+  const d = document.createElement('div'); d.id = 'x85inc'; d.className = 'x85inc';
+  d.innerHTML = `<h3>${esc(name)} CHALLENGES YOU · ${row.qlen / 60}-MIN QUARTERS</h3>
+    <p class="small">${esc(name)} plays as ${esc(x85TeamName(row.from_team))}. ANSWER IN <b id="x85IncSec">${left()}</b></p>
+    <label class="small">Your team</label>${x85TeamSel('x85IncTeam')}
+    <div class="center"><button class="btn" data-act="x85Nope">DECLINE</button> <button class="btn" data-act="x85Yes">ACCEPT</button></div>`;
+  document.body.appendChild(d);
+  X85.incTimer = setInterval(() => {
+    const n = left(), el = $('#x85IncSec'); if (el) el.textContent = n;
+    if (n <= 0) { X85.seen[row.id] = true; x85HideInc(); }
+  }, 1000);
+}
+async function x85IncTick() {
+  try {
+    if ($('#x85inc') || x83Cur() === 'game') return;
+    if (await x84Ready() !== 'ok') return;
+    const row = await x85Incoming(); if (!row || $('#x85inc') || x83Cur() === 'game') return;
+    const p = await x17Api(`/rest/v1/profiles?user_id=eq.${row.from_id}&select=name`) || [];
+    if ($('#x85inc') || x83Cur() === 'game') return;
+    x85ShowInc(row, (p[0] && p[0].name) || 'A FRIEND');
+  } catch (e) { }
+}
+async function x85Reply(accept) {
+  const I = X85.inc; if (!I) return;
+  const team = +($('#x85IncTeam') || {}).value || 0;
+  X85.seen[I.row.id] = true; x85HideInc();
+  try {
+    const res = await x85Answer(I.row.id, accept, team);
+    if (!accept) return;
+    if (!res) return x85Said("That challenge isn't there any more.");
+    const o = X85.out;
+    if (o && o.friend && o.friend.id === I.row.from_id) { x85StopWait(); try { await x85Close(o.id, 'cancelled'); } catch (e) { } }
+    x85OnMatch(res, 'away', I.name);
+  } catch (e) { if (accept) x85Said("Couldn't answer the challenge: " + e.message); }
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'x85Yes') x85Reply(true);
+  else if (b.dataset.act === 'x85Nope') x85Reply(false);
+});
+X85.incPoll = setInterval(x85IncTick, 5000);

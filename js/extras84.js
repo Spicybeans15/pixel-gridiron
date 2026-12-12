@@ -153,7 +153,7 @@ async function x84Open() {
   x84Shell(`<p class="small">ONLINE · <b>${esc(s ? s.name : '')}</b></p><div class="filters" id="x84Tabs"></div><div id="x84Msg"></div><div id="x84Body"><p class="muted">Loading...</p></div>${X84_CLOSE}`);
   try { X84.list = await x84Friends(); } catch (e) { X84.list = []; X84.msg = { t: "Couldn't load your friends: " + e.message, bad: true }; }
   x84Paint(true);
-  X84.timer = setInterval(x84Refresh, 5000);
+  x84Stop(); X84.timer = setInterval(x84Refresh, 5000); // a second open while this one waited must not leave two timers
 }
 async function x84Refresh() {
   if (!x84PopOpen()) return x84Stop();

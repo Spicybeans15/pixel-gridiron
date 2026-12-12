@@ -11,7 +11,7 @@ test('setup guide has the part 1 SQL with row-level security and no secret keys'
 });
 
 function d1Fake(db) { // a tiny stand-in for Supabase: records calls, answers from db
-  const calls = [], keep = { api: x17Api, fresh: x17Fresh };
+  x84Reset(); const calls = [], keep = { api: x17Api, fresh: x17Fresh };
   x17Fresh = async () => db.me ? { id: db.me, name: db.myName || 'ME', access_token: 'tok' } : null;
   x17Api = async (path, o = {}) => {
     calls.push({ path, method: o.method || 'GET', body: o.body, prefer: o.prefer });
@@ -106,4 +106,29 @@ test('remove needs a second click', async t => {
   t.ok(/SURE\?/.test(rm().textContent) && !f.calls.some(c => c.method === 'DELETE'), 'asks first');
   rm().click(); await new Promise(r => setTimeout(r, 50));
   t.ok(f.calls.some(c => c.method === 'DELETE'), 'removed on second click'); closeModal(); f.restore();
+});
+
+test('a network failure while refreshing the sign-in keeps the player signed in', async t => {
+  const keep = { sess: x17Sess, set: x17SetSess, api: x17Api };
+  let cleared = 0;
+  x17Sess = () => ({ access_token: 'old', refresh_token: 'r', exp: 0, id: ME, name: 'ME' });
+  x17SetSess = v => { if (v === null) cleared++; };
+  try {
+    x17Api = async () => { throw new Error('Failed to fetch'); };
+    t.ok(await x17Fresh() === null && cleared === 0, 'offline: session kept');
+    x17Api = async () => { throw Object.assign(new Error('Invalid Refresh Token'), { status: 400 }); };
+    await x17Fresh(); t.ok(cleared === 1, 'rejected refresh token: signed out');
+  } finally { x17Sess = keep.sess; x17SetSess = keep.set; x17Api = keep.api; }
+});
+test('opening the pop-up twice quickly leaves only one refresh timer', async t => {
+  const f = d1Fake({ me: ME, answer: () => [] });
+  const made = [], gone = new Set(), keepSI = window.setInterval, keepCI = window.clearInterval;
+  window.setInterval = (fn, ms) => { const id = keepSI(fn, ms); if (ms === 5000) made.push(id); return id; };
+  window.clearInterval = id => { gone.add(id); return keepCI(id); };
+  try { await Promise.all([x84Open(), x84Open()]); x84Stop(); }
+  finally { window.setInterval = keepSI; window.clearInterval = keepCI; }
+  const leaked = made.filter(id => !gone.has(id));
+  leaked.forEach(id => clearInterval(id));
+  t.ok(made.length >= 1 && leaked.length === 0, 'no lost timers (' + made.length + ' made, ' + leaked.length + ' leaked)');
+  closeModal(); f.restore();
 });

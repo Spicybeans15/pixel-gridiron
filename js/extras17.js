@@ -31,7 +31,7 @@ async function x17Fresh() {
   const s = x17Sess(); if (!s) return null;
   if (Date.now() < s.exp - 60000) return s;
   try { return x17Keep(await x17Api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token }, auth: false })); }
-  catch (e) { x17SetSess(null); return null; }
+  catch (e) { if (e && (e.status === 400 || e.status === 401)) x17SetSess(null); return null; } // offline: keep the session and try again later
 }
 const X17_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const X17_NAME = /^[A-Za-z0-9 _-]{2,16}$/;

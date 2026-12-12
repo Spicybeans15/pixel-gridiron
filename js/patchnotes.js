@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 134, d: '2026-12-11', t: 'Career: big games win the head coach over', items: [
+    'Career: an A game now adds +10 to your head coach relationship instead of +3, plus +3 coach trust.',
+    'Bigger games count for more: a big game adds +15 and +5 trust, and a monster game (like 400 passing yards and 4 touchdowns) adds +20 and +8 trust.',
+    'The game recap shows what your head coach said about it.',
+  ] },
   { v: 133, d: '2026-12-11', t: 'Smarter CPU quarterbacks', items: [
     'Fixed: in COACH MODE, screens now go to the screen man. Before, your QB ignored the screen and threw deep, even into coverage.',
     'Every CPU-run quarterback (CPU teams, COACH MODE, watch mode and the snaps the CPU plays for you in Career) throws screens to the screen man or throws it away. He no longer looks deep on a screen.',

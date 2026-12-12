@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 140, d: '2026-12-11', t: 'A new look for franchise mode', items: [
+    'The franchise hub has a broadcast-style look: clean condensed type, dark glass cards and gold highlights over a night stadium filled with fans in your team\'s colors.',
+    'Your helmet sits next to your team name, the next-opponent banner and the game card show both teams\' helmets face to face, and the TO DO card has a play sheet on a clipboard.',
+    'Every franchise tab and pop-up uses the new look. Games and the other modes look the same as before.',
+  ] },
   { v: 139, d: '2026-12-11', t: 'The whole league looks real', items: [
     '520 more lookalikes now match the real player they are based on: skin tone, hairstyle, facial hair and hair color, taken from photos. That makes 625 of the league\'s 685 lookalikes.',
     'Look for the dyed blond twists, the red beards, the bald heads with big beards and the long hair under the helmet, on face cards and on the field.',

@@ -127,9 +127,9 @@ body.flook.fl-title #title .fl-board > .fl-btitle { position: absolute; top: -11
 body.flook.fl-title #title .fl-board .subtitle { margin-top: 6px; }
 body.flook.fl-title #title .splash, body.flook.fl-title #title .splash.right { transform: none; top: 56px; }
 body.flook.fl-title #title .splash span { background: var(--fl-navy); color: var(--fl-gold); border: 3px solid var(--fl-frame); box-shadow: inset 0 0 0 2px var(--fl-navy), inset 0 0 0 3px var(--fl-inner), 4px 4px 0 rgba(4,12,24,.8); padding: 8px 12px; text-shadow: 2px 2px 0 #000; }
-body.flook.fl-title #title .x5util .btn { background: var(--fl-navy); color: var(--fl-gold); border: 3px solid var(--fl-frame); box-shadow: 3px 3px 0 #06121f; }
-body.flook.fl-title #title .x5util .btn:hover { background: var(--fl-gold); color: #1a1200; }
-body.flook.fl-title #title :is(.pnBtn, .titleMusic, .x28acct, .x24tBtn) { border: 3px solid var(--fl-frame); box-shadow: 3px 3px 0 #06121f; }
+body.flook.fl-title #title .btn { background: var(--fl-navy); color: var(--fl-gold); border: 3px solid var(--fl-frame); box-shadow: inset 0 0 0 2px var(--fl-navy), inset 0 0 0 3px var(--fl-inner), 4px 4px 0 #06121f; text-shadow: 2px 2px 0 #000; }
+body.flook.fl-title #title .btn:hover { background: var(--fl-navy2); color: #fff; border-color: var(--fl-gold); }
+body.flook.fl-title #title .btn :is(small, b, span:not(.x5beta):not([class*=beta])) { color: inherit; }
 @media (max-width: 760px) {
   body.flook.fl-title #title .fl-board { padding: 16px 14px 10px; max-width: calc(100vw - 24px); }
   body.flook.fl-title #title .fl-board > .fl-btitle { font-size: 7px; }
@@ -138,4 +138,4 @@ body.flook.fl-title #title :is(.pnBtn, .titleMusic, .x28acct, .x24tBtn) { border
   body.flook.fl-title #title .splash { left: 6px; } body.flook.fl-title #title .splash.right { left: auto; right: 6px; }
 }
 /* pressing a framed title button: the shadow shrinks as the button drops, like the other buttons */
-body.flook.fl-title #title .x5util .btn:active, body.flook.fl-title #title :is(.pnBtn, .titleMusic, .x28acct, .x24tBtn):active { box-shadow: 1px 1px 0 #06121f; }
+body.flook.fl-title #title .btn:active { box-shadow: inset 0 0 0 2px var(--fl-navy), inset 0 0 0 3px var(--fl-inner), 1px 1px 0 #06121f; }

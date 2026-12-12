@@ -2,6 +2,9 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 147, d: '2026-12-12', t: 'Title screen all in navy', items: [
+    'Every button on the title screen now has the navy menu look: navy with a white frame and gold text, matching the scoreboard card and the other menus.',
+  ] },
   { v: 146, d: '2026-12-12', t: 'One gold for the title buttons', items: [
     'ARCADE MODES on the title screen is now the same gold as every other title button instead of a brighter yellow.',
   ] },

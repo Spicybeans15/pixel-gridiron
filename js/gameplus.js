@@ -411,8 +411,9 @@ function cpuShouldKneel() {
 
 // ---------------- ball physics: throw types, tips, loose balls ----------------
 function throwSpec(kind, v, D) {
-  if (kind === 'lob') return { v: v * 0.74, peak: 1.4 + D * 0.13, err: 0.92 };
-  if (kind === 'bullet') return { v: v * 1.18, peak: 0.35 + D * 0.035, err: 1.08 };
+  // v1.31: both are quicker, so a defender across the field can't run down a floated lob
+  if (kind === 'lob') return { v: v * 0.93, peak: 1.4 + D * 0.13, err: 0.92 };
+  if (kind === 'bullet') return { v: v * 1.45, peak: 0.35 + D * 0.035, err: 1.08 };
   return { v, peak: 0.6 + D * 0.07, err: 1 };
 }
 function cpuThrowKind(qb, r, pt, dmin) {

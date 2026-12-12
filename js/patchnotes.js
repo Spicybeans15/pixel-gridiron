@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 131, d: '2026-12-11', t: 'Faster lobs and bullets', items: [
+    'Lob passes travel faster: a 40-yard lob now hangs about 1.9 seconds instead of 2.5, so a defender from across the field can no longer run it down. Lobs still float the highest.',
+    'Bullet passes are faster too: a 20-yard bullet arrives in about 0.6 seconds instead of 0.8.',
+    'Applies to every mode, and to CPU quarterbacks as well as yours.',
+  ] },
   { v: 130, d: '2026-12-11', t: 'Career: the coach makes the subs', items: [
     'Career: you can no longer sub players in or out. The energy panel still shows who\'s tired, but the REST and PUT IN buttons are gone.',
     'Career: the coach rests tired starters himself before the snap when a fresh backup is ready, and they come back in after a few plays. He never benches your own athlete.',

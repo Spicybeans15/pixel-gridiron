@@ -2,6 +2,10 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 149, d: '2026-12-12', t: 'Online friends', items: [
+    'New ONLINE HEAD TO HEAD button on the title screen: add friends by their leaderboard name, accept or decline requests, and see who is online or in a game. Playing friends online comes in a later update.',
+    'Being offline when your sign-in needs refreshing no longer signs you out.',
+  ] },
   { v: 148, d: '2026-12-12', t: 'Gold frames on the title screen', items: [
     'Title screen buttons and the two MODE IS HERE banners now have white text and a gold frame. Hovering a button turns its text gold and its frame white.',
   ] },

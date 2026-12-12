@@ -134,5 +134,6 @@ body.flook.fl-title #title :is(.pnBtn, .titleMusic, .x28acct, .x24tBtn) { border
   body.flook.fl-title #title .fl-board { padding: 16px 14px 10px; max-width: calc(100vw - 24px); }
   body.flook.fl-title #title .fl-board > h4 { font-size: 7px; }
   body.flook.fl-title #title .splash, body.flook.fl-title #title .splash.right { top: 48px; }
-  body.flook.fl-title #title .splash span { font-size: 7px; padding: 5px 6px; }
+  body.flook.fl-title #title .splash span { font-size: 7px; padding: 5px 6px; white-space: normal; line-height: 1.5; max-width: calc(50vw - 66px); animation: none; }
+  body.flook.fl-title #title .splash { left: 6px; } body.flook.fl-title #title .splash.right { left: auto; right: 6px; }
 }

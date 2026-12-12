@@ -210,3 +210,44 @@ alter table public.arcade_scores add constraint arcade_scores_mode_check check (
   'knockout', 'goalline', 'puntpin', 'gauntlet', 'hands', 'returnduel', 'combine'
 ));
 ```
+
+## Online head to head, part 1: friends
+
+Paste this once in the Supabase SQL editor, then press RUN. It adds friends for online head to head:
+a public profile for each signed-in player (their leaderboard name, when they were last online, which
+game version they run) and the friend list. Players can only change their own profile, only send
+requests as themselves, and only the person who received a request can accept it.
+
+```sql
+-- Online head to head, part 1: profiles and friends
+create table if not exists public.profiles (
+  user_id   uuid primary key references auth.users(id) on delete cascade,
+  name      text not null check (char_length(name) between 2 and 16),
+  last_seen timestamptz not null default now(),
+  version   text not null default '',
+  state     text not null default 'menu' check (state in ('menu', 'game'))
+);
+alter table public.profiles enable row level security;
+create policy "profiles readable when signed in" on public.profiles for select to authenticated using (true);
+create policy "insert own profile" on public.profiles for insert to authenticated with check (auth.uid() = user_id);
+create policy "update own profile" on public.profiles for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create index if not exists profiles_lname on public.profiles (lower(name));
+
+create table if not exists public.friends (
+  a            uuid not null references auth.users(id) on delete cascade,
+  b            uuid not null references auth.users(id) on delete cascade,
+  status       text not null default 'pending' check (status in ('pending', 'accepted')),
+  requested_by uuid not null,
+  created_at   timestamptz not null default now(),
+  primary key (a, b),
+  check (a < b),
+  check (requested_by in (a, b))
+);
+alter table public.friends enable row level security;
+create policy "see own friendships" on public.friends for select to authenticated using (auth.uid() in (a, b));
+create policy "send a request" on public.friends for insert to authenticated with check (requested_by = auth.uid() and status = 'pending');
+create policy "accept a request" on public.friends for update to authenticated using (auth.uid() in (a, b) and auth.uid() <> requested_by) with check (status = 'accepted');
+create policy "remove a friend" on public.friends for delete to authenticated using (auth.uid() in (a, b));
+revoke update on public.friends from authenticated, anon;
+grant update (status) on public.friends to authenticated;
+```

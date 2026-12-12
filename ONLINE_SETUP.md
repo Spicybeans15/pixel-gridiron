@@ -251,3 +251,57 @@ create policy "remove a friend" on public.friends for delete to authenticated us
 revoke update on public.friends from authenticated, anon;
 grant update (status) on public.friends to authenticated;
 ```
+
+## Online head to head, part 2: challenges
+
+Paste this once in the Supabase SQL editor, then press RUN. It adds challenges between friends; part 3 uses
+the same table to connect the two games. Only friends can be challenged, only the challenged player can
+accept or decline, only the challenger can cancel, and nobody can change the other side's choices.
+
+```sql
+-- Online head to head, part 2: challenges
+create table if not exists public.challenges (
+  id         uuid primary key default gen_random_uuid(),
+  from_id    uuid not null references auth.users(id) on delete cascade,
+  to_id      uuid not null references auth.users(id) on delete cascade,
+  from_team  int  not null check (from_team between 0 and 63),
+  to_team    int  check (to_team between 0 and 63),
+  qlen       int  not null check (qlen in (120, 180, 300)),
+  status     text not null default 'sent' check (status in ('sent', 'accepted', 'declined', 'cancelled', 'expired', 'started')),
+  offer      text, answer text, offer_ice jsonb, answer_ice jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (from_id <> to_id),
+  check (status in ('sent', 'declined', 'cancelled', 'expired') or to_team is not null)
+);
+alter table public.challenges enable row level security;
+create index if not exists challenges_to on public.challenges (to_id, status, created_at);
+create policy "players see their challenges" on public.challenges for select to authenticated using (auth.uid() in (from_id, to_id));
+create policy "challenge a friend" on public.challenges for insert to authenticated with check (
+  from_id = auth.uid() and status = 'sent' and to_team is null and answer is null and answer_ice is null
+  and exists (select 1 from public.friends f where f.status = 'accepted' and f.a = least(from_id, to_id) and f.b = greatest(from_id, to_id)));
+create policy "players update their challenges" on public.challenges for update to authenticated using (auth.uid() in (from_id, to_id)) with check (auth.uid() in (from_id, to_id));
+
+create or replace function public.challenges_guard() returns trigger language plpgsql as $$
+begin
+  if new.id <> old.id or new.from_id <> old.from_id or new.to_id <> old.to_id or new.from_team <> old.from_team
+     or new.qlen <> old.qlen or new.created_at <> old.created_at then
+    raise exception 'that part of a challenge cannot change';
+  end if;
+  if auth.uid() = old.to_id then
+    if new.offer is distinct from old.offer or new.offer_ice is distinct from old.offer_ice then raise exception 'not your side'; end if;
+    if new.to_team is distinct from old.to_team and old.status <> 'sent' then raise exception 'team already picked'; end if;
+    if new.status <> old.status and not (old.status = 'sent' and new.status in ('accepted', 'declined')) then raise exception 'not allowed'; end if;
+  elsif auth.uid() = old.from_id then
+    if new.answer is distinct from old.answer or new.answer_ice is distinct from old.answer_ice or new.to_team is distinct from old.to_team then raise exception 'not your side'; end if;
+    if new.status <> old.status and not ((old.status = 'sent' and new.status in ('cancelled', 'expired'))
+       or (old.status = 'accepted' and new.status in ('started', 'cancelled'))) then raise exception 'not allowed'; end if;
+  else
+    raise exception 'not your challenge';
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+drop trigger if exists challenges_guard on public.challenges;
+create trigger challenges_guard before update on public.challenges for each row execute function public.challenges_guard();
+```

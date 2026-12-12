@@ -50,3 +50,32 @@ test('CHALLENGE button follows who can be challenged', async t => {
   t.ok(b && b.disabled && /in a game/.test(b.title), 'disabled with reason');
   closeModal(); f.restore();
 });
+
+test('waiting: accepted goes to the ready screen', async t => {
+  let row = { id: 'w1', status: 'sent', from_team: 0, to_team: null, qlen: 180, created_at: new Date().toISOString() };
+  const f = d2Fake({ me: ME, answer: () => [row] });
+  x85Wait(row, fr()); row = Object.assign({}, row, { status: 'accepted', to_team: 5 });
+  await x85WaitTick();
+  t.ok(/MATCH READY/.test($('#modal').textContent) && !X85.poll, 'ready, polling stopped');
+  closeModal(); f.restore();
+});
+test('waiting: friend accepts in the last second, expiry still lets the match go ahead', async t => {
+  let row = { id: 'w2', status: 'sent', from_team: 0, qlen: 180, created_at: new Date().toISOString() };
+  const f = d2Fake({ me: ME, answer: (p, o) => { if (o.method === 'PATCH') { row = Object.assign({}, row, { status: 'accepted', to_team: 2 }); return []; } return [row]; } });
+  x85Wait(row, fr()); X85.out.t0 = Date.now() - 61000;
+  await x85WaitTick();
+  t.ok(/MATCH READY/.test($('#modal').textContent), 'ready, not expired');
+  closeModal(); f.restore();
+});
+test('waiting: closing the pop-up cancels the challenge', async t => {
+  const row = { id: 'w3', status: 'sent', from_team: 0, qlen: 180, created_at: new Date().toISOString() };
+  const f = d2Fake({ me: ME, answer: () => [row] });
+  x85Wait(row, fr()); closeModal(); await x85WaitTick();
+  t.ok(f.calls.some(c => c.method === 'PATCH' && c.body.status === 'cancelled') && !X85.poll, 'cancelled');
+  f.restore();
+});
+test('setup pop-up: teams show no ratings, 3 minutes by default', async t => {
+  x85Setup(LO);
+  t.ok($('#x85Team').options.length === TEAM_DATA.length && !/\(\d+\)/.test($('#x85Team').textContent), 'teams without OVR');
+  t.ok($('#x85Q').value === '180', '3-minute default'); closeModal();
+});

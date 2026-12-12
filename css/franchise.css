@@ -152,3 +152,7 @@ body.flook.fl-title #title .btn:active { box-shadow: inset 0 0 0 2px var(--fl-na
   .x84tbl td.right { white-space: normal; width: 1%; }
   .x84tbl td.right .btn { display: block; width: 100%; margin: 2px 0; }
 }
+/* online challenges */
+.x85team { display: flex; gap: 8px; align-items: center; }
+.x85team select { flex: 1; min-width: 0; }
+.x85sw { width: 18px; height: 18px; flex: none; background: linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%); border: 2px solid #e6edf6; }

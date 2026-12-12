@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 132, d: '2026-12-11', t: 'Career: fewer picks for your QB', items: [
+    'Career QB: about two of every three passes that would have been intercepted now fall incomplete instead. The defender gets a hand on it but can\'t hang on.',
+    'This covers every kind of pick (contested catches, overthrows, tipped balls and jump balls), on the snaps you play and the ones the CPU plays for you in PLAY KEY SNAPS.',
+    'Other modes and the other team\'s quarterback are unchanged.',
+  ] },
   { v: 131, d: '2026-12-11', t: 'Faster lobs and bullets', items: [
     'Lob passes travel faster: a 40-yard lob now hangs about 1.9 seconds instead of 2.5, so a defender from across the field can no longer run it down. Lobs still float the highest.',
     'Bullet passes are faster too: a 20-yard bullet arrives in about 0.6 seconds instead of 0.8.',

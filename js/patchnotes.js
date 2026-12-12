@@ -2,6 +2,9 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 144, d: '2026-12-12', t: 'Title screen gets a scoreboard', items: [
+    'The PIXEL GRIDIRON logo now sits on a framed navy scoreboard card: WELCOME TO THE STADIUM. The two MODE IS HERE signs are straight framed banners, and the small buttons and corner buttons get white frames. The gold menu buttons and the live stadium stay the same.',
+  ] },
   { v: 143, d: '2026-12-12', t: 'Shaky play art in loud stadiums', items: [
     'Career: when a road crowd gets too loud to hear the call, the play pictures no longer go blank. They blur, fade and shake instead, so you can barely make out the routes.',
   ] },

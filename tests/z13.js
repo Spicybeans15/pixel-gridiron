@@ -3,14 +3,14 @@ function z13Find(L, name) { for (const t of L.teams) for (const p of t.roster) i
 test('a new league gives the stars their real looks', async (t) => {
   hx.stubSaves();
   const L = hx.newLeague();
-  for (const r of [['Brock Purdey', 0, 'short', 'none'], ['Lamar Jaxon', 4, 'braids', 'full'], ['Maxx Crosbi', 0, 'buzz', 'big'], ['Patrick Mahomez', 2, 'curly', 'goatee']]) {
+  for (const r of [['Brock Purdey', 0, 'short', 'none'], ['Lamar Jaxon', 4, 'braids', 'full'], ['Maxx Crosbi', 0, 'buzz', 'big'], ['Patrick Mahomez', 2, 'curly', 'goatee'], ['Travis Kelsey', 0, 'short', 'full'], ['Morgan Mozes', 4, 'bald', 'big'], ['Tyler Warrin', 0, 'long', 'stubble']]) {
     const p = z13Find(L, r[0]);
     t.ok(!!p, r[0] + ' not in the league');
     if (!p) continue;
     t.ok(p.skin === SKINS[r[1]], `${r[0]} skin ${p.skin}`);
     t.ok(x4Look(p).hair === r[2] && x4Look(p).beard === r[3], `${r[0]} look ${JSON.stringify(x4Look(p))}`);
   }
-  t.ok(X82_LOOKS.length >= 100, 'only ' + X82_LOOKS.length + ' looks');
+  t.ok(X82_LOOKS.length >= 600, 'only ' + X82_LOOKS.length + ' looks');
   for (const r of X82_LOOKS) {
     t.ok(r[1] >= 0 && r[1] < SKINS.length && X4_HAIR.some(h => h.k === r[2]) && X4_BEARD.some(b => b.k === r[3]) && X4_HC[r[4]], 'bad look row ' + r[0]);
   }

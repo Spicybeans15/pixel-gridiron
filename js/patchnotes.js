@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 139, d: '2026-12-11', t: 'The whole league looks real', items: [
+    '520 more lookalikes now match the real player they are based on: skin tone, hairstyle, facial hair and hair color, taken from photos. That makes 625 of the league\'s 685 lookalikes.',
+    'Look for the dyed blond twists, the red beards, the bald heads with big beards and the long hair under the helmet, on face cards and on the field.',
+    'The 60 players with no free photo anywhere keep their rolled look. Your saves pick up the new looks the next time you load, and any look you already changed stays yours.',
+  ] },
   { v: 138, d: '2026-12-11', t: 'Stars look like the real thing', items: [
     'All 64 quarterbacks and the league\'s best 41 players now have the skin tone, hairstyle, facial hair and hair color of the real player each lookalike is based on, matched from photos. Look for the long blond hair, the mullet, the red beards and the braids.',
     'New franchises and exhibitions get the looks right away. Your current saves get them the next time you load, and any player whose look you already changed keeps yours.',

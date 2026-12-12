@@ -2,6 +2,10 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 130, d: '2026-12-11', t: 'Career: the coach makes the subs', items: [
+    'Career: you can no longer sub players in or out. The energy panel still shows who\'s tired, but the REST and PUT IN buttons are gone.',
+    'Career: the coach rests tired starters himself before the snap when a fresh backup is ready, and they come back in after a few plays. He never benches your own athlete.',
+  ] },
   { v: 129, d: '2026-12-11', t: 'Career: key snaps and fair grades', items: [
     'Career: SIM REST OF GAME is now in the pause menu, even after you\'ve played some snaps. Your athlete gets his share of the stats for the part that\'s simmed.',
     'Career: new PLAY KEY SNAPS button on the game card (high school and college). You play the snaps that matter: 3rd and 4th downs, the red zone, two-point tries, the 2-minute drill, a close 4th quarter, plus a few featured snaps. The CPU plays the rest at speed while you watch, and your athlete stays on the field.',

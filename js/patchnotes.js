@@ -2,6 +2,9 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 142, d: '2026-12-12', t: 'Full-game stats when you play the 4th quarter', items: [
+    'Career: playing only the 4th quarter now counts your player\'s stats from the whole game. The first three quarters are added at kickoff, so the box score, the final screen, your game grade and your season totals all show the full game.',
+  ] },
   { v: 141, d: '2026-12-12', t: 'Classic main menu buttons', items: [
     'The main menu keeps its classic gold buttons over the live stadium. Every other menu and pop-up keeps the new navy framed look.',
   ] },

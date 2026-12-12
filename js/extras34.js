@@ -174,7 +174,7 @@ function x34HsPlay(mode) {
   const fin = (hs, as, stats, pre) => { const line = x30AddLine({}, (stats && stats[C.p.id]) || {}); if (pre) x30AddLine(line, x30SimLine(C.p, 0.72)); x34HsGrade(C, hs, as, line); };
   if (mode === 'sim') { const r = simGame(us, them, true, true); if (r.hs === r.as) r.hs += 3; return fin(r.hs, r.as, { [C.p.id]: x30SimLine(C.p, 1, 2) }); }
   const W = { schools: { 900: us, 901: them }, user: 900, diff: C.diff };
-  x30Kickoff(W, { h: 900, a: 901, name: `SENIOR SEASON · GAME ${i + 1}` }, mode, res => { x31Show(); fin(res.hs, res.as, res.stats, mode === 'q4'); });
+  x30Kickoff(W, { h: 900, a: 901, name: `SENIOR SEASON · GAME ${i + 1}` }, mode, res => { x31Show(); fin(res.hs, res.as, res.stats, mode === 'q4' && !(res.pre && res.pre.seeded)); });
 }
 function x34HsHtml(C) {
   const p = C.p, i = C.hsG.length, o = C.hsOpp[i], sch = x31Interested(C).map(id => C.W.schools[id]);

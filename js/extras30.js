@@ -264,6 +264,16 @@ function x30Kickoff(W, g, mode, done) {
   }
   window.LEAGUE = null; closeModal(); SFX.init();
   startMatch(opts);
+  // Career: the player's simulated first three quarters go into the game's own stats, so the box score,
+  // the final screen, the live grade and the saved stat line all cover the whole game, not just the 4th
+  if (pre) try {
+    const C = window.X31C, p = C && X30UI.mode === 'career' ? (C.stage === 'college' ? x31Me() : C.p) : null;
+    const share = !p || p.inj ? 0 : C.stage === 'college' ? (x31Starter(C) ? 0.72 : 0.1) : 0.72;
+    if (p && share && M && M.stats) {
+      const line = x30SimLine(p, share), s = M.stats[p.id] || (M.stats[p.id] = { p, tm: null });
+      x30AddLine(s, line); pre.seeded = true; pre.line = line;
+    }
+  } catch (e) { console.warn('x30 q4 stats', e); }
 }
 // no "TRY AGAIN" on the final screen for college games: the result counts
 const _x30RefreshFinal = xRefreshFinal;

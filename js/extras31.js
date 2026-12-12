@@ -196,7 +196,7 @@ function x31SNPlay(mode) {
   }
   const W = { schools: { 900: us, 901: them }, user: 900, diff: C.diff };
   W.schools[900] = us; W.schools[901] = them;
-  x30Kickoff(W, { h: 900, a: 901, name: 'SENIOR NIGHT' }, mode, (res) => { x31Show(); fin(res.hs, res.as, res.stats, mode === 'q4'); });
+  x30Kickoff(W, { h: 900, a: 901, name: 'SENIOR NIGHT' }, mode, (res) => { x31Show(); fin(res.hs, res.as, res.stats, mode === 'q4' && !(res.pre && res.pre.seeded)); });
 }
 function x31GoalVal(k, l, won) {
   if (k === 'noint') return (l.int || 0) === 0 && (l.att || 0) > 0;
@@ -354,7 +354,7 @@ function x31PlayWeek(mode) {
   }
   x30Kickoff(W, g, mode, (res) => {
     let line = x30AddLine({}, (res.stats && res.stats[me.id]) || {});
-    if (res.pre && !me.inj) x30AddLine(line, x30SimLine(me, C.starter ? 0.72 : 0.1));
+    if (res.pre && !res.pre.seeded && !me.inj) x30AddLine(line, x30SimLine(me, C.starter ? 0.72 : 0.1));
     x30Advance(W, { hs: res.hs, as: res.as });
     finish(res.hs, res.as, line, res.ot); x31AfterWeek();
   });

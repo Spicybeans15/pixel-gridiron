@@ -139,3 +139,16 @@ body.flook.fl-title #title .btn :is(small, b, span:not(.x5beta):not([class*=beta
 }
 /* pressing a framed title button: the shadow shrinks as the button drops, like the other buttons */
 body.flook.fl-title #title .btn:active { box-shadow: inset 0 0 0 2px var(--fl-navy), inset 0 0 0 3px var(--fl-inner), 1px 1px 0 #06121f; }
+/* online head to head: the title row and the friends list */
+.x5menu .x84row { display: grid; }
+.x5menu .x84row .btn { font-size: 10px; padding: 12px 4px; }
+.x84dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: #5f80ab; vertical-align: middle; }
+.x84dot.on { background: #5fe08c; }
+.x84tbl td.right { text-align: right; white-space: nowrap; }
+.x84find { display: flex; gap: 8px; margin: 6px 0 10px; }
+.x84find input { flex: 1; min-width: 0; }
+@media (max-width: 520px) {
+  .x84tbl { width: 100%; }
+  .x84tbl td.right { white-space: normal; width: 1%; }
+  .x84tbl td.right .btn { display: block; width: 100%; margin: 2px 0; }
+}

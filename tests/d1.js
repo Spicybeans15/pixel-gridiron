@@ -39,7 +39,7 @@ test('signed out: nothing is sent', async t => {
   t.ok(f.calls.length === 0, 'no calls'); f.restore();
 });
 test('heartbeat upserts own profile with version and state', async t => {
-  const f = d1Fake({ me: ME, myName: 'SPICY' }); await x84Beat();
+  screen('title'); const f = d1Fake({ me: ME, myName: 'SPICY' }); await x84Beat();
   const c = f.calls.find(c => c.method === 'POST' && /\/rest\/v1\/profiles/.test(c.path));
   t.ok(c && c.body.user_id === ME && c.body.name === 'SPICY' && c.body.version === GAME_VERSION_STR && c.body.state === 'menu', 'row');
   t.ok(c && /merge-duplicates/.test(c.prefer), 'upsert'); f.restore();
@@ -72,4 +72,38 @@ test('request: new, cross request accepts, existing is reported', async t => {
   t.ok(f.calls.some(c => c.method === 'PATCH' && c.body.status === 'accepted'), 'patched');
   rows = [{ a: ME, b: HI, status: 'pending', requested_by: ME }];
   t.ok(await x84Request(HI) === 'exists', 'already pending'); f.restore();
+});
+
+test('one ONLINE button on the title, after the 2-PLAYER row, even after re-showing the title', async t => {
+  screen('title'); x84Button(); screen('title'); x84Button();
+  const b = document.querySelectorAll('#title [data-act="x84Open"]');
+  t.ok(b.length === 1, 'exactly one');
+  const two = document.querySelector('#title [data-act="x5Two"]').parentElement;
+  t.ok(b[0] && b[0].parentElement === two.nextElementSibling, 'right after the 2-PLAYER row');
+});
+test('ONLINE pop-up: not set up, signed out, and friends view', async t => {
+  let f = d1Fake({ me: ME, nosetup: true }); await x84Open();
+  t.ok(/isn't set up yet/.test($('#modal').textContent), 'not set up'); closeModal(); f.restore();
+  f = d1Fake({ me: null }); await x84Open();
+  t.ok(/Sign in to play friends online/.test($('#modal').textContent) && $('#modal [data-act="x84SignIn"]'), 'signed out'); closeModal(); f.restore();
+  f = d1Fake({ me: ME, answer: p => /friends\?/.test(p) ? [{ a: LO, b: ME, status: 'accepted', requested_by: LO }] : [{ user_id: LO, name: 'ZED', last_seen: new Date().toISOString(), state: 'game', version: '1.49' }] });
+  await x84Open();
+  t.ok(/ZED/.test($('#modal').textContent) && /IN A GAME/.test($('#modal').textContent), 'friend row with state');
+  t.ok($('#modal [data-act="x84Chal"]').disabled, 'challenge waits for part 2');
+  t.ok(!/[\u{1F300}-\u{1FAFF}]/u.test($('#modal').innerHTML), 'no emoji');
+  closeModal(); f.restore();
+});
+test('signed out while open: next refresh shows sign-in and stops refreshing', async t => {
+  const db = { me: ME, answer: () => [] }, f = d1Fake(db); await x84Open();
+  db.me = null; x84Reset(); await x84Refresh();
+  t.ok(/Sign in to play friends online/.test($('#modal').textContent), 'signed-out view');
+  t.ok(!X84.timer, 'timer stopped'); closeModal(); f.restore();
+});
+test('remove needs a second click', async t => {
+  const f = d1Fake({ me: ME, answer: p => /friends\?/.test(p) ? [{ a: LO, b: ME, status: 'accepted', requested_by: LO }] : [{ user_id: LO, name: 'ZED', last_seen: new Date().toISOString(), state: 'menu', version: '1.49' }] });
+  await x84Open(); const rm = () => $('#modal [data-act="x84Rm"]');
+  rm().click(); await new Promise(r => setTimeout(r, 50));
+  t.ok(/SURE\?/.test(rm().textContent) && !f.calls.some(c => c.method === 'DELETE'), 'asks first');
+  rm().click(); await new Promise(r => setTimeout(r, 50));
+  t.ok(f.calls.some(c => c.method === 'DELETE'), 'removed on second click'); closeModal(); f.restore();
 });

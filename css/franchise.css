@@ -122,8 +122,8 @@ body.fl-pop #pauseOv .mbox .btn, body.fl-pop #pauseOv .mbox .btn.big { backgroun
 body.fl-pop #pauseOv .mbox .btn.big { box-shadow: inset 0 0 0 2px var(--fl-navy), inset 0 0 0 4px var(--fl-inner), 4px 4px 0 #06121f; }
 body.fl-pop #pauseOv .mbox .btn:hover { background: var(--fl-gold); color: #1a1200; }
 /* title screen: the logo on a framed scoreboard card, straight framed banners, framed small buttons. The gold menu buttons are left alone. */
-body.flook.fl-title #title .fl-board { position: relative; display: inline-block; margin: 10px auto 4px; padding: 20px 34px 12px; background: rgba(16,40,70,.92); border: 4px solid var(--fl-frame); box-shadow: inset 0 0 0 4px rgba(16,40,70,.92), inset 0 0 0 6px var(--fl-inner), 6px 6px 0 rgba(4,12,24,.8); }
-body.flook.fl-title #title .fl-board > h4 { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0 10px; background: var(--fl-navy2); color: #fff; font-size: 10px; letter-spacing: 1px; white-space: nowrap; }
+body.flook.fl-title #title .fl-board { position: relative; display: inline-block; margin: 10px auto 4px; padding: 20px 34px 12px; background: var(--fl-navy2); border: 4px solid var(--fl-frame); box-shadow: inset 0 0 0 4px var(--fl-navy2), inset 0 0 0 6px var(--fl-inner), 6px 6px 0 rgba(4,12,24,.8); }
+body.flook.fl-title #title .fl-board > .fl-btitle { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0 10px; background: var(--fl-navy2); color: #fff; font-size: 10px; letter-spacing: 1px; white-space: nowrap; }
 body.flook.fl-title #title .fl-board .subtitle { margin-top: 6px; }
 body.flook.fl-title #title .splash, body.flook.fl-title #title .splash.right { transform: none; top: 56px; }
 body.flook.fl-title #title .splash span { background: var(--fl-navy); color: var(--fl-gold); border: 3px solid var(--fl-frame); box-shadow: inset 0 0 0 2px var(--fl-navy), inset 0 0 0 3px var(--fl-inner), 4px 4px 0 rgba(4,12,24,.8); padding: 8px 12px; text-shadow: 2px 2px 0 #000; }
@@ -132,8 +132,10 @@ body.flook.fl-title #title .x5util .btn:hover { background: var(--fl-gold); colo
 body.flook.fl-title #title :is(.pnBtn, .titleMusic, .x28acct, .x24tBtn) { border: 3px solid var(--fl-frame); box-shadow: 3px 3px 0 #06121f; }
 @media (max-width: 760px) {
   body.flook.fl-title #title .fl-board { padding: 16px 14px 10px; max-width: calc(100vw - 24px); }
-  body.flook.fl-title #title .fl-board > h4 { font-size: 7px; }
+  body.flook.fl-title #title .fl-board > .fl-btitle { font-size: 7px; }
   body.flook.fl-title #title .splash, body.flook.fl-title #title .splash.right { top: 48px; }
   body.flook.fl-title #title .splash span { font-size: 7px; padding: 5px 6px; white-space: normal; line-height: 1.5; max-width: calc(50vw - 66px); animation: none; }
   body.flook.fl-title #title .splash { left: 6px; } body.flook.fl-title #title .splash.right { left: auto; right: 6px; }
 }
+/* pressing a framed title button: the shadow shrinks as the button drops, like the other buttons */
+body.flook.fl-title #title .x5util .btn:active, body.flook.fl-title #title :is(.pnBtn, .titleMusic, .x28acct, .x24tBtn):active { box-shadow: 1px 1px 0 #06121f; }

@@ -121,11 +121,11 @@ function x83TitleBoard(on) {
     const sub = logo.nextElementSibling && logo.nextElementSibling.classList.contains('subtitle') ? logo.nextElementSibling : null;
     const ver = tin.querySelector(':scope > .verline');
     const b = document.createElement('div'); b.className = 'fl-board';
-    b.innerHTML = '<h4>★ WELCOME TO THE STADIUM</h4>';
+    b.innerHTML = '<div class="fl-btitle" aria-hidden="true">★ WELCOME TO THE STADIUM</div>';
     logo.before(b);
     for (const el of [logo, sub, ver]) if (el) b.appendChild(el);
   } else if (board) {
-    for (const el of [...board.children]) if (el.tagName !== 'H4') board.before(el);
+    for (const el of [...board.children]) if (!el.classList.contains('fl-btitle')) board.before(el);
     board.remove();
   }
 }

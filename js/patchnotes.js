@@ -2,6 +2,9 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 145, d: '2026-12-12', t: 'Title screen polish', items: [
+    'The framed title-screen buttons press down properly, the scoreboard card is solid navy all the way to its title, and screen readers no longer read the card title as a heading.',
+  ] },
   { v: 144, d: '2026-12-12', t: 'Title screen gets a scoreboard', items: [
     'The PIXEL GRIDIRON logo now sits on a framed navy scoreboard card: WELCOME TO THE STADIUM. The two MODE IS HERE signs are straight framed banners, and the small buttons and corner buttons get white frames. The gold menu buttons and the live stadium stay the same.',
   ] },

@@ -2,6 +2,9 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 143, d: '2026-12-12', t: 'Shaky play art in loud stadiums', items: [
+    'Career: when a road crowd gets too loud to hear the call, the play pictures no longer go blank. They blur, fade and shake instead, so you can barely make out the routes.',
+  ] },
   { v: 142, d: '2026-12-12', t: 'Full-game stats when you play the 4th quarter', items: [
     'Career: playing only the 4th quarter now counts your player\'s stats from the whole game. The first three quarters are added at kickoff, so the box score, the final screen, your game grade and your season totals all show the full game.',
   ] },

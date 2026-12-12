@@ -187,7 +187,7 @@ GameUI.showPlaycall = function () {
       <br><b>THEIRS:</b> ${theirs.map(p => `${tag(p)} ${p.pos} ${esc(p.ln)}`).join(' · ') || 'nobody'}</div>` : '';
     // the crowd (on the road)
     const road = us === 'away', loud = road && onOff && M.x50crowd >= 75;
-    const crowd = `<div class="x50crowd"><b>${road ? 'CROWD' : 'YOUR CROWD'}</b> <i><b style="width:${Math.round(M.x50crowd || 0)}%"></b></i>${loud ? ' <b class="neg">TOO LOUD TO HEAR THE CALL: PLAY ART HIDDEN</b>' : ''}</div>`;
+    const crowd = `<div class="x50crowd"><b>${road ? 'CROWD' : 'YOUR CROWD'}</b> <i><b style="width:${Math.round(M.x50crowd || 0)}%"></b></i>${loud ? ' <b class="neg">TOO LOUD TO HEAR THE CALL: PLAY ART SHAKING</b>' : ''}</div>`;
     pc.classList.toggle('x50loud', !!loud);
     // quick adjustments
     const S = X50_ADJ[onOff ? 'off' : 'def'], cur = M.x50adj && M.x50adj.k;
@@ -287,6 +287,6 @@ document.addEventListener('click', (ev) => {
   const st = document.createElement('style');
   st.textContent = `.x50bar{font-size:8px;line-height:1.8;padding:3px 6px;border-bottom:1px solid #3a3a5a}.x50hot{color:#ff7a00}.x50cold{color:#9fd8ff}
   .x50crowd i{display:inline-block;width:110px;height:6px;border:1px solid #fff;vertical-align:middle;margin:0 4px}.x50crowd i b{display:block;height:100%;background:#ff5a6a}
-  #pc.x50loud canvas.diag{visibility:hidden}.x50adj .btn.xs{margin:1px}.x50fc{color:#3cbcfc;margin:2px 0}`;
+  #pc.x50loud canvas.diag{filter:blur(1.3px) contrast(.8);opacity:.6;animation:x50shake .11s steps(2) infinite}@keyframes x50shake{0%{transform:translate(-2px,1px) skewX(-4deg)}25%{transform:translate(2px,-1px) skewX(3deg)}50%{transform:translate(-1px,-2px) skewX(5deg)}75%{transform:translate(1px,2px) skewX(-3deg)}100%{transform:translate(-2px,0) skewX(2deg)}}@media (prefers-reduced-motion:reduce){#pc.x50loud canvas.diag{animation:none;filter:blur(2px);opacity:.45}}.x50adj .btn.xs{margin:1px}.x50fc{color:#3cbcfc;margin:2px 0}`;
   document.head.appendChild(st);
 })();

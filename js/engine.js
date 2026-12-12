@@ -1087,6 +1087,7 @@ function qbBehaviour(qb, P, userIdle) {
 }
 // how open a CPU quarterback thinks a receiver is: the deeper the throw, the more space he needs,
 // so a deep man with a defender on his hip isn't worth the risk (a check-down or throw-away is)
+const COVER_V = 135; // deep coverage version (v1.35: man stays on top, zones carry verticals, deep balls contested)
 function cpuReadOpen(pt, dmin) {
   const depth = pt.x - M.los;
   return dmin - clamp((depth - 10) / 18, 0, 1) * 1.1;
@@ -1215,8 +1216,10 @@ function resolveCatch() {
   const dReach = df ? 0.85 + A(df, 'cov') * 0.004 : 0;
   const intMul = 1 + (defC().mods.int || 0);
   if (rd <= reach) {
+    // a deep ball with a defender in position is always a fight for it (not just lobs)
     // defender must be at least as close to the ball as the receiver to truly contest it
-    if (df && dd < dReach && dd < rd + 0.35 && (B.kind === 'lob' || rnd() < 0.4)) {
+    const deepBall = B.tx - M.los >= 15; // a trailing defender within about a yard can still fight for a deep ball
+    if (df && dd < dReach && dd < rd + (deepBall ? 0.9 : 0.35) && (B.kind === 'lob' || deepBall || rnd() < 0.4)) {
       // 50/50 jump ball: both go up for it
       r.pose = 'jump'; r.poseHold = 0.35; df.pose = 'jump'; df.poseHold = 0.35;
       const rr = A(r, 'cth') * 0.5 + A(r, 'str') * 0.2 + A(r, 'spd') * 0.1 + A(r, 'awr') * 0.2 + gauss() * 12 + (r.team.isUser ? dk().reach * 20 : 0) + (B.kind === 'lob' ? 3 : 0);
@@ -1353,6 +1356,13 @@ function defBehaviour(e, P) {
     const hx = h.length > lf + 2 ? h[h.length - 2 - lf] : t.x, hy = h.length > lf + 2 ? h[h.length - 1 - lf] : t.y;
     let tx = hx + t.vx * 0.3 + 0.7, ty = hy + t.vy * 0.25 + (MID_Y - t.y > 0 ? 0.4 : -0.4);
     if (P.t < 0.4) tx = Math.max(tx, e.homeX - 0.5);
+    // a receiver heading downfield: the man on him stays on top instead of chasing from behind
+    // (more cushion when he's playing off, less when he pressed)
+    if ((e.pos === 'CB' || e.pos === 'S') && t.vx > 2.5 && t.x > M.los + 3) {
+      const soft = e.team.isUser && M.x54cush === 'soft', press = P.press || (e.team.isUser && M.x54cush === 'press');
+      tx = Math.max(tx, t.x + (soft ? 2.6 : press ? 0.6 : 1.6));
+      ty = t.y + (ty - t.y) * 0.5;
+    }
     moveTo(e, tx, ty, 1);
     e.face = t.x + 1 < e.x ? -1 : (e.vx > 3 ? 1 : -1);
     e.backpedal = e.vx > 0.4 && e.face === -1;
@@ -1365,12 +1375,13 @@ function defBehaviour(e, P) {
     if (s.role !== 'route') continue;
     const d = Math.hypot(s.x - L.x, s.y - L.y);
     if (d > R) continue;
-    const sc = a.deep ? -s.x + d * 0.2 : d;
+    const sc = a.deep ? -s.x * 0.5 + Math.abs(s.y - L.y) : d; // deep help takes the deepest man in HIS third, not the deepest anywhere
     if (sc < td) { td = sc; thr = s; }
   }
   let tx = L.x, ty = L.y;
   if (thr) {
-    if (a.deep) { tx = Math.max(L.x - 2, thr.x + 2.5); ty = L.y + (thr.y - L.y) * 0.75; }
+    if (a.deep) { tx = Math.max(L.x - 2, thr.x + 2.5); ty = L.y + clamp(thr.y - L.y, -9, 9) * 0.85; }
+    else if (thr.vx > 3 && thr.x > L.x - 6) { tx = clamp(thr.x + 3, L.x, L.x + 10); ty = L.y + (thr.y - L.y) * 0.85; } // a vertical coming at him: get depth early and carry it until the deep help takes over
     else { tx = L.x + (thr.x - L.x) * 0.5 + 0.4; ty = L.y + (thr.y - L.y) * 0.65; }
   }
   // underneath defenders squeeze QB's eyes a bit

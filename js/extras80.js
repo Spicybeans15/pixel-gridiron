@@ -1,5 +1,5 @@
 // =====================================================================
-// extras80 (v1.34) Career Mode: a great game wins the head coach over
+// extras80 (v1.34, v1.35) Career Mode: great games win the head coach over, bad ones cost you
 // An A game used to add only +3 to the head coach relationship. Now the
 // better the game, the bigger the jump (on top of the usual +3):
 //   A game            +7 more (+10 in all) and +3 coach trust
@@ -26,6 +26,13 @@ function x80Pts(p, l) {
 }
 // how much a game is worth to the head coach: [extra relationship, trust, what he says]
 function x80Bonus(p, grade, line) {
+  // v1.35: bad games cost you too (on top of the usual -1 for a D and -3 for an F)
+  if (grade === 'D') return [-4, -1, 'Head coach: "We need more from you than that." (-5 relationship, -1 trust)'];
+  if (grade === 'F') {
+    const tos = ((line && line.int) || 0) + ((line && line.fum) || 0);
+    if (tos >= 3 || x80Pts(p, line) < 0) return [-12, -4, 'Head coach: "I can\'t keep putting you out there if you play like that." (-15 relationship, -4 trust)'];
+    return [-7, -2, 'Head coach: "That\'s not good enough. Fix it this week." (-10 relationship, -2 trust)'];
+  }
   if (grade !== 'A') return null;
   const pts = x80Pts(p, line);
   if (pts >= 32) return [17, 8, 'Head coach: "That was one of the best games I\'ve ever coached." (+20 relationship, +8 trust)'];
@@ -39,7 +46,7 @@ x31AfterWeek = function () {
     if (R && C.stage === 'college' && R.line !== 'DID NOT PLAY' && typeof x39RelAdd === 'function') {
       const b = x80Bonus(x31Me(), R.grade, C._line);
       if (b) {
-        x39RelAdd(C, 'hc', b[0], `huge game vs ${R.opp}`);
+        x39RelAdd(C, 'hc', b[0], `${b[0] > 0 ? 'huge' : 'rough'} game vs ${R.opp}`);
         C.trust = clamp(C.trust + b[1], 0, 100);
         R.notes.push(b[2]);
       }

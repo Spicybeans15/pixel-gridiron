@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 135, d: '2026-12-11', t: 'Deep coverage and tough coaches', items: [
+    'Career: bad games now hurt with the head coach. A D game costs 5 relationship and 1 trust, an F costs 10 and 2, and a disaster (3+ turnovers) costs 15 and 4. The recap shows what he said.',
+    'Man coverage: a defender on a receiver going deep now stays on top of him instead of chasing from behind. SOFT cushion gives him the most room, PRESS the least.',
+    'Zone coverage: each deep defender takes the deepest receiver in his own area instead of drifting across the field, and underneath defenders drop with vertical routes until the deep help takes over. Against four verticals, Cover 3 now gives up about 2.8 yards of space instead of 3.7.',
+    'A deep ball with a defender in position is now always a fight for the ball, so fewer deep passes are caught over tight coverage. A well-thrown ball to a receiver who beat his man still gets caught.',
+  ] },
   { v: 134, d: '2026-12-11', t: 'Career: big games win the head coach over', items: [
     'Career: an A game now adds +10 to your head coach relationship instead of +3, plus +3 coach trust.',
     'Bigger games count for more: a big game adds +15 and +5 trust, and a monster game (like 400 passing yards and 4 touchdowns) adds +20 and +8 trust.',

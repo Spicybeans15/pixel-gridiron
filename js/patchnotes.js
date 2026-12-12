@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 133, d: '2026-12-11', t: 'Smarter CPU quarterbacks', items: [
+    'Fixed: in COACH MODE, screens now go to the screen man. Before, your QB ignored the screen and threw deep, even into coverage.',
+    'Every CPU-run quarterback (CPU teams, COACH MODE, watch mode and the snaps the CPU plays for you in Career) throws screens to the screen man or throws it away. He no longer looks deep on a screen.',
+    'CPU quarterbacks want more space before they throw deep. A deep receiver with a defender on him isn\'t worth the risk anymore, so they check it down or throw it away. A wide-open deep man still gets the ball.',
+  ] },
   { v: 132, d: '2026-12-11', t: 'Career: fewer picks for your QB', items: [
     'Career QB: about two of every three passes that would have been intercepted now fall incomplete instead. The defender gets a hand on it but can\'t hang on.',
     'This covers every kind of pick (contested catches, overthrows, tipped balls and jump balls), on the snaps you play and the ones the CPU plays for you in PLAY KEY SNAPS.',

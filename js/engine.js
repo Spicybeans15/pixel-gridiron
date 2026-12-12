@@ -1039,6 +1039,14 @@ function qbBehaviour(qb, P, userIdle) {
   qb.backpedal = false;
   if (userIdle) { qb.dvx = 0; qb.dvy = 0; qb.pose = 'set'; return; }
   qb.dvx = 0; qb.dvy = 0; qb.pose = 'set';
+  // screens: wait for the man to slip out, then get it to him (or throw it away); never look deep
+  if (P.op && P.op.screen != null) {
+    const s = P.skills && P.skills[P.op.screen];
+    if (!s || s.fall || s.eng) { if (P.t > 1.6) throwAway(qb); return; }
+    if (P.t > 1.15 && !P.x15ScrThrown) { P.x15ScrThrown = true; throwTo(qb, s); return; }
+    if (P.t > 2.6) throwAway(qb);
+    return;
+  }
   // CPU QB reads
   if (P.t < P.nextDecision) {
     // slide away from pressure
@@ -1067,8 +1075,7 @@ function qbBehaviour(qb, P, userIdle) {
       const fx = d.x + d.vx * T * 0.5, fy = d.y + d.vy * T * 0.5;
       dmin = Math.min(dmin, Math.hypot(d.x - pt.x, d.y - pt.y), Math.hypot(fx - pt.x, fy - pt.y));
     }
-    const depthBonus = clamp((pt.x - M.los) / 40, 0, 0.3);
-    const open = dmin + depthBonus;
+    const open = cpuReadOpen(pt, dmin);
     if (open > thr) { throwTo(qb, r, cpuThrowKind(qb, r, pt, dmin)); return; }
     if (open > bestOpen) { bestOpen = open; best = r; }
   }
@@ -1077,6 +1084,12 @@ function qbBehaviour(qb, P, userIdle) {
     if (rnd() < 0.06 + A(qb, 'awr') * 0.0015) { throwAway(qb); return; }
   }
   if (since > 3.4) { if (best && bestOpen > 1.0) throwTo(qb, best); else throwAway(qb); }
+}
+// how open a CPU quarterback thinks a receiver is: the deeper the throw, the more space he needs,
+// so a deep man with a defender on his hip isn't worth the risk (a check-down or throw-away is)
+function cpuReadOpen(pt, dmin) {
+  const depth = pt.x - M.los;
+  return dmin - clamp((depth - 10) / 18, 0, 1) * 1.1;
 }
 function predictPos(r, T) {
   if (r.role !== 'route' || r.ri >= r.pts.length) {

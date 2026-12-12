@@ -126,9 +126,9 @@ body.flook.fl-title #title .fl-board { position: relative; display: inline-block
 body.flook.fl-title #title .fl-board > .fl-btitle { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0 10px; background: var(--fl-navy2); color: #fff; font-size: 10px; letter-spacing: 1px; white-space: nowrap; }
 body.flook.fl-title #title .fl-board .subtitle { margin-top: 6px; }
 body.flook.fl-title #title .splash, body.flook.fl-title #title .splash.right { transform: none; top: 56px; }
-body.flook.fl-title #title .splash span { background: var(--fl-navy); color: var(--fl-gold); border: 3px solid var(--fl-frame); box-shadow: inset 0 0 0 2px var(--fl-navy), inset 0 0 0 3px var(--fl-inner), 4px 4px 0 rgba(4,12,24,.8); padding: 8px 12px; text-shadow: 2px 2px 0 #000; }
-body.flook.fl-title #title .btn { background: var(--fl-navy); color: var(--fl-gold); border: 3px solid var(--fl-frame); box-shadow: inset 0 0 0 2px var(--fl-navy), inset 0 0 0 3px var(--fl-inner), 4px 4px 0 #06121f; text-shadow: 2px 2px 0 #000; }
-body.flook.fl-title #title .btn:hover { background: var(--fl-navy2); color: #fff; border-color: var(--fl-gold); }
+body.flook.fl-title #title .splash span { background: var(--fl-navy); color: #fff; border: 3px solid var(--fl-gold); box-shadow: inset 0 0 0 2px var(--fl-navy), inset 0 0 0 3px var(--fl-inner), 4px 4px 0 rgba(4,12,24,.8); padding: 8px 12px; text-shadow: 2px 2px 0 #000; }
+body.flook.fl-title #title .btn { background: var(--fl-navy); color: #fff; border: 3px solid var(--fl-gold); box-shadow: inset 0 0 0 2px var(--fl-navy), inset 0 0 0 3px var(--fl-inner), 4px 4px 0 #06121f; text-shadow: 2px 2px 0 #000; }
+body.flook.fl-title #title .btn:hover { background: var(--fl-navy2); color: var(--fl-gold); border-color: #fff; }
 body.flook.fl-title #title .btn :is(small, b, span:not(.x5beta):not([class*=beta])) { color: inherit; }
 @media (max-width: 760px) {
   body.flook.fl-title #title .fl-board { padding: 16px 14px 10px; max-width: calc(100vw - 24px); }

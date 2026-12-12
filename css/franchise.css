@@ -1,156 +1,112 @@
-/* v1.40 FRANCHISE LOOK: the franchise hub (and its pop-ups) get a broadcast-style look: condensed sans type,
-   dark glass panels over a stadium backdrop in your team colors, gold accents, team-colored helmets.
+/* v1.40 PIXEL HUB: the franchise hub (and its pop-ups) in a bold 8-bit broadcast style: navy cards with double
+   white frames and their titles set into the top border, white-framed tabs and buttons, gold calls to action,
+   pixel helmets, and the title screen's live stadium crowd behind it all.
    Everything is scoped to body.flook, which extras83.js sets only while the franchise hub is on screen. */
 body.flook {
-  --fl-gold: #f0b93c; --fl-gold2: #ffd56a; --fl-txt: #f3f5f8; --fl-mut: #9ba6b6; --fl-line: rgba(255,255,255,.14);
-  --fl-panel: rgba(12,19,32,.86); --fl-panel2: rgba(24,34,52,.92); --fl-good: #4fd97a; --fl-bad: #ff5b5b;
-  --acc: var(--fl-gold); --acc2: var(--fl-txt); --mut: var(--fl-mut); --txt: var(--fl-txt); --line: rgba(255,255,255,.16);
-  --panel: var(--fl-panel); --panel2: var(--fl-panel2); --good: var(--fl-good); --bad: var(--fl-bad);
-  background: #070b14 var(--fl-bg, none) center top / cover fixed no-repeat;
+  --fl-navy: #15335a; --fl-navy2: #102846; --fl-deep: #0c203b; --fl-frame: #e6edf6; --fl-inner: #5f80ab;
+  --fl-gold: #f6c21a; --fl-gold-sh: #7a5a00; --fl-good: #5fe08c; --fl-bad: #ff6a6a;
+  --acc: var(--fl-gold); --acc2: #ffffff; --txt: #f2f6fb; --mut: #a9bcd6; --line: #5f80ab;
+  --panel: var(--fl-navy); --panel2: var(--fl-navy2); --good: var(--fl-good); --bad: var(--fl-bad);
+  background: transparent !important;
 }
-body.flook #hub, body.flook #hub *, body.flook #modal, body.flook #modal * {
-  font-family: 'Barlow Condensed', 'Bahnschrift', 'Arial Narrow', 'Segoe UI', sans-serif;
-  font-size: 15px; line-height: 1.35; letter-spacing: .2px;
-}
-body.flook #hub { min-height: 100vh; }
+/* the live title-screen stadium, dimmed so the cards read */
+#x83bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; z-index: -2; display: none; }
+#x83dim { position: fixed; inset: 0; z-index: -1; display: none; background: linear-gradient(180deg, rgba(10,24,44,.55), rgba(10,24,44,.72)); }
+body.flook #x83bg, body.flook #x83dim { display: block; }
+body.flook #hub { position: relative; z-index: 0; }
 
 /* --- header --- */
-body.flook #hubTop {
-  background: linear-gradient(90deg, var(--tc1, #2a2412) 0%, rgba(14,20,34,.97) 38%, rgba(10,15,26,.97) 100%);
-  border-bottom: 1px solid rgba(255,255,255,.1); padding: 12px 22px; box-shadow: 0 4px 18px rgba(0,0,0,.5);
-}
-body.flook :is(#hub,#modal) .ht-team { gap: 16px; }
+body.flook #hubTop { background: var(--fl-navy2); border-bottom: 3px solid #091a30; padding: 14px 22px; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+body.flook :is(#hub,#modal) .ht-team { gap: 14px; }
 body.flook :is(#hub,#modal) .ht-team .chip.big { display: none; }
-body.flook :is(#hub,#modal) .fl-hhelm { width: 74px; height: 62px; flex: 0 0 auto; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
-body.flook :is(#hub,#modal) .ht-name { font-size: 32px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; line-height: 1.05; }
-body.flook :is(#hub,#modal) .ht-sub, body.flook :is(#hub,#modal) .ht-sub * { font-size: 14px; color: #c9cfd8; font-weight: 500; }
-body.flook :is(#hub,#modal) .ht-cap { border-left: 1px solid rgba(255,255,255,.18); padding-left: 16px; min-width: 210px; }
-body.flook :is(#hub,#modal) .ht-cap, body.flook :is(#hub,#modal) .ht-cap * { font-size: 13px; text-transform: uppercase; }
-body.flook :is(#hub,#modal) .ht-cap b { font-size: 26px; font-weight: 700; color: var(--fl-good); line-height: 1.1; }
-body.flook :is(#hub,#modal) .ht-cap b.neg { color: var(--fl-bad); }
-body.flook :is(#hub,#modal) .capbar { height: 6px; background: rgba(255,255,255,.12); border: 0; border-radius: 3px; overflow: hidden; }
-body.flook :is(#hub,#modal) .capbar i { background: linear-gradient(90deg, #39c66a, #9ad94a 70%, var(--fl-gold)); border-radius: 3px; }
+body.flook :is(#hub,#modal) .fl-hhelm { width: 84px; height: 66px; image-rendering: pixelated; flex: 0 0 auto; }
+body.flook :is(#hub,#modal) .ht-name { font-size: 22px; color: #fff; text-transform: uppercase; text-shadow: 3px 3px 0 #06121f; letter-spacing: 1px; line-height: 1.4; }
+body.flook :is(#hub,#modal) .ht-sub { font-size: 9px; color: #c3d2e6; }
+body.flook :is(#hub,#modal) .ht-cap { background: #2f8a4d; border: 3px solid var(--fl-frame); box-shadow: 4px 4px 0 #06121f; padding: 8px 12px; min-width: 190px; color: #e8fff0; }
+body.flook :is(#hub,#modal) .ht-cap b { color: #fff; font-size: 16px; text-shadow: 2px 2px 0 #145a2c; }
+body.flook :is(#hub,#modal) .ht-cap b.neg { color: #ffd0d0; }
+body.flook :is(#hub,#modal) .ht-cap small { color: #e8fff0; }
+body.flook :is(#hub,#modal) .ht-cap .capbar { background: #0b2a17; border: 1px solid #0b2a17; height: 7px; }
+body.flook :is(#hub,#modal) .ht-cap .capbar i { background: var(--fl-gold); }
 
-/* --- buttons --- */
-body.flook #hub .btn, body.flook #modal .btn {
-  background: rgba(28,38,56,.92); color: #fff; border: 1px solid rgba(255,255,255,.28); border-radius: 4px;
-  box-shadow: 0 2px 6px rgba(0,0,0,.35); padding: 7px 13px; font-weight: 600; text-transform: uppercase; top: 0;
+/* --- framed buttons: header, game card secondary, tabs --- */
+body.flook :is(#hub,#modal) .btn { box-shadow: 0 4px 0 var(--fl-gold-sh), 3px 6px 0 #06121f; background: var(--fl-gold); }
+body.flook :is(#hub,#modal) .ht-btns .btn, body.flook :is(#hub,#modal) .ng-btns .btn:not(.big) {
+  background: var(--fl-navy); color: #fff; border: 3px solid var(--fl-frame); box-shadow: 3px 3px 0 #06121f; padding: 8px 12px;
 }
-body.flook #hub .btn:hover, body.flook #modal .btn:hover { background: rgba(44,58,82,.95); filter: none; border-color: rgba(255,255,255,.45); }
-body.flook #hub .btn:active, body.flook #modal .btn:active { top: 1px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
-body.flook #hub .btn.big, body.flook #modal .btn.big {
-  background: linear-gradient(180deg, var(--fl-gold2), var(--fl-gold) 60%, #d99a1e); color: #1b1300; border-color: #ffe39a;
-  font-size: 22px; font-weight: 700; padding: 10px 26px; box-shadow: 0 4px 14px rgba(240,185,60,.35), 0 2px 0 #8a5d00;
-}
-body.flook #hub .btn.big:hover, body.flook #modal .btn.big:hover { filter: brightness(1.07); }
-body.flook #hub .btn.sm, body.flook #hub .btn.xs, body.flook #modal .btn.sm, body.flook #modal .btn.xs { font-size: 13px; padding: 5px 10px; }
-body.flook #hub .btn.danger, body.flook #modal .btn.danger { background: #b9333f; border-color: #ff8a94; }
-body.flook #hub .btn.on, body.flook #modal .btn.on { background: #1f6b3d; border-color: #5fe08c; }
-body.flook #hub .btn:disabled, body.flook #modal .btn:disabled { background: rgba(40,44,52,.8); color: #737b88; border-color: rgba(255,255,255,.1); box-shadow: none; }
-body.flook :is(#hub,#modal) .ht-btns { gap: 8px; }
-
-/* --- tab bar --- */
-body.flook #hubNav {
-  background: rgba(8,12,22,.94); border-bottom: 1px solid rgba(255,255,255,.1); padding: 6px 14px; gap: 2px;
-  box-shadow: 0 3px 12px rgba(0,0,0,.45);
-}
-body.flook :is(#hub,#modal) .tab {
-  background: none; border: 0; border-radius: 4px; color: #d8dde5; padding: 7px 12px; font-size: 16px; font-weight: 500;
-  text-transform: uppercase; letter-spacing: .4px;
-}
-body.flook :is(#hub,#modal) .tab:hover { color: #fff; background: rgba(255,255,255,.07); }
-body.flook :is(#hub,#modal) .tab.on { background: linear-gradient(180deg, var(--fl-gold2), var(--fl-gold)); color: #1b1300; font-weight: 700; box-shadow: 0 2px 8px rgba(240,185,60,.3); }
+body.flook :is(#hub,#modal) .ht-btns .btn:active, body.flook :is(#hub,#modal) .ng-btns .btn:not(.big):active { top: 2px; box-shadow: 1px 1px 0 #06121f; }
+body.flook :is(#hub,#modal) .btn.big { font-size: 15px; padding: 14px 24px; }
+body.flook :is(#hub,#modal) .ng-btns .btn:not(.big) { font-size: 15px; padding: 11px 22px; }
+body.flook :is(#hub,#modal) .btn.danger { background: #ff6a6a; box-shadow: 0 4px 0 #8a1f2a, 3px 6px 0 #06121f; }
+body.flook :is(#hub,#modal) .btn.on { background: var(--fl-good); }
+body.flook #hubNav { background: var(--fl-deep); border-bottom: 3px solid #c9a84a; padding: 10px 18px; gap: 8px; }
+body.flook :is(#hub,#modal) .tab { background: var(--fl-navy); color: #fff; border: 3px solid #c9d6e6; padding: 8px 11px; font-size: 9px; box-shadow: 3px 3px 0 #06121f; }
+body.flook :is(#hub,#modal) .tab:hover { background: #1d4373; }
+body.flook :is(#hub,#modal) .tab.on { background: var(--fl-gold); color: #1a1200; border-color: #06121f; }
 body.flook :is(#hub,#modal) .tab[data-tab="home"]::before { content: '★ '; }
-body.flook :is(#hub,#modal) .tab .badge, body.flook :is(#hub,#modal) .tab b { font-size: 11px; }
-body.flook :is(#hub,#modal) .fonav { background: var(--fl-panel); border: 1px solid var(--fl-line); border-radius: 6px; backdrop-filter: blur(4px); }
-body.flook :is(#hub,#modal) .pchip, body.flook :is(#hub,#modal) .fonav .pchip {
-  background: rgba(28,38,56,.9); border: 1px solid rgba(255,255,255,.2); border-radius: 4px; color: #e4e8ee; font-size: 14px; padding: 5px 11px; text-transform: uppercase;
-}
-body.flook :is(#hub,#modal) .pchip.on { background: var(--fl-gold); color: #1b1300; border-color: var(--fl-gold2); font-weight: 700; }
+body.flook :is(#hub,#modal) .fonav { background: var(--fl-navy2); border: 3px solid var(--fl-frame); box-shadow: inset 0 0 0 3px var(--fl-navy2), inset 0 0 0 5px var(--fl-inner), 4px 4px 0 #06121f; padding: 12px; }
+body.flook :is(#hub,#modal) .pchip { background: var(--fl-navy); border: 2px solid #c9d6e6; color: #fff; }
+body.flook :is(#hub,#modal) .pchip.on { background: var(--fl-gold); color: #1a1200; border-color: #06121f; }
 
-/* --- body and panels --- */
-body.flook #hubBody { max-width: 1240px; padding: 18px 20px 40px; }
-body.flook :is(#hub,#modal) .panel, body.flook :is(#hub,#modal) .coach, body.flook :is(#hub,#modal) .listtools, body.flook :is(#hub,#modal) .hteam, body.flook :is(#hub,#modal) .pcard, body.flook :is(#hub,#modal) .pbsel, body.flook :is(#hub,#modal) .fopt {
-  background: var(--fl-panel); border: 1px solid var(--fl-line); border-radius: 7px; box-shadow: 0 8px 22px rgba(0,0,0,.45);
-  backdrop-filter: blur(5px);
+/* --- cards: double white frame, title set into the top border --- */
+body.flook #hubBody { max-width: 1240px; padding: 22px 20px 40px; }
+body.flook :is(#hub,#modal) .panel, body.flook :is(#hub,#modal) .coach, body.flook :is(#hub,#modal) .listtools {
+  background: var(--fl-navy); border: 3px solid var(--fl-frame);
+  box-shadow: inset 0 0 0 3px var(--fl-navy), inset 0 0 0 5px var(--fl-inner), 5px 5px 0 rgba(4,12,24,.75);
 }
+body.flook :is(#hub,#modal) .panel { position: relative; padding: 22px 18px 16px; margin-top: 14px; margin-bottom: 16px; }
 body.flook :is(#hub,#modal) .panel::before { display: none; }
-body.flook :is(#hub,#modal) .panel { padding: 14px 16px; }
-body.flook #hub h2, body.flook #modal h2 { font-size: 28px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: .5px; line-height: 1.1; }
-body.flook #hub h3, body.flook #modal h3 { font-size: 17px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: .6px; text-shadow: none; }
-body.flook #hub h3 small, body.flook #hub h3 .muted { font-size: 13px; }
-body.flook #hub small, body.flook #hub .small, body.flook #hub .small *, body.flook #modal small, body.flook #modal .small, body.flook #modal .small * { font-size: 13.5px; }
-body.flook #hub .muted, body.flook #modal .muted { color: var(--fl-mut); }
-body.flook #hub b, body.flook #modal b { font-weight: 700; }
-body.flook #hub .chip, body.flook #modal .chip { font-size: 13px; font-weight: 700; border-width: 1px; border-radius: 3px; padding: 1px 6px; }
-body.flook #hub .chip.big, body.flook #modal .chip.big { font-size: 18px; padding: 3px 9px; }
-body.flook #hub .badge { font-size: 11px; border-radius: 3px; padding: 1px 5px; font-weight: 700; }
-body.flook :is(#hub,#modal) .goal { border-bottom: 1px solid rgba(255,255,255,.08); }
-body.flook :is(#hub,#modal) .goal, body.flook :is(#hub,#modal) .goal * { font-size: 15px; }
-body.flook :is(#hub,#modal) .news p { border-bottom: 1px solid rgba(255,255,255,.08); }
-body.flook :is(#hub,#modal) .news p, body.flook :is(#hub,#modal) .news p * { font-size: 14px; }
-body.flook :is(#hub,#modal) select, body.flook #hub input, body.flook #modal input { background: rgba(10,16,28,.9); border: 1px solid rgba(255,255,255,.22); border-radius: 4px; color: #fff; }
-body.flook :is(#hub,#modal) .capbar, body.flook :is(#hub,#modal) .morbar, body.flook :is(#hub,#modal) .chbar, body.flook :is(#hub,#modal) .tbmeter i { border: 0; border-radius: 3px; background: rgba(255,255,255,.12); }
-
-/* --- tables --- */
-body.flook :is(#hub,#modal) .tbl, body.flook :is(#hub,#modal) .tbl * { font-size: 14.5px; }
-body.flook :is(#hub,#modal) .tbl th { color: var(--fl-gold); background: rgba(10,15,26,.97); border-bottom: 1px solid rgba(255,255,255,.18); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
-body.flook :is(#hub,#modal) .tbl td { border-bottom: 1px solid rgba(255,255,255,.06); }
-body.flook :is(#hub,#modal) .tbl tr:hover td { background: rgba(255,255,255,.04); }
-
-/* --- HOME: to do + coming up --- */
-body.flook :is(#hub,#modal) .x6todo { position: relative; overflow: hidden; min-height: 180px; }
-body.flook :is(#hub,#modal) .x6todo .x6task { position: relative; z-index: 1; max-width: 58%; }
-body.flook :is(#hub,#modal) .x6todo h3 { position: relative; z-index: 1; }
-body.flook :is(#hub,#modal) .fl-clip { position: absolute; right: 10px; top: 12px; width: 210px; height: auto; opacity: .95; transform: rotate(-6deg); filter: drop-shadow(0 8px 10px rgba(0,0,0,.6)); pointer-events: none; }
-body.flook :is(#hub,#modal) .x6wk i { border-radius: 2px; background: rgba(255,255,255,.14); border: 0; height: 7px; }
-body.flook :is(#hub,#modal) .x6wk i.now { background: var(--fl-gold); box-shadow: 0 0 6px var(--fl-gold); }
-body.flook :is(#hub,#modal) .x6up span { background: rgba(24,34,52,.9); border: 1px solid rgba(255,255,255,.14); border-radius: 4px; }
-body.flook :is(#hub,#modal) .x6up span.now { border-color: var(--fl-gold); background: linear-gradient(90deg, rgba(240,185,60,.22), rgba(24,34,52,.9)); }
-
-/* --- HOME: next opponent banner --- */
-body.flook :is(#hub,#modal) .fl-opp { position: relative; overflow: hidden; padding-right: 44%; min-height: 96px; }
-body.flook :is(#hub,#modal) .fl-oppban { position: absolute; right: 0; top: 0; bottom: 0; width: 42%; display: flex; align-items: center; justify-content: center; gap: 10px; }
-body.flook :is(#hub,#modal) .fl-oppban::before { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 0 8%, var(--o1) 8% 54%, var(--u1) 54% 100%); opacity: .85; }
-body.flook :is(#hub,#modal) .fl-oppban::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--fl-panel) 0, transparent 30%), repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 6px, transparent 6px 12px); }
-body.flook :is(#hub,#modal) .fl-oppban svg { position: relative; z-index: 1; width: 92px; height: 78px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); }
-body.flook :is(#hub,#modal) .fl-oppban em { position: relative; z-index: 1; font-style: normal; font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 2px 6px #000; }
-
-/* --- HOME: game card --- */
-body.flook :is(#hub,#modal) .nextgame {
-  position: relative; overflow: hidden; border: 2px solid var(--fl-gold); border-radius: 8px; padding: 18px 16px 20px;
-  background: radial-gradient(ellipse at 50% 120%, rgba(60,120,60,.55), transparent 60%), linear-gradient(180deg, rgba(20,30,48,.92), rgba(9,14,24,.95));
-  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 10px 26px rgba(0,0,0,.55), 0 0 24px rgba(240,185,60,.18);
+body.flook :is(#hub,#modal) .panel > h3:first-child {
+  position: absolute; top: -12px; left: 14px; margin: 0; padding: 2px 10px; background: var(--fl-navy);
+  color: #fff; font-size: 13px; line-height: 1.5; text-shadow: 2px 2px 0 #06121f; white-space: nowrap; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis;
 }
-body.flook :is(#hub,#modal) .nextgame.po { border-color: #ff6b5b; }
-body.flook :is(#hub,#modal) .nextgame > * { position: relative; z-index: 1; }
-body.flook :is(#hub,#modal) .nextgame .ng-lbl { color: var(--fl-gold); font-size: 18px; font-weight: 700; letter-spacing: 1px; }
-body.flook :is(#hub,#modal) .nextgame .ng-teams .chip.big { font-size: 26px; padding: 2px 12px; border-width: 2px; border-radius: 4px; }
-body.flook :is(#hub,#modal) .nextgame .ng-vs { font-size: 30px; font-weight: 800; }
-body.flook :is(#hub,#modal) .nextgame > div:not([class]) { font-size: 15px; text-transform: uppercase; font-weight: 600; }
-body.flook :is(#hub,#modal) .nextgame > div:not([class]) * { font-size: 15px; }
-body.flook :is(#hub,#modal) .nextgame .fl-ghelm { position: absolute; z-index: 0; top: 50%; width: 24%; max-width: 170px; height: auto; transform: translateY(-50%); filter: drop-shadow(0 10px 12px rgba(0,0,0,.7)); pointer-events: none; }
-body.flook :is(#hub,#modal) .nextgame .fl-ghelm.l { left: 2%; }
-body.flook :is(#hub,#modal) .nextgame .fl-ghelm.r { right: 2%; }
-body.flook :is(#hub,#modal) .homegrid { gap: 16px; }
+body.flook :is(#hub,#modal) .panel > h3:first-child small { font-size: 9px; color: var(--fl-gold); }
+body.flook :is(#hub,#modal) h3 { color: #fff; }
+body.flook :is(#hub,#modal) h2 { color: #fff; text-shadow: 3px 3px 0 #06121f; }
+body.flook :is(#hub,#modal) .muted { color: var(--mut); }
+body.flook :is(#hub,#modal) .goal { border-bottom: 2px dotted rgba(201,214,230,.25); }
+body.flook :is(#hub,#modal) .news p { border-bottom: 2px dotted rgba(201,214,230,.25); }
+body.flook :is(#hub,#modal) .tbl { background: var(--fl-navy); }
+body.flook :is(#hub,#modal) .tbl th { background: var(--fl-navy2); color: var(--fl-gold); border-bottom: 3px solid var(--fl-frame); }
+body.flook :is(#hub,#modal) .tbl td { border-bottom: 1px solid rgba(201,214,230,.14); }
+body.flook :is(#hub,#modal) .panel .tbl { background: transparent; }
+body.flook :is(#hub,#modal) .hteam, body.flook :is(#hub,#modal) .pcard, body.flook :is(#hub,#modal) .pbsel, body.flook :is(#hub,#modal) .fopt { background: var(--fl-navy); border: 3px solid var(--fl-frame); box-shadow: 4px 4px 0 #06121f; }
+body.flook :is(#hub,#modal) select, body.flook :is(#hub,#modal) input { background: var(--fl-deep); border: 2px solid #c9d6e6; color: #fff; }
 
-/* --- modals --- */
-body.flook #modal { background: rgba(3,6,12,.78); backdrop-filter: blur(3px); }
-body.flook :is(#hub,#modal) .mbox { background: linear-gradient(180deg, rgba(22,32,50,.98), rgba(10,15,26,.98)); border: 1px solid rgba(255,255,255,.18); border-top: 3px solid var(--fl-gold); border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.7); }
-body.flook :is(#hub,#modal) .mbox .x { font-size: 18px; }
+/* --- HOME --- */
+body.flook :is(#hub,#modal) .fl-clip { float: left; width: 46px; height: 56px; image-rendering: pixelated; margin: 2px 12px 4px 0; }
+body.flook :is(#hub,#modal) .x6wk i { background: transparent; border: 2px solid #9fb3cf; height: 9px; }
+body.flook :is(#hub,#modal) .x6wk i.now { background: var(--fl-gold); border-color: #fff; }
+body.flook :is(#hub,#modal) .x6up span { background: var(--fl-navy2); border: 2px solid #9fb3cf; }
+body.flook :is(#hub,#modal) .x6up span.now { border-color: var(--fl-gold); }
+body.flook :is(#hub,#modal) .fl-mini { width: 40px; height: 32px; image-rendering: pixelated; vertical-align: middle; margin-right: 4px; }
+body.flook :is(#hub,#modal) .nextgame {
+  position: relative; background: var(--fl-navy); border: 3px solid var(--fl-frame); padding: 30px 18px 18px; margin-top: 14px;
+  box-shadow: inset 0 0 0 3px var(--fl-navy), inset 0 0 0 5px var(--fl-inner), 5px 5px 0 rgba(4,12,24,.75);
+}
+body.flook :is(#hub,#modal) .nextgame.po { border-color: #ff8a7a; }
+body.flook :is(#hub,#modal) .nextgame .ng-lbl { position: absolute; top: -12px; left: 14px; margin: 0; padding: 2px 10px; background: var(--fl-navy); color: #fff; font-size: 13px; text-shadow: 2px 2px 0 #06121f; }
+body.flook :is(#hub,#modal) .nextgame .ng-teams { gap: 16px; }
+body.flook :is(#hub,#modal) .nextgame .ng-teams .chip.big { background: none !important; border: 0 !important; color: #fff !important; font-size: 26px; text-shadow: 3px 3px 0 #06121f; padding: 0; }
+body.flook :is(#hub,#modal) .nextgame .ng-vs { font-size: 14px; color: #c9d6e6; }
+body.flook :is(#hub,#modal) .nextgame .fl-ghelm { width: 76px; height: 60px; image-rendering: pixelated; }
+body.flook :is(#hub,#modal) .fl-trophy { width: 24px; height: 28px; image-rendering: pixelated; vertical-align: middle; margin-right: 8px; }
+body.flook :is(#hub,#modal) .fl-scene { padding: 0; overflow: hidden; line-height: 0; }
+body.flook :is(#hub,#modal) .fl-scene canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; }
+
+/* --- pop-ups --- */
+body.flook #modal { background: rgba(6,16,30,.8); }
+body.flook :is(#hub,#modal) .mbox { background: var(--fl-navy); border: 3px solid var(--fl-frame); box-shadow: inset 0 0 0 3px var(--fl-navy), inset 0 0 0 5px var(--fl-inner), 8px 8px 0 #06121f; }
 
 @media (max-width: 760px) {
-  body.flook :is(#hub,#modal) .fl-opp { padding-right: 16px; padding-bottom: 90px; }
-  body.flook :is(#hub,#modal) .fl-oppban { top: auto; height: 80px; width: 100%; }
-  body.flook :is(#hub,#modal) .fl-clip { display: none; }
-  body.flook :is(#hub,#modal) .x6todo .x6task { max-width: none; }
-  body.flook :is(#hub,#modal) .ht-name { font-size: 24px; }
+  body.flook :is(#hub,#modal) .ht-name { font-size: 15px; }
+  body.flook :is(#hub,#modal) .fl-hhelm { width: 56px; height: 44px; }
+  body.flook :is(#hub,#modal) .nextgame .ng-teams .chip.big { font-size: 18px; }
+  body.flook :is(#hub,#modal) .nextgame .fl-ghelm { width: 52px; height: 41px; }
 }
-/* the game card keeps its words between the two helmets */
-body.flook :is(#hub,#modal) .nextgame { padding-left: 27%; padding-right: 27%; }
-body.flook :is(#hub,#modal) .nextgame .fl-ghelm.l { left: 1.5%; }
-body.flook :is(#hub,#modal) .nextgame .fl-ghelm.r { right: 1.5%; }
-@media (max-width: 760px) { body.flook :is(#hub,#modal) .nextgame { padding-left: 16px; padding-right: 16px; } body.flook :is(#hub,#modal) .nextgame .fl-ghelm { opacity: .25; } }
-/* tables always sit on a dark glass card so rows read over the bright field */
-body.flook :is(#hub,#modal) .tbl { background: var(--fl-panel); border-radius: 6px; box-shadow: 0 8px 22px rgba(0,0,0,.4); backdrop-filter: blur(5px); }
-body.flook :is(#hub,#modal) .panel .tbl { background: transparent; box-shadow: none; backdrop-filter: none; }
+/* the sideline snapshot stands beside the trophy case and practice cards, like a photo pinned to the board */
+body.flook :is(#hub,#modal) .x6right { display: grid; grid-template-columns: minmax(0, 1fr) 36%; column-gap: 14px; align-content: start; }
+body.flook :is(#hub,#modal) .x6right > * { grid-column: 1 / -1; min-width: 0; }
+body.flook :is(#hub,#modal) .x6right > .fl-scene { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+body.flook :is(#hub,#modal) .x6right > .x12tro, body.flook :is(#hub,#modal) .x6right > .x6prac { grid-column: 1; }
+@media (max-width: 760px) { body.flook :is(#hub,#modal) .x6right { display: block; } body.flook :is(#hub,#modal) .x6right > .fl-scene { max-width: 240px; margin-left: auto; margin-right: auto; } }

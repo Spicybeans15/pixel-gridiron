@@ -1,148 +1,150 @@
-// v1.40 FRANCHISE LOOK: a broadcast-style franchise hub. css/franchise.css carries the styling; this file
-// switches it on while the hub is on screen, paints a stadium backdrop in your team's colors, and adds
-// helmets in team colors (plain shells with stripes, no logos) to the header, the next-opponent banner
-// and the game card, plus a play-sheet clipboard on the TO DO card.
+// v1.40 PIXEL HUB: a bold 8-bit franchise hub. css/franchise.css carries the styling; this file switches it on
+// while the hub is on screen, keeps the title screen's live stadium crowd running behind it, and adds pixel art:
+// helmets in team colors (plain shells with a stripe, no logos), a clipboard on TO DO, trophies in the trophy
+// case, and a sideline snapshot of your head coach next to your best player.
 'use strict';
 
 function x83On() { try { return localStorage.getItem('pg_flook') !== 'off'; } catch (e) { return true; } }
+function x83Rgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || '')); const n = m ? parseInt(m[1], 16) : 0x808080; return [n >> 16, (n >> 8) & 255, n & 255]; }
 
-// a helmet seen from the side, facing right (f = -1 faces left): shell in c1, stripe in c2, gray mask
-function x83Helmet(c1, c2, f, cls) {
-  const id = 'h' + Math.random().toString(36).slice(2, 8), sh = shade(c1, -0.45), hi = shade(c1, 0.45);
-  return `<svg class="${cls || ''}" viewBox="0 0 140 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <defs><radialGradient id="${id}g" cx="38%" cy="28%" r="75%"><stop offset="0" stop-color="${hi}"/><stop offset=".45" stop-color="${c1}"/><stop offset="1" stop-color="${sh}"/></radialGradient>
-  <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf2"/><stop offset="1" stop-color="#8d96a3"/></linearGradient></defs>
-  <g transform="${f < 0 ? 'translate(140 0) scale(-1 1)' : ''}">
-    <ellipse cx="66" cy="104" rx="50" ry="6" fill="rgba(0,0,0,.35)"/>
-    <path d="M14 70 C8 34 38 8 74 8 C106 8 126 30 124 60 L122 70 L100 72 L96 84 L74 92 L48 94 C30 92 18 84 14 70 Z" fill="url(#${id}g)" stroke="${sh}" stroke-width="2.5"/>
-    <path d="M24 30 C40 14 64 9 86 11 L84 18 C62 17 42 22 28 36 Z" fill="${c2}" opacity=".95"/>
-    <path d="M30 22 C46 12 64 10 80 12" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <circle cx="56" cy="62" r="7.5" fill="${sh}" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/><circle cx="56" cy="62" r="3.2" fill="#111"/>
-    <path d="M96 84 L118 86 C124 86 128 82 128 76 L128 58" fill="none" stroke="#1d2129" stroke-width="5" stroke-linecap="round"/>
-    <g fill="none" stroke="url(#${id}m)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M100 52 L134 54 L134 86 L104 90"/><path d="M102 66 L134 68"/><path d="M104 78 L134 79"/><path d="M118 53 L118 88"/>
-    </g>
-    <path d="M18 74 C26 86 40 92 58 92" stroke="rgba(0,0,0,.35)" stroke-width="3" fill="none"/>
-  </g></svg>`;
+// turn a small drawing into crisp pixels with a dark 1px outline
+function x83Crisp(cv, shadeOf) {
+  const W = cv.width, H = cv.height, g = cv.getContext('2d'), id = g.getImageData(0, 0, W, H), d = id.data, solid = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) { if (d[i * 4 + 3] >= 110) { solid[i] = 1; d[i * 4 + 3] = 255; if (shadeOf) shadeOf(d, i, i % W, (i / W) | 0); } else d[i * 4 + 3] = 0; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (solid[i]) continue;
+    if ((x > 0 && solid[i - 1]) || (x < W - 1 && solid[i + 1]) || (y > 0 && solid[i - W]) || (y < H - 1 && solid[i + W])) { d[i * 4] = 8; d[i * 4 + 1] = 16; d[i * 4 + 2] = 30; d[i * 4 + 3] = 255; }
+  }
+  g.putImageData(id, 0, 0);
+  return cv.toDataURL();
 }
 
-// the clipboard on the TO DO card: a play drawn in X's and O's
-function x83Clip() {
-  return `<svg class="fl-clip" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect x="8" y="14" width="184" height="230" rx="10" fill="#6b4a2b" stroke="#3b2814" stroke-width="3"/>
-  <rect x="20" y="30" width="160" height="204" rx="3" fill="#f4f1e8"/>
-  <g stroke="#c9c2b0" stroke-width="1">${[60, 84, 108, 132, 156, 180, 204].map(y => `<line x1="28" y1="${y}" x2="172" y2="${y}"/>`).join('')}</g>
-  <rect x="70" y="4" width="60" height="22" rx="5" fill="#b8bec7" stroke="#59606b" stroke-width="2.5"/>
-  <g fill="none" stroke="#1f3f8f" stroke-width="3" stroke-linecap="round">
-    ${[50, 72, 94, 116, 138].map(x => `<circle cx="${x + 6}" cy="170" r="7"/>`).join('')}<circle cx="100" cy="196" r="7"/><circle cx="36" cy="160" r="7"/><circle cx="166" cy="160" r="7"/>
-    <path d="M36 152 L36 92 L70 78"/><path d="M166 152 L166 104 L132 72"/><path d="M100 188 C120 176 136 150 150 128"/>
-  </g>
-  <g stroke="#b3261e" stroke-width="3.5" stroke-linecap="round">
-    ${[[60, 130], [100, 120], [140, 130], [50, 76], [150, 88]].map(([x, y]) => `<path d="M${x - 6} ${y - 6} L${x + 6} ${y + 6} M${x + 6} ${y - 6} L${x - 6} ${y + 6}"/>`).join('')}
-  </g>
-  <path d="M152 36 L178 12" stroke="#222" stroke-width="5" stroke-linecap="round"/><path d="M150 38 L156 33" stroke="#d9c06a" stroke-width="5" stroke-linecap="round"/>
-</svg>`;
-}
-
-// a stadium at night in your team's colors: light banks, a three-deck crowd, ribbon boards and the field
-const _x83Bg = { key: '', url: '' };
-function x83Stadium(t) {
-  const key = t.abbr + t.c1 + t.c2;
-  if (_x83Bg.key === key) return _x83Bg.url;
-  const W = 1600, H = 900, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+// a pixel helmet seen from the side, facing right (f = -1 faces left)
+const _x83Helm = new Map();
+function x83HelmUrl(c1, c2, f) {
+  const key = c1 + c2 + f; if (_x83Helm.has(key)) return _x83Helm.get(key);
+  const W = 30, H = 24, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
-  let s = 0; for (const ch of key) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
-  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  const sky = g.createLinearGradient(0, 0, 0, 420); sky.addColorStop(0, '#03060c'); sky.addColorStop(1, '#0d1626');
-  g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  const bowl = (x) => ((x - W / 2) / (W / 2)) ** 2 * 60; // the stands curve up toward the corners
-  const crowdCols = [t.c1, t.c1, t.c2, '#f2f2f2', '#1a1a1a', '#2b2b2b', shade(t.c1, -0.4), '#c9a27e', '#7a5236', '#e0c0a0'];
-  const deck = (y0, y1, dim) => {
-    for (let y = y0; y < y1; y += 6) for (let x = 0; x < W; x += 5) {
-      const yy = y - bowl(x);
-      g.globalAlpha = dim * (0.55 + rnd() * 0.45);
-      g.fillStyle = crowdCols[Math.floor(rnd() * crowdCols.length)];
-      g.fillRect(x, yy, 4, 4);
-      if (rnd() < 0.5) { g.fillStyle = '#d8b48f'; g.fillRect(x + 1, yy - 2, 2, 2); }
-    }
-    g.globalAlpha = 1;
-  };
-  const band = (y, h, col) => { g.fillStyle = col; g.beginPath(); for (let x = 0; x <= W; x += 20) g.lineTo(x, y - bowl(x)); for (let x = W; x >= 0; x -= 20) g.lineTo(x, y + h - bowl(x)); g.fill(); };
-  deck(150, 270, 0.45); band(270, 14, '#0a0f18');
-  band(284, 12, t.c1); // ribbon board
-  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = 'bold 10px Arial'; for (let x = 60; x < W; x += 340) g.fillText((t.city + ' ' + t.name).toUpperCase(), x, 294 - bowl(x));
-  deck(300, 400, 0.65); band(400, 10, '#0a0f18'); band(410, 10, t.c2);
-  deck(420, 505, 0.85); band(505, 22, '#141c28');
-  // light banks with glow
-  const bank = (cx, cy, w, h) => {
-    const gl = g.createRadialGradient(cx, cy, 10, cx, cy, w * 1.6); gl.addColorStop(0, 'rgba(255,250,230,.5)'); gl.addColorStop(1, 'rgba(255,250,230,0)');
-    g.fillStyle = gl; g.fillRect(cx - w * 2, cy - w * 2, w * 4, w * 4);
-    g.fillStyle = '#20262f'; g.fillRect(cx - w / 2 - 4, cy - h / 2 - 4, w + 8, h + 8);
-    for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 8; xx++) { g.fillStyle = '#fffdf2'; g.shadowColor = '#fff6d0'; g.shadowBlur = 14; g.fillRect(cx - w / 2 + xx * (w / 8) + 2, cy - h / 2 + yy * (h / 3) + 2, w / 8 - 4, h / 3 - 4); }
-    g.shadowBlur = 0;
-  };
-  bank(150, 70, 150, 34); bank(W - 150, 70, 150, 34); bank(560, 40, 110, 24); bank(W - 560, 40, 110, 24);
-  // field: mowed stripes and yard lines running away to the far sideline
-  const fy = 527, vx = W / 2, vy = 200;
-  const turf = g.createLinearGradient(0, fy, 0, H); turf.addColorStop(0, '#2d6a35'); turf.addColorStop(1, '#1d4d25');
-  g.fillStyle = turf; g.fillRect(0, fy, W, H - fy);
-  for (let i = 0; i < 14; i++) { const y = fy + (H - fy) * ((i / 14) ** 1.6), y2 = fy + (H - fy) * (((i + 1) / 14) ** 1.6); if (i % 2) { g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, y, W, y2 - y); } }
-  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3;
-  g.beginPath(); g.moveTo(0, fy + 18); g.lineTo(W, fy + 18); g.stroke();
-  g.lineWidth = 2.5;
-  for (let k = -10; k <= 10; k++) { const bx = vx + k * 260; const tx = vx + (bx - vx) * ((fy + 18 - vy) / (H - vy)); g.beginPath(); g.moveTo(tx, fy + 18); g.lineTo(bx, H); g.stroke(); }
-  // soften like a camera, then darken for reading
-  const out = document.createElement('canvas'); out.width = W; out.height = H;
-  const o = out.getContext('2d'); o.filter = 'blur(2px)'; o.drawImage(cv, 0, 0); o.filter = 'none';
-  const vg = o.createRadialGradient(W / 2, H * 0.45, 200, W / 2, H * 0.5, W * 0.75); vg.addColorStop(0, 'rgba(4,8,16,.25)'); vg.addColorStop(1, 'rgba(4,8,16,.75)');
-  o.fillStyle = vg; o.fillRect(0, 0, W, H);
-  let url = '';
-  try { url = out.toDataURL('image/jpeg', 0.82); } catch (e) { }
-  _x83Bg.key = key; _x83Bg.url = url;
+  g.save(); if (f < 0) { g.translate(W, 0); g.scale(-1, 1); }
+  g.translate(1, 1); g.scale((W - 2) / 140, (H - 2) / 112);
+  g.fillStyle = c1; g.fill(new Path2D('M14 70 C8 34 38 8 74 8 C106 8 126 30 124 60 L122 70 L100 72 L96 84 L74 92 L48 94 C30 92 18 84 14 70 Z'));
+  g.fillStyle = c2; g.fill(new Path2D('M22 34 C38 14 64 8 88 10 L87 22 C64 20 42 26 28 42 Z'));
+  g.fillStyle = '#0b1422'; g.beginPath(); g.arc(56, 62, 9, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#cfd5dd'; g.lineWidth = 8; g.lineCap = 'square';
+  g.beginPath(); g.moveTo(98, 50); g.lineTo(134, 52); g.lineTo(134, 88); g.lineTo(102, 92); g.moveTo(100, 70); g.lineTo(134, 71); g.moveTo(118, 52); g.lineTo(118, 90); g.stroke();
+  g.restore();
+  const s = x83Rgb(c1), hi = x83Rgb(shade(c1, 0.4)), lo = x83Rgb(shade(c1, -0.35));
+  const url = x83Crisp(cv, (d, i, x, y) => {
+    const xx = f < 0 ? W - 1 - x : x;
+    if (Math.abs(d[i * 4] - s[0]) + Math.abs(d[i * 4 + 1] - s[1]) + Math.abs(d[i * 4 + 2] - s[2]) > 60) return;
+    const c = (xx < 13 && y < 9 && xx + y < 16) ? hi : y > 17 ? lo : s;
+    d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2];
+  });
+  _x83Helm.set(key, url);
   return url;
 }
+function x83Helm(t, f, cls) { return `<img class="${cls}" src="${x83HelmUrl(t.c1, t.c2, f)}" alt="" draggable="false">`; }
 
-function x83Teams(abbrs) {
-  const L = window.LEAGUE; if (!L) return [];
-  return abbrs.map(a => L.teams.find(t => t.abbr === a)).filter(Boolean);
+// small pixel icons from character maps
+const X83_ICONS = {
+  clip: { pal: { b: '#8a5a2b', w: '#f4f1e6', k: '#5a6b80', g: '#b9c0ca', r: '#c0392b' }, rows: [
+    '....gggg....', '.bbbgkkgbbb.', '.bwwwwwwwwb.', '.bwkkkkkkwb.', '.bwwwwwwwwb.', '.bwkkkkkwwb.', '.bwwwwwwwwb.',
+    '.bwkkkkkkwb.', '.bwwwwwwrwb.', '.bwkkkkwrwb.', '.bwwwwwrwwb.', '.bwwwwwwwwb.', '.bbbbbbbbbb.'] },
+  trophy: { pal: { y: '#c48a12', Y: '#f6c21a', w: '#fff3b0', d: '#6b3f1d' }, rows: [
+    '..yyyyyy..', 'yyYwYYYYyy', 'y.YwYYYY.y', 'y.YwYYYY.y', '.yYYYYYYy.', '..YYYYYY..', '...YYYY...', '....YY....', '....YY....', '...yyyy...', '..dddddd..', '..dddddd..'] },
+};
+const _x83Icon = {};
+function x83Icon(k, cls) {
+  if (!_x83Icon[k]) {
+    const I = X83_ICONS[k], W = I.rows[0].length + 2, H = I.rows.length + 2, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    I.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (I.pal[ch]) { g.fillStyle = I.pal[ch]; g.fillRect(x + 1, y + 1, 1, 1); } }));
+    _x83Icon[k] = x83Crisp(cv);
+  }
+  return `<img class="${cls}" src="${_x83Icon[k]}" alt="" draggable="false">`;
 }
+
+// sideline snapshot: crowd, field, your head coach and your best player
+function x83Scene(t) {
+  const W = 64, H = 90, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  let s = 7; for (const ch of t.abbr) s = (Math.imul(s, 31) + ch.charCodeAt(0)) | 0;
+  const rnd = () => { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  g.fillStyle = "#0f1d30"; g.fillRect(0, 0, W, 38);
+  const cols = [t.c1, t.c2, '#f2f2f2', '#22262e', '#c9a27e', '#7a5236', '#e0c0a0', shade(t.c1, -0.3)];
+  for (let y = 2; y < 35; y += 4) for (let x = 0; x < W; x += 3) {
+    g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.fillRect(x, y + (rnd() < 0.3 ? 1 : 0), 2, 2);
+    g.fillStyle = ['#e0c0a0', '#c9a27e', '#7a5236'][Math.floor(rnd() * 3)]; g.fillRect(x, y - 1, 2, 1);
+  }
+  g.fillStyle = "#2d4f7a"; g.fillRect(0, 35, W, 5); g.fillStyle = t.c1; g.fillRect(0, 37, W, 1);
+  g.fillStyle = "#2f7a35"; g.fillRect(0, 40, W, H - 40);
+  g.fillStyle = "#3a8a40"; for (let y = 40; y < H; y += 10) g.fillRect(0, y, W, 6);
+  g.fillStyle = "#e8e8e8"; g.fillRect(0, 46, W, 1); for (let x = 4; x < W; x += 28) g.fillRect(x, 46, 1, H - 46);
+  const ro = (t.roster || []).filter(p => !p.inj).slice().sort((a, b) => (b.ovr || 0) - (a.ovr || 0));
+  const star = ro.find(p => p.pos === 'QB' && (p.ovr || 0) >= (ro[0] || {}).ovr - 4) || ro[0];
+  try {
+    drawPlayer(g, 20, 82, { pose: 'stand', phase: 0, face: 1, col: coachUniform(t), skin: SKINS[2], headwear: 'cap', headset: true, clip: true, seed: 1, stride: 0.6 }, 0);
+    if (star) drawPlayer(g, 44, 82, { pose: 'stand', phase: 0, face: -1, col: uniform(t, true), skin: star.skin || SKINS[3], pos: star.pos, p: star, num: star.num, seed: 2, stride: 0.6 }, 0);
+  } catch (e) { }
+  return cv;
+}
+
+// the title screen's stadium keeps playing behind the hub
+function x83Backdrop(on) {
+  let bg = document.getElementById('x83bg');
+  if (!bg) {
+    bg = document.createElement('canvas'); bg.id = 'x83bg'; bg.width = 480; bg.height = 270;
+    const dim = document.createElement('div'); dim.id = 'x83dim';
+    document.body.prepend(dim); document.body.prepend(bg);
+  }
+  if (!on) return;
+  try { TitleAnim.start(); } catch (e) { }
+  if (x83Backdrop.loop) return;
+  const g = bg.getContext('2d'), src = document.getElementById('titleCv');
+  const tick = () => {
+    if (!document.body.classList.contains('flook')) { x83Backdrop.loop = 0; return; }
+    try { if (src) g.drawImage(src, 0, 0, 480, 270); } catch (e) { }
+    x83Backdrop.loop = requestAnimationFrame(tick);
+  };
+  x83Backdrop.loop = requestAnimationFrame(tick);
+}
+
+function x83Teams(abbrs) { const L = window.LEAGUE; return L ? abbrs.map(a => L.teams.find(t => t.abbr === a)).filter(Boolean) : []; }
 
 function x83Decorate() {
   const on = x83On() && document.getElementById('hub')?.classList.contains('on') && window.LEAGUE;
   document.body.classList.toggle('flook', !!on);
   if (!on) return;
-  const L = LEAGUE, t = userTeam();
-  const url = x83Stadium(t);
-  if (url) document.body.style.setProperty('--fl-bg', `url(${url})`);
-  // header helmet
+  x83Backdrop(true);
+  const t = userTeam();
   const ht = document.querySelector('#hubTop .ht-team');
-  if (ht && !ht.querySelector('.fl-hhelm')) ht.insertAdjacentHTML('afterbegin', x83Helmet(t.c1, t.c2, 1, 'fl-hhelm'));
+  if (ht && !ht.querySelector('.fl-hhelm')) ht.insertAdjacentHTML('afterbegin', x83Helm(t, 1, 'fl-hhelm'));
   if (Hub.tab !== 'home') return;
   const body = document.getElementById('hubBody'); if (!body) return;
-  // TO DO clipboard
-  const todo = body.querySelector('.x6todo');
-  if (todo && !todo.querySelector('.fl-clip')) todo.insertAdjacentHTML('beforeend', x83Clip());
-  // next opponent banner
+  const todoH = body.querySelector('.x6todo > h3');
+  if (todoH && !body.querySelector('.fl-clip')) todoH.insertAdjacentHTML('afterend', x83Icon('clip', 'fl-clip'));
   const opp = [...body.querySelectorAll('.panel')].find(p => /^NEXT OPPONENT/.test((p.querySelector('h3') || {}).textContent || ''));
-  if (opp && !opp.querySelector('.fl-oppban')) {
+  if (opp && !opp.querySelector('.fl-mini')) {
     const chip = opp.querySelector('.chip'), o = chip && x83Teams([chip.textContent.trim()])[0];
-    if (o) {
-      opp.classList.add('fl-opp');
-      opp.insertAdjacentHTML('beforeend', `<div class="fl-oppban" style="--o1:${shade(o.c1, -0.15)};--u1:${shade(t.c1, -0.15)}">${x83Helmet(o.c1, o.c2, 1)}<em>VS</em>${x83Helmet(t.c1, t.c2, -1)}</div>`);
-    }
+    if (o) { opp.classList.add('fl-opp'); chip.insertAdjacentHTML('beforebegin', x83Helm(o, 1, 'fl-mini') + x83Helm(t, -1, 'fl-mini')); }
   }
-  // game card helmets, facing each other
   const ng = body.querySelector('.nextgame');
   if (ng && !ng.querySelector('.fl-ghelm')) {
-    const ts = x83Teams([...ng.querySelectorAll('.ng-teams .chip')].map(c => c.textContent.trim()));
-    if (ts.length === 2) ng.insertAdjacentHTML('afterbegin', x83Helmet(ts[0].c1, ts[0].c2, 1, 'fl-ghelm l') + x83Helmet(ts[1].c1, ts[1].c2, -1, 'fl-ghelm r'));
+    const chips = [...ng.querySelectorAll('.ng-teams .chip')], ts = x83Teams(chips.map(c => c.textContent.trim()));
+    if (ts.length === 2) { chips[0].insertAdjacentHTML('afterend', x83Helm(ts[0], 1, 'fl-ghelm')); chips[1].insertAdjacentHTML('beforebegin', x83Helm(ts[1], -1, 'fl-ghelm')); }
+  }
+  body.querySelectorAll('.x12tro .goal').forEach(r => { if (!r.querySelector('.fl-trophy')) r.firstElementChild?.insertAdjacentHTML('afterbegin', x83Icon('trophy', 'fl-trophy')); });
+  const right = body.querySelector('.x6right');
+  if (right && !right.querySelector('.fl-scene')) {
+    const p = document.createElement('div'); p.className = 'panel fl-scene'; p.appendChild(x83Scene(t));
+    right.prepend(p);
   }
 }
 
 const _x83Render = Hub.render;
 Hub.render = function () {
   const r = _x83Render.apply(this, arguments);
-  try { x83Decorate(); } catch (e) { console.warn('franchise look', e); }
+  try { x83Decorate(); } catch (e) { console.warn('pixel hub', e); }
   return r;
 };
 const _x83Screen = screen;

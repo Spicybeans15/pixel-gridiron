@@ -3,8 +3,8 @@
 'use strict';
 const PATCH_NOTES = [
   { v: 140, d: '2026-12-11', t: 'A new look for franchise mode', items: [
-    'The franchise hub has a broadcast-style look: clean condensed type, dark glass cards and gold highlights over a night stadium filled with fans in your team\'s colors.',
-    'Your helmet sits next to your team name, the next-opponent banner and the game card show both teams\' helmets face to face, and the TO DO card has a play sheet on a clipboard.',
+    'The franchise hub has a bold new 8-bit look: navy cards with double white frames, white-framed tabs, gold buttons and a green cap space box, with the title screen\'s live stadium crowd playing behind it all.',
+    'Pixel helmets in team colors sit next to your team name, on the next-opponent line and face to face on the game card. TO DO has a clipboard, the trophy case shows its trophies, and a sideline snapshot shows your head coach next to your best player.',
     'Every franchise tab and pop-up uses the new look. Games and the other modes look the same as before.',
   ] },
   { v: 139, d: '2026-12-11', t: 'The whole league looks real', items: [

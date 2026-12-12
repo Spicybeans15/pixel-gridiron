@@ -9,3 +9,44 @@ test('setup guide has the part 2 SQL: challenges, RLS, guard trigger, no secrets
   t.ok(/f\.status = 'accepted'/.test(p2), 'only friends can be challenged');
   t.ok(!/service_role|sb_secret_/i.test(p2), 'no secret keys');
 });
+
+function d2Fake(db) { // a tiny stand-in for Supabase: records calls, answers from db
+  x84Reset(); const calls = [], keep = { api: x17Api, fresh: x17Fresh };
+  x17Fresh = async () => db.me ? { id: db.me, name: db.myName || 'ME', access_token: 'tok' } : null;
+  x17Api = async (path, o = {}) => {
+    calls.push({ path, method: o.method || 'GET', body: o.body, prefer: o.prefer });
+    if (db.nosetup) throw Object.assign(new Error('relation does not exist'), { status: 404 });
+    return db.answer ? db.answer(path, o) : [];
+  };
+  return { calls, restore() { x17Api = keep.api; x17Fresh = keep.fresh; x84Reset(); } };
+}
+const ME = '22222222-0000-0000-0000-000000000000', LO = '11111111-0000-0000-0000-000000000000';
+const fr = o => Object.assign({ id: LO, name: 'ZED', tag: '#1111', status: 'friend', online: true, state: 'menu', version: GAME_VERSION_STR }, o);
+test('who can be challenged', async t => {
+  t.ok(x85CanChallenge(fr()).ok, 'online, menu, same version');
+  t.ok(!x85CanChallenge(fr({ online: false })).ok && /offline/.test(x85CanChallenge(fr({ online: false })).why), 'offline');
+  t.ok(/in a game/.test(x85CanChallenge(fr({ state: 'game' })).why), 'in a game');
+  const v = x85CanChallenge(fr({ version: '0.01' }));
+  t.ok(!v.ok && v.why.includes('0.01') && v.why.includes(GAME_VERSION_STR) && /refresh/.test(v.why), 'version mismatch');
+});
+test('send, read, incoming filters old and seen, answer only while sent', async t => {
+  const now = Date.now(), iso = ms => new Date(now - ms).toISOString();
+  const f = d2Fake({ me: ME, answer: (p, o) => (o.method || 'GET') === 'POST' ? [{ id: 'c1', status: 'sent' }]
+    : (o.method || 'GET') === 'PATCH' ? (/c-gone/.test(p) ? [] : [{ id: 'c2', status: 'accepted', to_team: 4 }])
+    : [{ id: 'old', created_at: iso(70000) }, { id: 'c2', created_at: iso(5000) }] });
+  const r = await x85Send(LO, 3, 180);
+  const post = f.calls.find(c => c.method === 'POST');
+  t.ok(r.id === 'c1' && post.body.from_id === ME && post.body.to_id === LO && post.body.from_team === 3 && post.body.qlen === 180, 'send');
+  t.ok((await x85Incoming()).id === 'c2', 'skips 70 s old');
+  X85.seen.c2 = true; t.ok(await x85Incoming() === null, 'skips seen'); delete X85.seen.c2;
+  t.ok((await x85Answer('c2', true, 4)).status === 'accepted', 'accept');
+  t.ok(f.calls.some(c => c.method === 'PATCH' && /status=eq\.sent/.test(c.path) && c.body.to_team === 4), 'only while sent');
+  t.ok(await x85Answer('c-gone', true, 4) === null, 'too late returns null');
+  f.restore();
+});
+test('CHALLENGE button follows who can be challenged', async t => {
+  const f = d2Fake({ me: ME, answer: p => /friends\?/.test(p) ? [{ a: LO, b: ME, status: 'accepted', requested_by: LO }] : [{ user_id: LO, name: 'ZED', last_seen: new Date().toISOString(), state: 'game', version: GAME_VERSION_STR }] });
+  await x84Open(); const b = $('#modal [data-act="x85Chal"]');
+  t.ok(b && b.disabled && /in a game/.test(b.title), 'disabled with reason');
+  closeModal(); f.restore();
+});

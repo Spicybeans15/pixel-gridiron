@@ -89,7 +89,7 @@ test('ONLINE pop-up: not set up, signed out, and friends view', async t => {
   f = d1Fake({ me: ME, answer: p => /friends\?/.test(p) ? [{ a: LO, b: ME, status: 'accepted', requested_by: LO }] : [{ user_id: LO, name: 'ZED', last_seen: new Date().toISOString(), state: 'game', version: '1.49' }] });
   await x84Open();
   t.ok(/ZED/.test($('#modal').textContent) && /IN A GAME/.test($('#modal').textContent), 'friend row with state');
-  t.ok($('#modal [data-act="x84Chal"]').disabled, 'challenge waits for part 2');
+  t.ok($('#modal [data-act="x85Chal"]').disabled, 'cannot challenge a friend who is in a game');
   t.ok(!/[\u{1F300}-\u{1FAFF}]/u.test($('#modal').innerHTML), 'no emoji');
   closeModal(); f.restore();
 });

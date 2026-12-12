@@ -116,6 +116,10 @@ function x84Row(f, btns) {
   const where = f.status !== 'friend' ? '' : f.state === 'game' ? 'IN A GAME' : f.online ? 'ONLINE' : 'OFFLINE';
   return `<tr><td><span class="x84dot ${f.online ? 'on' : ''}"></span>${esc(f.name)} <small class="muted">${f.tag}</small></td><td class="small">${where}</td><td class="right">${btns}</td></tr>`;
 }
+function x84ChalBtn(f) {
+  const c = typeof x85CanChallenge === 'function' ? x85CanChallenge(f) : { ok: false, why: '' };
+  return `<button class="btn xs" data-act="x85Chal" data-id="${f.id}" ${c.ok ? '' : 'disabled'} title="${esc(c.why)}">CHALLENGE</button>`;
+}
 function x84Body() {
   const L = X84.list, tbl = rows => `<table class="tbl x84tbl">${rows}</table>`;
   if (X84.tab === 'requests') {
@@ -133,7 +137,7 @@ function x84Body() {
   }
   const fr = L.filter(f => f.status === 'friend');
   if (!fr.length) return '<p class="muted">No friends yet. Add one by their leaderboard name.</p>';
-  return tbl(fr.map(f => x84Row(f, `<button class="btn xs" data-act="x84Chal" disabled title="Coming in the next update">CHALLENGE</button> <button class="btn xs" data-act="x84Rm" data-id="${f.id}">${X84.sure === f.id ? 'SURE?' : 'REMOVE'}</button>`)).join(''));
+  return tbl(fr.map(f => x84Row(f, `${x84ChalBtn(f)} <button class="btn xs" data-act="x84Rm" data-id="${f.id}">${X84.sure === f.id ? 'SURE?' : 'REMOVE'}</button>`)).join(''));
 }
 function x84Paint(full) {
   if (!x84PopOpen()) return;

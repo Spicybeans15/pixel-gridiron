@@ -102,7 +102,7 @@ function x83Backdrop(on) {
   if (x83Backdrop.loop) return;
   const g = bg.getContext('2d'), src = document.getElementById('titleCv');
   const tick = () => {
-    if (!document.body.classList.contains('flook')) { x83Backdrop.loop = 0; return; }
+    if (!document.body.classList.contains('flook') || document.body.classList.contains('fl-title')) { x83Backdrop.loop = 0; return; }
     try { if (src) g.drawImage(src, 0, 0, 480, 270); } catch (e) { }
     x83Backdrop.loop = requestAnimationFrame(tick);
   };
@@ -111,11 +111,15 @@ function x83Backdrop(on) {
 
 function x83Teams(abbrs) { const L = window.LEAGUE; return L ? abbrs.map(a => L.teams.find(t => t.abbr === a)).filter(Boolean) : []; }
 
+// every menu screen gets the look; only the game itself keeps the old style
+function x83Cur() { const s = document.querySelector('.screen.on'); return s ? s.id : ''; }
 function x83Decorate() {
-  const on = x83On() && document.getElementById('hub')?.classList.contains('on') && window.LEAGUE;
+  const cur = x83Cur(), on = x83On() && cur && cur !== 'game';
   document.body.classList.toggle('flook', !!on);
+  document.body.classList.toggle('fl-title', !!on && cur === 'title');
   if (!on) return;
-  x83Backdrop(true);
+  if (cur !== 'title') x83Backdrop(true);
+  if (cur !== 'hub' || !window.LEAGUE) return;
   const t = userTeam();
   const ht = document.querySelector('#hubTop .ht-team');
   if (ht && !ht.querySelector('.fl-hhelm')) ht.insertAdjacentHTML('afterbegin', x83Helm(t, 1, 'fl-hhelm'));
@@ -150,6 +154,8 @@ Hub.render = function () {
 const _x83Screen = screen;
 screen = function (id) {
   const r = _x83Screen.apply(this, arguments);
-  try { if (id !== 'hub') document.body.classList.remove('flook'); else x83Decorate(); } catch (e) { }
+  try { x83Decorate(); } catch (e) { }
   return r;
 };
+// the title screen is already up before this file loads
+try { x83Decorate(); } catch (e) { }

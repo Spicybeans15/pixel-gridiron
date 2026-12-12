@@ -35,3 +35,23 @@ test('a face never changes between draws', async (t) => {
   let same = true; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { same = false; break; }
   t.ok(same, 'the same player drew two different faces');
 });
+
+test('look editor: change skin tone and hair for a player on ANOTHER team', async (t) => {
+  hx.stubSaves(); hx.close();
+  const L = hx.newLeague(), other = L.teams.find(x => x.id !== L.user), p = other.roster[0];
+  p.skin = SKINS[5]; delete p.look;
+  const hairBefore = x4Look(p).hair;
+  playerModal(p.id); await new Promise(r => setTimeout(r, 30));
+  const btn = [...document.querySelectorAll('#modal [data-act="x81Skin"]')].find(b => b.dataset.d === '-1');
+  t.ok(!!btn, 'no skin tone buttons on another team\'s player');
+  if (btn) btn.click();
+  t.ok(p.skin === SKINS[4], 'skin did not change: ' + p.skin);
+  t.ok(x4Look(p).hair === hairBefore, 'changing skin changed his hair');
+  const hb = [...document.querySelectorAll('#modal [data-act="x4Cyc"]')].find(b => b.dataset.f === 'hair' && b.dataset.d === '1');
+  t.ok(!!hb, 'no hair buttons on another team\'s player');
+  if (hb) hb.click();
+  t.ok(p.look && p.look.hair !== hairBefore, 'hair did not change');
+  const rb = document.querySelector('#modal [data-act="x4Reset"]'); if (rb) rb.click();
+  t.ok(!p.look, 'reset did not clear his look');
+  hx.close(); closeModal();
+});

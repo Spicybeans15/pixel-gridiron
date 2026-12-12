@@ -812,6 +812,12 @@ function rotPose(P, ang, lift) {
 
 function drawPlayer(ctx, X, Y, pl, t) {
   let P = poseFor(pl, t);
+  { // athletic proportions: stretch the body (longer legs and torso) but keep the head the same size on the shoulders
+    const SY = 1.2, S = {};
+    for (const k in P) { const v = P[k]; S[k] = !v || typeof v === 'number' ? v : Array.isArray(v[0]) ? v.map(q => [q[0], q[1] * SY]) : [v[0], v[1] * SY]; }
+    if (P.head && P.sh) S.head = [P.head[0], P.sh[1] * SY + (P.head[1] - P.sh[1])];
+    P = S;
+  }
   let f = pl.face || 1;
   if (pl.spinT > 0) f = Math.floor(pl.spinT / 0.06) % 2 ? -f : f;
   // falls and dives rotate the whole skeleton
@@ -839,6 +845,21 @@ function drawPlayer(ctx, X, Y, pl, t) {
   // body build by position: linemen are wide and thick-limbed, skill players lean
   const bd = BUILDS[pl.pos] || BUILDS._, tw = bd.t, lw = bd.l, aw = bd.a;
   const padded = !pl.headwear;
+  // gear each real player always wears the same way (rolled from his id): arm sleeves, wrist tape, cleats, visor, towel
+  const acc = pl.p && pl.p.id != null && typeof x4Hash === 'function' ? x4Hash('gear|' + pl.p.id) : 0;
+  const gSleeve = acc && padded ? [null, null, null, '#141418', '#f0f0f0', C.jersey][acc % 6] : null;
+  const gTape = acc && padded && (acc >>> 3) % 3 === 0;
+  const gCleat = acc && (acc >>> 5) % 3 === 0 ? '#ececec' : '#0d0d12';
+  const gVisor = acc && padded && (acc >>> 7) % 4 === 0 ? ((acc >>> 9) % 2 ? '#141420' : '#7fa6c8') : null;
+  const gTowel = acc && padded && /^(QB|WR|RB|CB|S|TE)$/.test(pl.pos || '') && (acc >>> 11) % 3 === 0;
+  // torso: shoulder pads wide, tapering to a narrower waist (linemen stay thick through the gut)
+  const torso = (sx, sy, hx, hy, grow) => {
+    const n = Math.max(1, Math.round(Math.hypot(hx - sx, hy - sy)));
+    for (let k = 0; k <= n; k++) {
+      const u = k / n, w = Math.max(2, Math.round((padded ? (u < 0.3 ? tw + 1 : tw + 1 - (u - 0.3) / 0.7 * (bd.gut ? 1 : 2)) : tw) + grow)), o = Math.floor((w - 1) / 2);
+      ctx.fillRect(Math.round(sx + (hx - sx) * u) - o, Math.round(sy + (hy - sy) * u) - o, w, w);
+    }
+  };
   // elbows bend down and back like a real arm (two-bone IK) instead of a straight line
   const elbow = (i) => {
     const sh = [P.sh[0], P.sh[1] + 1], h = P.hands[i];
@@ -858,20 +879,35 @@ function drawPlayer(ctx, X, Y, pl, t) {
     }
     ctx.fillStyle = sock;
     thickLine(ctx, px(P.knees[i]), py(P.knees[i]), px(P.feet[i]), py(P.feet[i]), Math.max(2, lw - 1));
-    if (padded) { ctx.fillStyle = shade(pants, 0.22); ctx.fillRect(px(P.knees[i]) - (f > 0 ? 0 : 1), py(P.knees[i]) - 1, 2, 1); } // knee pad
-    // cleat: heel + toe pointing the way he faces
-    ctx.fillStyle = '#0d0d12';
+    if (padded) {
+      ctx.fillStyle = shade(pants, 0.22); ctx.fillRect(px(P.knees[i]) - (f > 0 ? 0 : 1), py(P.knees[i]) - 1, 2, 1); // knee pad
+      ctx.fillStyle = dark ? shade(pants, -0.12) : shade(pants, 0.1); // light on the front of the thigh
+      ctx.fillRect(Math.round((px(P.hip) + px(P.knees[i])) / 2) + (f > 0 ? 1 : -1), Math.round((py(P.hip) + py(P.knees[i])) / 2), 1, 2);
+      if (C.trim) { ctx.fillStyle = dark ? shade(C.trim, -0.3) : C.trim; ctx.fillRect(px(P.knees[i]) - 1, py(P.knees[i]) + 1, Math.max(2, lw - 1), 1); } // sock stripe
+    }
+    // cleat: heel + toe pointing the way he faces, with a sole line
     const fx = px(P.feet[i]), fy = py(P.feet[i]);
+    ctx.fillStyle = dark ? shade(gCleat, -0.3) : gCleat;
     ctx.fillRect(fx - (f > 0 ? 1 : 2), fy - 1, 4, 2);
-    if (!dark && padded) { ctx.fillStyle = '#e8e8e8'; ctx.fillRect(fx + (f > 0 ? 2 : -2), fy - 1, 1, 1); }
+    ctx.fillStyle = gCleat === '#0d0d12' ? '#2a2a34' : '#8a8a96'; ctx.fillRect(fx - (f > 0 ? 1 : 2), fy, 4, 1);
+    if (!dark && padded && gCleat === '#0d0d12') { ctx.fillStyle = '#e8e8e8'; ctx.fillRect(fx + (f > 0 ? 2 : -2), fy - 1, 1, 1); }
   };
   const arm = (i, dark) => {
     const sh = [P.sh[0], P.sh[1] + 1], el = elbow(i), h = P.hands[i];
-    ctx.fillStyle = dark ? shade(C.jersey, -0.3) : C.jersey;
-    thickLine(ctx, px(sh), py(sh), px(el), py(el), aw);
-    if (padded && C.trim) { ctx.fillStyle = dark ? shade(C.trim, -0.3) : C.trim; ctx.fillRect(Math.round((px(sh) + px(el)) / 2), Math.round((py(sh) + py(el)) / 2), 1, 1); } // sleeve stripe
-    ctx.fillStyle = dark ? shade(pl.skin, -0.25) : pl.skin;
+    const sk = dark ? shade(pl.skin, -0.25) : pl.skin, arm2 = gSleeve ? (dark ? shade(gSleeve, -0.3) : gSleeve) : sk;
+    if (padded) { // short sleeve over the pads, bare (or sleeved) bicep below it
+      const mx = sh[0] + (el[0] - sh[0]) * 0.5, my = sh[1] + (el[1] - sh[1]) * 0.5;
+      ctx.fillStyle = arm2; thickLine(ctx, px([mx, my]), py([mx, my]), px(el), py(el), aw);
+      ctx.fillStyle = dark ? shade(C.jersey, -0.3) : C.jersey; thickLine(ctx, px(sh), py(sh), px([mx, my]), py([mx, my]), aw);
+      if (C.trim) { ctx.fillStyle = dark ? shade(C.trim, -0.3) : C.trim; ctx.fillRect(px([mx, my]) - (aw > 2 ? 1 : 0), py([mx, my]), aw > 2 ? 2 : 1, 1); } // sleeve hem stripe
+    } else {
+      ctx.fillStyle = dark ? shade(C.jersey, -0.3) : C.jersey;
+      thickLine(ctx, px(sh), py(sh), px(el), py(el), aw);
+    }
+    ctx.fillStyle = padded ? arm2 : sk;
     thickLine(ctx, px(el), py(el), px(h), py(h), Math.max(1, aw - 1));
+    if (!gSleeve) { ctx.fillStyle = dark ? shade(pl.skin, -0.4) : shade(pl.skin, -0.16); ctx.fillRect(px(el), py(el) + 1, 1, 1); } // shadow under the elbow
+    if (gTape) { ctx.fillStyle = dark ? '#b8b8b8' : '#f4f4f4'; ctx.fillRect(Math.round((px(el) + px(h) * 2) / 3), Math.round((py(el) + py(h) * 2) / 3), 1, 1); } // wrist tape
     ctx.fillStyle = C.glove ? (dark ? shade(C.glove, -0.25) : C.glove) : (dark ? shade(pl.skin, -0.25) : pl.skin);
     ctx.fillRect(px(h) - (aw > 2 ? 1 : 0), py(h) - (aw > 2 ? 1 : 0), aw > 2 ? 2 : 2, aw > 2 ? 2 : 1);
   };
@@ -885,7 +921,7 @@ function drawPlayer(ctx, X, Y, pl, t) {
     thickLine(ctx, px(sh0), py(sh0), px(el), py(el), aw + 2);
     thickLine(ctx, px(el), py(el), px(P.hands[i]), py(P.hands[i]), aw + 1);
   }
-  thickLine(ctx, px(P.sh), py(P.sh), px(P.hip), py(P.hip), tw + 2);
+  torso(px(P.sh), py(P.sh) + 1, px(P.hip), py(P.hip) - 1, 2);
   ctx.fillRect(px(P.sh) - (tw >> 1) - 2, py(P.sh) - 1, tw + 4, 4);
   // looks (hair style / facial hair) for real players; helmet outline is the big chunky shell
   const LK = pl.headwear ? null : (pl.p && typeof x4Look === 'function' ? x4Look(pl.p) : pl.look || null);
@@ -901,7 +937,7 @@ function drawPlayer(ctx, X, Y, pl, t) {
   // torso: jersey with shading, shoulder pads, number and hem
   const sx = px(P.sh), sy = py(P.sh), hx0 = px(P.hip), hy0 = py(P.hip);
   ctx.fillStyle = C.jersey;
-  thickLine(ctx, sx, sy + 1, hx0, hy0 - 1, tw);
+  torso(sx, sy + 1, hx0, hy0 - 1, 0);
   if (padded) { // shoulder pads sit wider than the chest
     ctx.fillStyle = C.jersey; ctx.fillRect(sx - (tw >> 1) - 1, sy, tw + 2, 2);
     ctx.fillStyle = shade(C.jersey, 0.22); ctx.fillRect(sx - (tw >> 1) - 1, sy, tw + 2, 1);
@@ -923,6 +959,7 @@ function drawPlayer(ctx, X, Y, pl, t) {
   }
   ctx.fillStyle = C.pants;
   ctx.fillRect(hx0 - (tw >> 1), hy0 - 1, tw, 2);
+  if (gTowel) { ctx.fillStyle = '#f4f4f4'; ctx.fillRect(hx0 + (f > 0 ? 1 : -1), hy0 - 1, 1, 3); ctx.fillStyle = '#c8c8c8'; ctx.fillRect(hx0 + (f > 0 ? 1 : -1), hy0 + 2, 1, 1); } // towel tucked in the front
   leg(0, false);
   if (pl.headwear) { // coaches, refs, sideline players without helmets
     ctx.fillStyle = pl.skin; ctx.fillRect(hx - 2, hy - 2, 4, 4);
@@ -967,6 +1004,8 @@ function drawPlayer(ctx, X, Y, pl, t) {
   ctx.fillStyle = skin; hr(1, -1, 3, 3); hr(1, 2, 2, 1); // face + chin
   ctx.fillStyle = shade(skin, -0.2); hr(1, -1, 3, 1); // brim shadow
   ctx.fillStyle = '#16101e'; hr(2, -1, 1, 1); // eye
+  ctx.fillStyle = shade(skin, -0.14); hr(3, 0, 1, 1); // nose shadow
+  if (gVisor) { ctx.fillStyle = gVisor; hr(1, -1, 3, 1); if (gVisor !== '#141420') { ctx.fillStyle = '#16101e'; hr(2, -1, 1, 1); } ctx.fillStyle = 'rgba(255,255,255,0.55)'; hr(3, -1, 1, 1); } // visor
   if (LK) x4FaceHair(ctx, hr, LK, skin);
   ctx.fillStyle = C.mask || '#8a8a96'; hr(4, -1, 1, 3); hr(3, 1, 1, 1); // facemask cage
   ctx.fillStyle = '#e8e8e8'; hr(0, 1, 1, 1); // chin strap snap

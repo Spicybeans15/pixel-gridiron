@@ -324,3 +324,52 @@ x4Portrait = function (cv, p, col) {
   // ---- frame ----
   c.fillStyle = '#120e1e'; c.fillRect(0, 0, W, 1); c.fillRect(0, H - 1, W, 1); c.fillRect(0, 0, 1, H); c.fillRect(W - 1, 0, 1, H);
 };
+
+// ---------------------------------------------------------------------
+// PLAYER LOOK editor: skin tone row, and you can edit the look of ANY
+// player in the league (not just your own roster), so a lookalike can be
+// made to look the way you want. Your edits are saved with the league.
+// ---------------------------------------------------------------------
+const X81_SKIN_N = ['LIGHT', 'LIGHT TAN', 'TAN', 'BROWN', 'DARK BROWN', 'DEEP'];
+const _x81CardHtml = x4CardHtml;
+x4CardHtml = function (p, mine) { return _x81CardHtml(p, true); };
+function x81Refresh(f) {
+  try { saveLeague(); } catch (e) { }
+  try { _x5Faces.delete(f.p.id); } catch (e) { }
+  x4MountCard(f.p, f.t);
+}
+x4Set = function (id, fn) {
+  const f = findPlayer(id); if (!f) return;
+  const cur = Object.assign({}, x4Look(f.p));
+  fn(cur);
+  f.p.look = cur;
+  x81Refresh(f);
+};
+const _x81Mount = x4MountCard;
+x4MountCard = function (p, t) {
+  _x81Mount(p, t);
+  try {
+    const card = $('#modal') && $('#modal').querySelector('.x4card'); if (!card) return;
+    const si = SKINS.indexOf(p.skin);
+    const row = `<div class="x4row x81skin"><small>SKIN TONE</small><button class="btn xs" data-act="x81Skin" data-d="-1" data-id="${p.id}">◀</button><b><i class="x4sw" style="background:${p.skin || SKINS[2]}"></i>${si < 0 ? 'CUSTOM' : X81_SKIN_N[si]}</b><button class="btn xs" data-act="x81Skin" data-d="1" data-id="${p.id}">▶</button></div>`;
+    const first = card.querySelector('.x4ctl .x4row');
+    if (first) first.insertAdjacentHTML('beforebegin', row);
+  } catch (e) { console.warn(e); }
+};
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a !== 'x81Skin' && a !== 'x4Reset') return;
+  const id = isNaN(+b.dataset.id) ? b.dataset.id : +b.dataset.id;
+  const f = findPlayer(id); if (!f) return;
+  if (a === 'x81Skin') {
+    ev.stopPropagation(); ev.preventDefault();
+    if (!f.p.look || !f.p.look.hair) f.p.look = Object.assign({}, x4Look(f.p)); // keep his hair when the tone changes
+    const i = SKINS.indexOf(f.p.skin), d = +b.dataset.d;
+    f.p.skin = SKINS[((i < 0 ? 2 : i) + d + SKINS.length) % SKINS.length];
+    x81Refresh(f);
+  } else if (!f.t || f.t.id !== LEAGUE.user) { // reset for other teams' players (your own are handled in extras4)
+    delete f.p.look; try { _x4Cache.delete(f.p); } catch (e) { }
+    x81Refresh(f);
+  }
+}, true);

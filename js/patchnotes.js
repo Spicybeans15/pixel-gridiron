@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 137, d: '2026-12-11', t: 'Realistic players on the field', items: [
+    'Players on the field are built like real athletes: longer legs and torso with the same size helmet, wide shoulder pads tapering to a narrower waist (linemen stay thick through the middle).',
+    'Short sleeves over the pads with bare biceps and forearms, a sleeve stripe, light on the front of the thighs, a stripe at the top of the socks and cleats with a sole.',
+    'Every player wears his own gear the same way every game: some have arm sleeves (black, white or team color), wrist tape, white cleats, a dark or clear visor, or a towel tucked in the front of the pants.',
+    'PLAYER LOOK now has a SKIN TONE row, and you can edit the look of any player in the league, not just your own roster. Make the lookalikes look the way you want; changes save with your league.',
+  ] },
   { v: 136, d: '2026-12-11', t: 'Lifelike face cards', items: [
     'Face cards now look like real studio headshots: soft lighting from one side, shaded skin, cheekbones, a real jawline and chin, proper ears, and a neck that runs into shoulder pads and a V-neck collar.',
     'Every player has his own face: wide or narrow, round or square jaw, pointed or broad chin, eye color, eyebrow shape, nose width, lip size and expression (straight face, slight smile or a grin). It is the same every time you see him.',

@@ -58,19 +58,29 @@ function x85Friend(id) { return (X84.list || []).find(f => f.id === id) || { id,
 
 function x85Setup(friendId) {
   const f = x85Friend(friendId);
-  modal(`<div class="x85pop"><h2>CHALLENGE ${esc(f.name)}</h2>
+  modal(`<div class="x85pop x85setup"><h2>CHALLENGE ${esc(f.name)}</h2>
     <label>Your team</label>${x85TeamSel('x85Team')}
     <label>Quarter length</label><select id="x85Q"><option value="120">2 minutes</option><option value="180" selected>3 minutes</option><option value="300">5 minutes</option></select>
     <div id="x85Msg"></div>
     <div class="center"><button class="btn" data-act="x84Open">◀ BACK</button> <button class="btn big" data-act="x85Go" data-id="${f.id}">SEND CHALLENGE</button></div></div>`, true);
 }
 async function x85Go(friendId) {
-  const f = x85Friend(friendId), team = +($('#x85Team') || {}).value || 0, q = +($('#x85Q') || {}).value || 180;
+  if (X85.sending) return; // a double click sends one challenge
+  X85.sending = true;
+  const team = +($('#x85Team') || {}).value || 0, q = +($('#x85Q') || {}).value || 180;
+  const say = txt => { const m = $('#x85Msg'); if (m) m.innerHTML = `<p class="neg">${esc(txt)}</p>`; };
+  const btn = $('#modal [data-act="x85Go"]'); if (btn) btn.disabled = true;
   try {
+    X84.list = await x84Friends(); // the list may be minutes old: check the friend again
+    const f = x85Friend(friendId), c = x85CanChallenge(f);
+    if (!c.ok) return say(c.why || "You can't challenge this player.");
+    if (!$('#modal .x85setup')) return;
     const row = await x85Send(f.id, team, q);
     if (!row) throw new Error('No answer from the server.');
+    if (!$('#modal .x85setup')) { try { await x85Close(row.id, 'cancelled'); } catch (e) { } return; } // left while sending
     x85Wait(row, f);
-  } catch (e) { const m = $('#x85Msg'); if (m) m.innerHTML = `<p class="neg">Couldn't send the challenge: ${esc(e.message)}</p>`; }
+  } catch (e) { say("Couldn't send the challenge: " + e.message); }
+  finally { X85.sending = false; const b = $('#modal [data-act="x85Go"]'); if (b) b.disabled = false; }
 }
 
 function x85StopWait() { if (X85.poll) clearInterval(X85.poll); X85.poll = null; X85.out = null; X85.busy = false; }
@@ -110,6 +120,8 @@ async function x85WaitTick() {
 // part 3 replaces this with the live game
 function x85OnMatch(row, side, oppName) {
   const mine = side === 'home' ? row.from_team : row.to_team, theirs = side === 'home' ? row.to_team : row.from_team;
+  const opp = side === 'home' ? row.to_id : row.from_id;
+  if (X85.inc && opp && X85.inc.row.from_id === opp) { X85.seen[X85.inc.row.id] = true; x85HideInc(); } // the stale pop-up must not sit over the match
   modal(`<div class="x85pop"><h2>MATCH READY</h2>
     <p>YOU (${esc(x85TeamName(mine))}) vs ${esc(oppName || 'YOUR FRIEND')} (${esc(x85TeamName(theirs))}) · ${row.qlen / 60}-MIN QUARTERS</p>
     <p class="small muted">Live online games arrive in the next update.</p>
@@ -138,10 +150,18 @@ function x85ShowInc(row, name) {
     <label class="small">Your team</label>${x85TeamSel('x85IncTeam')}
     <div class="center"><button class="btn" data-act="x85Nope">DECLINE</button> <button class="btn" data-act="x85Yes">ACCEPT</button></div>`;
   document.body.appendChild(d);
-  X85.incTimer = setInterval(() => {
-    const n = left(), el = $('#x85IncSec'); if (el) el.textContent = n;
-    if (n <= 0) { X85.seen[row.id] = true; x85HideInc(); }
-  }, 1000);
+  X85.incN = 0;
+  X85.incTimer = setInterval(x85IncCheck, 1000);
+}
+// every second: count down, step aside for a game (it can come back after), and every 3 s check the row is still open
+async function x85IncCheck() {
+  const I = X85.inc; if (!I) return;
+  const n = Math.max(0, Math.ceil((X85_TTL - (Date.now() - Date.parse(I.row.created_at))) / 1000)), el = $('#x85IncSec');
+  if (el) el.textContent = n;
+  if (n <= 0) { X85.seen[I.row.id] = true; return x85HideInc(); }
+  if (x83Cur() === 'game') return x85HideInc();
+  if (X85.incN++ % 3) return;
+  try { const r = await x85Get(I.row.id); if (X85.inc === I && (!r || r.status !== 'sent')) { X85.seen[I.row.id] = true; x85HideInc(); } } catch (e) { }
 }
 async function x85IncTick() {
   try {
@@ -158,11 +178,16 @@ async function x85Reply(accept) {
   const team = +($('#x85IncTeam') || {}).value || 0;
   X85.seen[I.row.id] = true; x85HideInc();
   try {
-    const res = await x85Answer(I.row.id, accept, team);
-    if (!accept) return;
-    if (!res) return x85Said("That challenge isn't there any more.");
+    if (!accept) return void await x85Answer(I.row.id, false);
+    // both challenged each other: cancel mine first. If the friend already took mine, play that one (home)
     const o = X85.out;
-    if (o && o.friend && o.friend.id === I.row.from_id) { x85StopWait(); try { await x85Close(o.id, 'cancelled'); } catch (e) { } }
+    if (o && o.friend && o.friend.id === I.row.from_id) {
+      x85StopWait();
+      const gone = await x17Api(`/rest/v1/challenges?id=eq.${encodeURIComponent(o.id)}&status=eq.sent`, { method: 'PATCH', prefer: 'return=representation', body: { status: 'cancelled' } }).catch(() => [{}]) || [];
+      if (!gone.length) { const mine = await x85Get(o.id); if (mine && mine.status === 'accepted') return x85OnMatch(mine, 'home', o.friend.name); }
+    }
+    const res = await x85Answer(I.row.id, true, team);
+    if (!res) return x85Said("That challenge isn't there any more.");
     x85OnMatch(res, 'away', I.name);
   } catch (e) { if (accept) x85Said("Couldn't answer the challenge: " + e.message); }
 }

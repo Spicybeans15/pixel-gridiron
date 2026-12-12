@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 150, d: '2026-12-12', t: 'Online challenges', items: [
+    'Challenge an online friend: pick your team and quarter length, then wait up to 60 seconds for their answer.',
+    'When a friend challenges you, a pop-up shows on any menu screen with ACCEPT and DECLINE. It never shows during a game.',
+    'CHALLENGE is greyed out when your friend is offline, in a game, or on a different version, and tells you why.',
+    'Live online games come in the next update. For now an accepted challenge shows MATCH READY.',
+  ] },
   { v: 149, d: '2026-12-12', t: 'Online friends', items: [
     'New ONLINE HEAD TO HEAD button on the title screen: add friends by their leaderboard name, accept or decline requests, and see who is online or in a game. Playing friends online comes in a later update.',
     'Being offline when your sign-in needs refreshing no longer signs you out.',

@@ -106,3 +106,45 @@ test('incoming: declining marks it seen and sends declined', async t => {
   t.ok(f.calls.some(c => c.method === 'PATCH' && c.body.status === 'declined') && X85.seen.i3 && !$('#x85inc'), 'declined');
   f.restore();
 });
+
+// ---- final review fixes ----
+test('fix: both accept each other at once, the one whose own challenge was taken plays home', async t => {
+  const mine = { id: 'm5', status: 'sent', from_team: 0, to_team: 3, qlen: 180, created_at: new Date().toISOString() };
+  const theirs = { id: 't5', from_id: LO, to_id: ME, status: 'sent', from_team: 1, qlen: 180, created_at: new Date().toISOString() };
+  const f = d2Fake({ me: ME, answer: (p, o) => o.method === 'PATCH' ? [] : /m5/.test(p) ? [Object.assign({}, mine, { status: 'accepted' })] : [] });
+  x85Wait(mine, fr()); x85ShowInc(theirs, 'ZED');
+  $('#x85inc [data-act="x85Yes"]').click(); await new Promise(r => setTimeout(r, 80));
+  t.ok(!f.calls.some(c => c.method === 'PATCH' && /t5/.test(c.path)), 'did not also accept theirs');
+  t.ok(/MATCH READY/.test($('#modal').textContent) && $('#modal').textContent.includes('YOU (' + x85TeamName(0)), 'home on own challenge');
+  closeModal(); f.restore();
+});
+test('fix: the incoming pop-up hides for a game, after the match, and when the row ends', async t => {
+  const row = { id: 'i6', from_id: LO, to_id: ME, status: 'sent', from_team: 1, qlen: 180, created_at: new Date().toISOString() };
+  let st = 'sent'; const f = d2Fake({ me: ME, answer: () => [Object.assign({}, row, { status: st })] });
+  screen('title'); x85ShowInc(row, 'ZED');
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'game'));
+  await x85IncCheck(); t.ok(!$('#x85inc') && !X85.seen.i6, 'hidden during a game, can come back');
+  screen('title'); x85ShowInc(row, 'ZED');
+  x85OnMatch(Object.assign({}, row, { id: 'other', from_id: ME, to_id: LO, to_team: 2 }), 'home', 'ZED');
+  t.ok(!$('#x85inc') && X85.seen.i6, 'hidden once a match with that friend is ready'); closeModal(); delete X85.seen.i6;
+  x85ShowInc(row, 'ZED'); st = 'cancelled'; await x85IncCheck();
+  t.ok(!$('#x85inc') && X85.seen.i6, 'hidden when the challenger cancels');
+  f.restore();
+});
+test('fix: SEND re-checks the friend first', async t => {
+  const f = d2Fake({ me: ME, answer: p => /friends\?/.test(p) ? [{ a: LO, b: ME, status: 'accepted', requested_by: LO }] : [{ user_id: LO, name: 'ZED', last_seen: new Date().toISOString(), state: 'game', version: GAME_VERSION_STR }] });
+  X84.list = [fr()]; x85Setup(LO); await x85Go(LO);
+  t.ok(!f.calls.some(c => c.method === 'POST') && /in a game/.test($('#x85Msg').textContent), 'refused with the reason');
+  closeModal(); f.restore();
+});
+test('fix: SEND only once, and leaving the pop-up while sending cancels it', async t => {
+  let release; const gate = new Promise(r => release = r);
+  const f = d2Fake({ me: ME, answer: async (p, o) => /friends\?/.test(p) ? [{ a: LO, b: ME, status: 'accepted', requested_by: LO }]
+    : /profiles\?/.test(p) ? [{ user_id: LO, name: 'ZED', last_seen: new Date().toISOString(), state: 'menu', version: GAME_VERSION_STR }]
+    : o.method === 'POST' ? (await gate, [{ id: 's7', status: 'sent', from_team: 0, qlen: 180 }]) : [] });
+  X84.list = [fr()]; x85Setup(LO);
+  const a = x85Go(LO), b = x85Go(LO); await new Promise(r => setTimeout(r, 40)); closeModal(); release(); await a; await b;
+  t.ok(f.calls.filter(c => c.method === 'POST').length === 1, 'one POST');
+  t.ok(f.calls.some(c => c.method === 'PATCH' && /s7/.test(c.path) && c.body.status === 'cancelled') && !X85.poll && !$('#modal .x85wait'), 'cancelled, no waiting screen');
+  f.restore();
+});

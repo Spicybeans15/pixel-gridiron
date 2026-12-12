@@ -2,6 +2,9 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 146, d: '2026-12-12', t: 'One gold for the title buttons', items: [
+    'ARCADE MODES on the title screen is now the same gold as every other title button instead of a brighter yellow.',
+  ] },
   { v: 145, d: '2026-12-12', t: 'Title screen polish', items: [
     'The framed title-screen buttons press down properly, the scoreboard card is solid navy all the way to its title, and screen readers no longer read the card title as a heading.',
   ] },

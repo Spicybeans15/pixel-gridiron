@@ -202,7 +202,7 @@ showHelp = function () {
   .x20ic{display:inline-block;min-width:44px;padding:5px 6px;font-size:11px;color:#120e1e;background:#ffd000;border:2px solid #000;box-shadow:0 3px 0 #000}
   .x20new{font-style:normal;font-size:7px;color:#120e1e;background:#62ff8a;padding:1px 3px;margin-left:3px;vertical-align:middle}
   .x5menu .x5util.x20util{grid-template-columns:repeat(6,1fr)}
-  .x5menu .x20arcBtn{color:#120e1e;background:#ffd000;border-color:#000}
+  .x5menu .x20arcBtn{color:#120e1e;border-color:#000}
   @media (max-width:640px){.x5menu .x5util.x20util{grid-template-columns:repeat(3,1fr)}.x5arcs.x20g4{grid-template-columns:1fr}}`;
   document.head.appendChild(st);
 })();

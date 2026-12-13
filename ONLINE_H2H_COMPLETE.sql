@@ -1,16 +1,57 @@
 -- ============================================================
 -- PIXEL GRIDIRON ONLINE H2H - COMPLETE DATABASE SETUP
--- Run Parts 2, 3, and 4 + missing GRANTs in Supabase SQL Editor
--- (Part 1: profiles & friends was already run)
+-- Run once in the Supabase SQL Editor; the whole paste is one transaction.
+-- Repairs Part 1 (friends table shape + missing GRANTs), then adds Parts 2, 3, 4.
+-- Safe to run again if anything fails: nothing is half-applied.
 -- ============================================================
 
 -- ============================================================
--- MISSING GRANTS FROM PART 1 (profiles & friends)
+-- MISSING GRANTS FROM PART 1 (profiles)
 -- ============================================================
-grant select on public.profiles, public.friends to anon, authenticated;
+grant select on public.profiles to anon, authenticated;
 grant insert, update on public.profiles to authenticated;
-grant insert, update (status) on public.friends to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+
+-- ============================================================
+-- PART 1 REPAIR: FRIENDS TABLE SHAPE
+-- An older build made public.friends with owner_id / friend_id columns. The game
+-- client reads a, b, status, requested_by, and the challenges policy below matches
+-- on a and b. If the old shape is there it is replaced once here; requests in it
+-- could never be read by this client, so they are dropped with it.
+-- A correct friends table (the a/b shape) is left alone; its policies are re-made.
+-- ============================================================
+do $$
+begin
+  if exists (select 1 from information_schema.tables
+             where table_schema = 'public' and table_name = 'friends')
+     and not exists (select 1 from information_schema.columns
+                     where table_schema = 'public' and table_name = 'friends' and column_name = 'a') then
+    drop table public.friends;
+  end if;
+end $$;
+
+create table if not exists public.friends (
+  a            uuid not null references auth.users(id) on delete cascade,
+  b            uuid not null references auth.users(id) on delete cascade,
+  status       text not null default 'pending' check (status in ('pending', 'accepted')),
+  requested_by uuid not null,
+  created_at   timestamptz not null default now(),
+  primary key (a, b),
+  check (a < b),
+  check (requested_by in (a, b))
+);
+alter table public.friends enable row level security;
+drop policy if exists "see own friendships" on public.friends;
+create policy "see own friendships" on public.friends for select to authenticated using (auth.uid() in (a, b));
+drop policy if exists "send a request" on public.friends;
+create policy "send a request" on public.friends for insert to authenticated with check (requested_by = auth.uid() and status = 'pending');
+drop policy if exists "accept a request" on public.friends;
+create policy "accept a request" on public.friends for update to authenticated using (auth.uid() in (a, b) and auth.uid() <> requested_by) with check (status = 'accepted');
+drop policy if exists "remove a friend" on public.friends;
+create policy "remove a friend" on public.friends for delete to authenticated using (auth.uid() in (a, b));
+revoke update on public.friends from authenticated, anon;
+grant select on public.friends to authenticated;
+grant insert, update (status), delete on public.friends to authenticated;
 
 -- ============================================================
 -- PART 2: CHALLENGES
@@ -31,10 +72,13 @@ create table if not exists public.challenges (
 );
 alter table public.challenges enable row level security;
 create index if not exists challenges_to on public.challenges (to_id, status, created_at);
+drop policy if exists "players see their challenges" on public.challenges;
 create policy "players see their challenges" on public.challenges for select to authenticated using (auth.uid() in (from_id, to_id));
+drop policy if exists "challenge a friend" on public.challenges;
 create policy "challenge a friend" on public.challenges for insert to authenticated with check (
   from_id = auth.uid() and status = 'sent' and to_team is null and answer is null and answer_ice is null
   and exists (select 1 from public.friends f where f.status = 'accepted' and f.a = least(from_id, to_id) and f.b = greatest(from_id, to_id)));
+drop policy if exists "players update their challenges" on public.challenges;
 create policy "players update their challenges" on public.challenges for update to authenticated using (auth.uid() in (from_id, to_id)) with check (auth.uid() in (from_id, to_id));
 
 create or replace function public.challenges_guard() returns trigger language plpgsql as $$
@@ -69,12 +113,14 @@ grant usage, select on all sequences in schema public to authenticated;
 -- PART 3: LIVE GAMES (PRIVATE REALTIME CHANNEL)
 -- ============================================================
 -- Run this, THEN go to Supabase Dashboard → Realtime → Settings → turn OFF "Allow public access"
+drop policy if exists "h2h players read" on realtime.messages;
 create policy "h2h players read" on realtime.messages for select to authenticated using (
   realtime.topic() like 'h2h-%' and exists (
     select 1 from public.challenges c
     where c.id::text = substr(realtime.topic(), 5) and auth.uid() in (c.from_id, c.to_id)
   )
 );
+drop policy if exists "h2h players send" on realtime.messages;
 create policy "h2h players send" on realtime.messages for insert to authenticated with check (
   realtime.topic() like 'h2h-%' and exists (
     select 1 from public.challenges c
@@ -100,8 +146,10 @@ create table if not exists public.match_reports (
   check (user_id <> opp_id)
 );
 alter table public.match_reports enable row level security;
+drop policy if exists "see own match reports" on public.match_reports;
 create policy "see own match reports" on public.match_reports for select to authenticated using (auth.uid() = user_id);
 revoke insert, update, delete on public.match_reports from authenticated, anon;
+grant select on public.match_reports to authenticated;
 
 create table if not exists public.h2h_records (
   user_id     uuid not null references auth.users(id) on delete cascade,
@@ -113,6 +161,7 @@ create table if not exists public.h2h_records (
   primary key (user_id, opp_id)
 );
 alter table public.h2h_records enable row level security;
+drop policy if exists "see own online record" on public.h2h_records;
 create policy "see own online record" on public.h2h_records for select to authenticated using (auth.uid() = user_id);
 revoke insert, update, delete on public.h2h_records from authenticated, anon;
 grant select on public.h2h_records to authenticated;
@@ -165,7 +214,7 @@ create or replace function public.h2h_report(
 ) returns void language plpgsql security definer set search_path = public as $$
 declare
   me uuid := auth.uid();
-  both int;
+  reports int;
 begin
   if me is null then raise exception 'sign in first'; end if;
   if p_match is null or p_opp is null or p_opp = me then raise exception 'bad match'; end if;
@@ -181,8 +230,8 @@ begin
   values (p_match, me, p_opp, p_my, p_their, p_outcome, coalesce(p_quit, false), coalesce(p_disconnect, false))
   on conflict (match_id, user_id) do nothing;
 
-  select count(*) into both from public.match_reports where match_id = p_match and user_id in (me, p_opp);
-  if both < 2 then return; end if;
+  select count(*) into reports from public.match_reports where match_id = p_match and user_id in (me, p_opp);
+  if reports < 2 then return; end if;
 
   -- only one call may write the records for this match
   update public.match_reports set finalized = true where match_id = p_match and finalized = false;

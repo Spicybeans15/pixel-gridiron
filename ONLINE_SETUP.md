@@ -218,6 +218,10 @@ a public profile for each signed-in player (their leaderboard name, when they we
 game version they run) and the friend list. Players can only change their own profile, only send
 requests as themselves, and only the person who received a request can accept it.
 
+If an earlier build of this section left a `friends` table with `owner_id` and `friend_id`
+columns, that table no longer matches the game client. Run the repair block at the top of
+`ONLINE_H2H_COMPLETE.sql` once; it replaces that table with the shape below.
+
 ```sql
 -- Online head to head, part 1: profiles and friends
 create table if not exists public.profiles (
@@ -424,7 +428,7 @@ create or replace function public.h2h_report(
 ) returns void language plpgsql security definer set search_path = public as $$
 declare
   me uuid := auth.uid();
-  both int;
+  reports int;
 begin
   if me is null then raise exception 'sign in first'; end if;
   if p_match is null or p_opp is null or p_opp = me then raise exception 'bad match'; end if;
@@ -440,8 +444,8 @@ begin
   values (p_match, me, p_opp, p_my, p_their, p_outcome, coalesce(p_quit, false), coalesce(p_disconnect, false))
   on conflict (match_id, user_id) do nothing;
 
-  select count(*) into both from public.match_reports where match_id = p_match and user_id in (me, p_opp);
-  if both < 2 then return; end if;
+  select count(*) into reports from public.match_reports where match_id = p_match and user_id in (me, p_opp);
+  if reports < 2 then return; end if;
 
   -- only one call may write the records for this match
   update public.match_reports set finalized = true where match_id = p_match and finalized = false;

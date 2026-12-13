@@ -2,6 +2,19 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 153, d: '2026-12-13', t: 'Personas, wear and everything Madden and CFB do', items: [
+    'Personality tags: every player now has a persona (IRONMAN, PRIMADONNA, MENTOR, GRINDER, CLUTCH, VOLATILE, CLASS ACT) built from his existing personality. The tag shows on his card and moves his morale each week.',
+    'Negotiation meters: when you haggle with an agent you can see his PATIENCE and his INTEREST in your offer move as you drag the sliders. Lowball him and patience drains; run it out and he refuses to talk again until next week.',
+    'Wear and tear: snaps, hits and age build up on every player all season at a different rate by position. Heavy wear raises injury risk. Open a player card and REST him for a week to bring it back down.',
+    'Free Agent Frenzy: free agency now runs in visible bidding rounds. See the top names on the board, place your offers, then RUN BIDDING ROUND to watch the league make its pitches.',
+    'Camp position battles: when two starters at the same spot are within six overall points in camp, run the rep. The winner takes a practice bump and the locker room notices.',
+    'Draft ticker: a THE PICK IS IN strip runs across the top of the draft board with the latest picks.',
+    'Commissioner toggles: set INJURIES, NIL OFFERS and the TRANSFER PORTAL on or off beside the conference editor in a college dynasty.',
+    'Weekly studio show: a named host recaps the week\'s top stories on your hub every week, plus a coaching agenda where staff trust earns you weekly actions (film study, recovery day, media day).',
+    'Trophy grid: fourteen new milestones in the trophy room, from a first win to a dynasty.',
+    'Replay frame control: press P in a replay to pause and frame-step with [ and ] (or the comma and period keys), and press N to drop a note on the timeline.',
+    'Seasonal broadcast packages brand the big weeks — Kickoff Classic, Thanksgiving, Week 18, the playoffs and the Super Bowl, plus kickoff weekend, rivalry week and the CFP in college — and player cards get Bronze, Silver, Gold and Elite ability tiers.',
+  ] },
   { v: 152, d: '2026-12-13', t: 'Refs, a 12-team playoff and college Saturdays', items: [
     'Officials: the referee announces penalties through the mic, a broadcast-style overlay measures close spots, and replay reviews use the real verdict language ("the ruling on the field is overturned").',
     'College: the playoff is now the 12-team format by default — top 4 seeds get byes, seeds 5-12 play on campus, and the quarterfinals land at the New Year\'s Six bowls. Choose 4, 8, 12 or 24 teams in the league screen.',

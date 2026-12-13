@@ -99,6 +99,19 @@ Quick play, exhibition, 2-player, daily challenge and practice on the title scre
 - **Records and shop:** single-game records for every mode, and coins that buy turf colors and footballs
 - **Online leaderboards** (the account button in the bottom-right corner of the title screen: CREATE ACCOUNT, or LEADERBOARD once you're signed in): a daily challenge board plus all-time boards for Red Zone Rush, Hail Mary, the two-minute drill, kicking, QB accuracy, the 40-yard dash and franchise titles. Sign in with a free account (email and password) and new bests post on their own. See `ONLINE_SETUP.md` to turn it on
 
+## Online head to head
+
+Sign in with the same account as the leaderboard, press **ONLINE HEAD TO HEAD** on the title screen, and add a friend by their leaderboard name. Once they accept, pick a friend, your team and the quarter length, and send a challenge. When they accept, the two games connect directly and kick off.
+
+- Each player uses the normal keyboard or gamepad controls on their own device: the ball carrier on offense, a defender on defense.
+- Both players pick a play on their own screen at the same time, with a 25-second pick clock. Field goals, punts and fourth-down calls are yours.
+- ESC pauses both games (3 pauses each, up to 60 seconds). FORFEIT counts as a loss. If the link drops, both games wait 60 seconds and reconnect to the same down; if it does not come back, the game is a draw.
+- A direct connection is tried first. If it cannot be made, the match falls back to a private Supabase Realtime channel and shows SLOW CONNECTION MODE.
+- Wins, losses, draws and disconnects are kept per friend and shown on the friends list and the online profile.
+
+Run the four "Online head to head" SQL sections in `ONLINE_SETUP.md` once to turn it on. Online games do not count toward your career record or the arcade leaderboards.
+
+
 ## Controls
 
 | Key | Action |

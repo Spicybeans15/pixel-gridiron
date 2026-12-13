@@ -305,3 +305,176 @@ end $$;
 drop trigger if exists challenges_guard on public.challenges;
 create trigger challenges_guard before update on public.challenges for each row execute function public.challenges_guard();
 ```
+
+## Online head to head, part 3: live games
+
+Paste this once in the Supabase SQL editor, then press RUN. It lets the two players of a match join
+a private Realtime channel, `h2h-<challenge id>`. That channel is only the fallback when a direct
+connection cannot be made; normal games go straight between the two browsers. Then open
+**Realtime → Settings** and turn **OFF** "Allow public access", so a private channel can only be
+joined by the two signed-in players in that challenge.
+
+A direct connection lets each player's browser see the other's IP address. You only ever connect to
+accepted friends.
+
+```sql
+-- Online head to head, part 3: the private fallback channel
+create policy "h2h players read" on realtime.messages for select to authenticated using (
+  realtime.topic() like 'h2h-%' and exists (
+    select 1 from public.challenges c
+    where c.id::text = substr(realtime.topic(), 5) and auth.uid() in (c.from_id, c.to_id)
+  )
+);
+create policy "h2h players send" on realtime.messages for insert to authenticated with check (
+  realtime.topic() like 'h2h-%' and exists (
+    select 1 from public.challenges c
+    where c.id::text = substr(realtime.topic(), 5) and auth.uid() in (c.from_id, c.to_id)
+  )
+);
+```
+
+## Online head to head, part 4: records
+
+Paste this once in the Supabase SQL editor, then press RUN. Each player reports the final score. When
+both reports are in, a database function writes the win, loss, draw and disconnect totals for both
+players. If the two reports disagree, the challenger's report (the game that ran the match) is the
+one recorded. A match where only one player ever reports is settled as a draw ten minutes later, and
+the player who never reported is charged a disconnect; the friends list does that settling the next
+time it loads records. Players can read their own records but cannot write them directly.
+
+```sql
+-- Online head to head, part 4: results and records
+create table if not exists public.match_reports (
+  match_id    uuid not null,
+  user_id     uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  opp_id      uuid not null,
+  my_score    int not null check (my_score between 0 and 500),
+  their_score int not null check (their_score between 0 and 500),
+  outcome     text not null check (outcome in ('win', 'loss', 'draw')),
+  quit        boolean not null default false,
+  disconnect  boolean not null default false,
+  finalized   boolean not null default false,
+  created_at  timestamptz not null default now(),
+  primary key (match_id, user_id),
+  check (user_id <> opp_id)
+);
+alter table public.match_reports enable row level security;
+create policy "see own match reports" on public.match_reports for select to authenticated using (auth.uid() = user_id);
+revoke insert, update, delete on public.match_reports from authenticated, anon;
+
+create table if not exists public.h2h_records (
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  opp_id      uuid not null references auth.users(id) on delete cascade,
+  w           int not null default 0 check (w >= 0),
+  l           int not null default 0 check (l >= 0),
+  d           int not null default 0 check (d >= 0),
+  disconnects int not null default 0 check (disconnects >= 0),
+  primary key (user_id, opp_id)
+);
+alter table public.h2h_records enable row level security;
+create policy "see own online record" on public.h2h_records for select to authenticated using (auth.uid() = user_id);
+revoke insert, update, delete on public.h2h_records from authenticated, anon;
+grant select on public.h2h_records to authenticated;
+
+create or replace function public.h2h_finalize(p_match uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  chal uuid;
+  r record;
+  o record;
+  r_dc int := 0;
+  o_dc int := 0;
+begin
+  select from_id into chal from public.challenges where id = p_match;
+  select * into r from public.match_reports where match_id = p_match and user_id = coalesce(chal, auth.uid());
+  if r is null then select * into r from public.match_reports where match_id = p_match order by created_at, user_id limit 1; end if;
+  if r is null then return; end if;
+  select * into o from public.match_reports where match_id = p_match and user_id <> r.user_id order by created_at, user_id limit 1;
+
+  if o is null then
+    -- one report only: a draw, and the player who never reported is charged a disconnect
+    insert into public.h2h_records as h (user_id, opp_id, w, l, d, disconnects)
+    values
+      (r.user_id, r.opp_id, 0, 0, 1, 0),
+      (r.opp_id, r.user_id, 0, 0, 1, 1)
+    on conflict (user_id, opp_id) do update set
+      d = h.d + excluded.d, disconnects = h.disconnects + excluded.disconnects;
+    return;
+  end if;
+
+  -- a lone "they disconnected" report that lands after the other player's report is charged;
+  -- two disconnect reports (the link itself broke) charge nobody
+  if r.disconnect and not o.disconnect and r.created_at > o.created_at then r_dc := 1; end if;
+  if o.disconnect and not r.disconnect and o.created_at > r.created_at then o_dc := 1; end if;
+
+  -- the referee's report wins any disagreement; records mirror each other
+  insert into public.h2h_records as h (user_id, opp_id, w, l, d, disconnects)
+  values
+    (r.user_id, r.opp_id, (r.outcome = 'win')::int, (r.outcome = 'loss')::int, (r.outcome = 'draw')::int, r_dc),
+    (o.user_id, o.opp_id, (r.outcome = 'loss')::int, (r.outcome = 'win')::int, (r.outcome = 'draw')::int, o_dc)
+  on conflict (user_id, opp_id) do update set
+    w = h.w + excluded.w, l = h.l + excluded.l, d = h.d + excluded.d,
+    disconnects = h.disconnects + excluded.disconnects;
+end $$;
+revoke all on function public.h2h_finalize(uuid) from public, anon, authenticated;
+
+create or replace function public.h2h_report(
+  p_match uuid, p_opp uuid, p_my int, p_their int,
+  p_outcome text, p_quit boolean, p_disconnect boolean
+) returns void language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  both int;
+begin
+  if me is null then raise exception 'sign in first'; end if;
+  if p_match is null or p_opp is null or p_opp = me then raise exception 'bad match'; end if;
+  if p_outcome not in ('win', 'loss', 'draw') then raise exception 'bad outcome'; end if;
+
+  -- a report has to come from a real challenge between the two players
+  if not exists (
+    select 1 from public.challenges
+    where id = p_match and me in (from_id, to_id) and p_opp in (from_id, to_id)
+  ) then raise exception 'not your match'; end if;
+
+  insert into public.match_reports (match_id, user_id, opp_id, my_score, their_score, outcome, quit, disconnect)
+  values (p_match, me, p_opp, p_my, p_their, p_outcome, coalesce(p_quit, false), coalesce(p_disconnect, false))
+  on conflict (match_id, user_id) do nothing;
+
+  select count(*) into both from public.match_reports where match_id = p_match and user_id in (me, p_opp);
+  if both < 2 then return; end if;
+
+  -- only one call may write the records for this match
+  update public.match_reports set finalized = true where match_id = p_match and finalized = false;
+  if not found then return; end if;
+
+  perform public.h2h_finalize(p_match);
+end $$;
+revoke all on function public.h2h_report(uuid, uuid, int, int, text, boolean, boolean) from public, anon;
+grant execute on function public.h2h_report(uuid, uuid, int, int, text, boolean, boolean) to authenticated;
+
+-- Settle this player's matches that still have only one report after ten minutes.
+create or replace function public.h2h_settle()
+returns int language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  m record;
+  done int := 0;
+begin
+  if me is null then raise exception 'sign in first'; end if;
+  for m in
+    select distinct match_id from public.match_reports
+    where (user_id = me or opp_id = me) and finalized = false
+      and created_at < now() - interval '10 minutes'
+  loop
+    update public.match_reports set finalized = true where match_id = m.match_id and finalized = false;
+    if found then
+      perform public.h2h_finalize(m.match_id);
+      done := done + 1;
+    end if;
+  end loop;
+  return done;
+end $$;
+revoke all on function public.h2h_settle() from public, anon;
+grant execute on function public.h2h_settle() to authenticated;
+```
+

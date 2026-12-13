@@ -877,7 +877,7 @@ function x5BallSide() {
 }
 function x5ClearEngineKeys() { for (const k of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', ' ', 'f', 'Shift']) KEYS[k] = false; }
 function x5KeyEvent(e) {
-  if (e._x5syn || !M || !M._loop || !M.x5two || M.paused) return;
+  if (e._x5syn || (M && M.x87) || !M || !M._loop || !M.x5two || M.paused) return;
   if (x5On('#modal')) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const L1 = X5_K1[k], L2 = X5_K2[e.key];

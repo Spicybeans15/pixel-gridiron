@@ -5,9 +5,9 @@
 // Players who are not signed in send nothing.
 'use strict';
 
-const X84 = { ready: null, timer: null, beatTimer: null, tab: 'friends', list: [], found: null, msg: null, sure: null };
+const X84 = { ready: null, timer: null, beatTimer: null, tab: 'friends', list: [], found: null, msg: null, sure: null, settledAt: 0, noSettle: false, recTotal: { w: 0, l: 0, d: 0, dc: 0 } };
 const X84_ONLINE_MS = 75000;
-function x84Reset() { X84.ready = null; }
+function x84Reset() { X84.ready = null; X84.settledAt = 0; X84.noSettle = false; }
 function x84Pair(id1, id2) { return id1 < id2 ? { a: id1, b: id2 } : { a: id2, b: id1 }; }
 function x84Tag(id) { return '#' + String(id).slice(0, 4).toUpperCase(); }
 
@@ -42,20 +42,43 @@ async function x84Find(name) {
     .map(r => ({ id: r.user_id, name: r.name, tag: x84Tag(r.user_id) }));
 }
 
+// Matches with only one report settle lazily: the server turns them into a draw and charges a
+// disconnect after ten minutes. Once a minute is plenty, and a project without the part-4 SQL
+// (404 on the rpc) is remembered so the friends list never retries it.
+async function x84Settle() {
+  if (X84.noSettle) return;
+  if (Date.now() - X84.settledAt < 60000) return;
+  X84.settledAt = Date.now();
+  try { await x17Api('/rest/v1/rpc/h2h_settle', { method: 'POST', body: {} }); }
+  catch (e) { if (e && e.status === 404) X84.noSettle = true; }
+}
+
 async function x84Friends() {
   const s = await x84Me(); if (!s) return [];
+  await x84Settle();
   const rows = await x17Api('/rest/v1/friends?select=a,b,status,requested_by') || [];
-  if (!rows.length) return [];
+  if (!rows.length) { X84.recTotal = { w: 0, l: 0, d: 0, dc: 0 }; return []; }
   const other = r => r.a === s.id ? r.b : r.a;
   const ids = rows.map(other);
   const profs = await x17Api(`/rest/v1/profiles?user_id=in.(${ids.join(',')})&select=user_id,name,last_seen,state,version`) || [];
-  const P = {}; profs.forEach(p => { P[p.user_id] = p; });
+  let recs = [];
+  if (!X84.noRec) {
+    try { recs = await x17Api('/rest/v1/h2h_records?select=opp_id,w,l,d,disconnects') || []; }
+    catch (e) { if (e && e.status === 404) X84.noRec = true; }
+  }
+  const R = {}; recs.forEach(r => { R[r.opp_id] = r; });
+  X84.recTotal = { w: 0, l: 0, d: 0, dc: 0 };
+  recs.forEach(r => {
+    X84.recTotal.w += r.w || 0; X84.recTotal.l += r.l || 0; X84.recTotal.d += r.d || 0;
+    X84.recTotal.dc += r.disconnects || 0;
+  });
+  const prof = {}; profs.forEach(p => { prof[p.user_id] = p; });
   const now = Date.now();
   const list = rows.map(r => {
-    const id = other(r), p = P[id] || {};
+    const id = other(r), p = prof[id] || {}, rec = R[id] || null;
     const status = r.status === 'accepted' ? 'friend' : r.requested_by === s.id ? 'outgoing' : 'incoming';
     const online = !!p.last_seen && now - Date.parse(p.last_seen) <= X84_ONLINE_MS;
-    return { id, name: p.name || 'PLAYER', tag: x84Tag(id), status, online, state: online ? (p.state || 'menu') : '', version: p.version || '' };
+    return { id, name: p.name || 'PLAYER', tag: x84Tag(id), status, online, state: online ? (p.state || 'menu') : '', version: p.version || '', rec };
   });
   const rank = x => x.status === 'incoming' ? 0 : x.status === 'friend' ? (x.online ? 1 : 2) : 3;
   return list.sort((x, y) => rank(x) - rank(y) || String(x.name).localeCompare(String(y.name)));
@@ -112,9 +135,16 @@ function x84ShowState(st) {
   return x84Shell(`<p>Online play isn't set up yet.</p>${X84_CLOSE}`);
 }
 
+function x84RecText(t) {
+  t = t || {};
+  const dc = t.dc || 0;
+  return `${t.w || 0}-${t.l || 0}-${t.d || 0} · ${dc} DISCONNECT${dc === 1 ? '' : 'S'}`;
+}
 function x84Row(f, btns) {
   const where = f.status !== 'friend' ? '' : f.state === 'game' ? 'IN A GAME' : f.online ? 'ONLINE' : 'OFFLINE';
-  return `<tr><td><span class="x84dot ${f.online ? 'on' : ''}"></span>${esc(f.name)} <small class="muted">${f.tag}</small></td><td class="small">${where}</td><td class="right">${btns}</td></tr>`;
+  const dcn = f.rec ? (f.rec.disconnects || 0) : 0;
+  const rec = f.rec ? `<small class="muted">${f.rec.w || 0}-${f.rec.l || 0}-${f.rec.d || 0}${dcn ? ` · ${dcn} DISCONNECT${dcn === 1 ? '' : 'S'}` : ''}</small>` : '';
+  return `<tr><td><span class="x84dot ${f.online ? 'on' : ''}"></span>${esc(f.name)} <small class="muted">${f.tag}</small>${rec ? ' ' + rec : ''}</td><td class="small">${where}</td><td class="right">${btns}</td></tr>`;
 }
 function x84ChalBtn(f) {
   const c = typeof x85CanChallenge === 'function' ? x85CanChallenge(f) : { ok: false, why: '' };
@@ -145,6 +175,7 @@ function x84Paint(full) {
   const tab = (t, n) => `<button class="pchip ${X84.tab === t ? 'on' : ''}" data-act="x84Tab" data-t="${t}">${n}</button>`;
   $('#x84Tabs').innerHTML = tab('friends', 'FRIENDS') + tab('requests', inc ? `REQUESTS (${inc})` : 'REQUESTS') + tab('add', 'ADD FRIEND');
   $('#x84Msg').innerHTML = X84.msg ? `<p class="${X84.msg.bad ? 'neg' : 'pos'}">${esc(X84.msg.t)}</p>` : '';
+  const recEl = $('#x84rec'); if (recEl && X84.recTotal) recEl.textContent = x84RecText(X84.recTotal);
   if (full || X84.tab !== 'add') $('#x84Body').innerHTML = x84Body(); // never wipe what's being typed
 }
 
@@ -154,7 +185,7 @@ async function x84Open() {
   if (st !== 'ok') return x84ShowState(st);
   x84Beat();
   const s = await x84Me();
-  x84Shell(`<p class="small">ONLINE · <b>${esc(s ? s.name : '')}</b></p><div class="filters" id="x84Tabs"></div><div id="x84Msg"></div><div id="x84Body"><p class="muted">Loading...</p></div>${X84_CLOSE}`);
+  x84Shell(`<p class="small">ONLINE · <b>${esc(s ? s.name : '')}</b> · RECORD <b id="x84rec">${x84RecText(X84.recTotal)}</b></p><div class="filters" id="x84Tabs"></div><div id="x84Msg"></div><div id="x84Body"><p class="muted">Loading...</p></div>${X84_CLOSE}`);
   try { X84.list = await x84Friends(); } catch (e) { X84.list = []; X84.msg = { t: "Couldn't load your friends: " + e.message, bad: true }; }
   x84Paint(true);
   x84Stop(); X84.timer = setInterval(x84Refresh, 5000); // a second open while this one waited must not leave two timers

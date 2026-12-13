@@ -160,3 +160,15 @@ body.flook.fl-title #title .btn:active { box-shadow: inset 0 0 0 2px var(--fl-na
   padding: 14px 16px; background: #15335a; color: #fff; border: 3px solid #f6c21a; box-shadow: 6px 6px 0 rgba(4,12,24,.8); }
 #x85inc h3 { margin: 0 0 6px; font-size: 11px; color: #f6c21a; line-height: 1.5; }
 #x85inc .x85team { margin: 4px 0 10px; }
+/* online head to head: the live match */
+.x87pc { margin: 0 0 8px; padding: 5px 8px; background: #0d2440; border: 2px solid #f6c21a; color: #fff; font-size: 10px; text-align: center; letter-spacing: 1px; }
+.x87pc b { color: #f6c21a; }
+#x87pause { position: fixed; inset: 0; z-index: 12000; display: none; align-items: center; justify-content: center; background: rgba(6,16,30,.82); }
+#x87pause.on { display: flex; }
+#x87pause .mbox { width: 380px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 18px; background: #15335a; color: #fff; border: 3px solid #f6c21a; box-shadow: 6px 6px 0 rgba(4,12,24,.8); text-align: center; }
+#x87pause h2 { margin: 0 0 8px; color: #f6c21a; }
+#x87pause .x87cnt { font-size: 12px; margin: 0 0 14px; }
+#x87pause .center.col { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.x87res { font-size: 11px; letter-spacing: 1px; }
+.pcard.picked { opacity: .5; }
+

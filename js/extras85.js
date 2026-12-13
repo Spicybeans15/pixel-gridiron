@@ -36,7 +36,8 @@ async function x85Answer(id, accept, team) {
   return rows[0] || null;
 }
 async function x85Close(id, status) {
-  await x17Api(`/rest/v1/challenges?id=eq.${encodeURIComponent(id)}&status=eq.sent`, { method: 'PATCH', prefer: 'return=minimal', body: { status } });
+  const filter = status === 'cancelled' ? 'status=in.(sent,accepted)' : 'status=eq.sent';
+  await x17Api(`/rest/v1/challenges?id=eq.${encodeURIComponent(id)}&${filter}`, { method: 'PATCH', prefer: 'return=minimal', body: { status } });
 }
 
 // ---------------------------------------------------------------------
@@ -117,15 +118,36 @@ async function x85WaitTick() {
   } catch (e) { } finally { if (X85.out === o) X85.busy = false; }
 }
 
-// part 3 replaces this with the live game
-function x85OnMatch(row, side, oppName) {
-  const mine = side === 'home' ? row.from_team : row.to_team, theirs = side === 'home' ? row.to_team : row.from_team;
+// part 3: connect the two games and kick off
+async function x85OnMatch(row, side, oppName) {
+  x85StopWait();
   const opp = side === 'home' ? row.to_id : row.from_id;
   if (X85.inc && opp && X85.inc.row.from_id === opp) { X85.seen[X85.inc.row.id] = true; x85HideInc(); } // the stale pop-up must not sit over the match
-  modal(`<div class="x85pop"><h2>MATCH READY</h2>
-    <p>YOU (${esc(x85TeamName(mine))}) vs ${esc(oppName || 'YOUR FRIEND')} (${esc(x85TeamName(theirs))}) · ${row.qlen / 60}-MIN QUARTERS</p>
-    <p class="small muted">Live online games arrive in the next update.</p>
-    <div class="center"><button class="btn" data-act="closeModal">CLOSE</button></div></div>`, true);
+  const mine = side === 'home' ? row.from_team : row.to_team, theirs = side === 'home' ? row.to_team : row.from_team;
+  // the in-page test harness has no second device: stop at the ready screen
+  if (window.hx && hx._stubbed) {
+    modal(`<div class="x85pop"><h2>MATCH READY</h2>
+      <p>YOU (${esc(x85TeamName(mine))}) vs ${esc(oppName || 'YOUR FRIEND')} (${esc(x85TeamName(theirs))}) · ${row.qlen / 60}-MIN QUARTERS</p>
+      <div class="center"><button class="btn" data-act="closeModal">CLOSE</button></div></div>`, true);
+    return;
+  }
+  modal(`<div class="x85pop x87conn"><h2>ONLINE GAME</h2><p>CONNECTING...</p>
+    <p class="small muted">You (${esc(x85TeamName(side === 'home' ? row.from_team : row.to_team))}) vs ${esc(oppName || 'YOUR FRIEND')} (${esc(x85TeamName(side === 'home' ? row.to_team : row.from_team))}) · ${row.qlen / 60}-MIN QUARTERS</p>
+    <div class="center"><button class="btn" data-act="x85Cancel">CANCEL</button></div></div>`, true);
+  const role = side === 'home' ? 'ref' : 'guest';
+  const say = txt => { const p = $('#modal .x87conn p'); if (p) p.textContent = txt; };
+  try {
+    const link = await x86Connect(row, role, say, { name: oppName });
+    if (!$('#modal .x87conn')) { try { link.close(); } catch (e) { } return; }
+    await x87Begin(row, side, oppName, link);
+  } catch (e) {
+    if (!/cancelled/.test(e.message)) {
+      modal(`<div class="x85pop"><h2>ONLINE GAME</h2><p class="neg">${esc(e.message || "Couldn't connect.")}</p>
+        <div class="center"><button class="btn" data-act="x84Open">◀ BACK</button> <button class="btn" data-act="closeModal">CLOSE</button></div></div>`, true);
+    } else {
+      x85Said(e.message);
+    }
+  }
 }
 
 document.addEventListener('click', ev => {

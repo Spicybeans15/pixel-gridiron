@@ -1,7 +1,7 @@
 // ===================== League model: players, contracts, cap, sims, franchise =====================
 'use strict';
 
-const rnd = Math.random;
+let rnd = Math.random;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const rint = (a, b) => Math.floor(a + rnd() * (b - a + 1));
 const pick = arr => arr[Math.floor(rnd() * arr.length)];

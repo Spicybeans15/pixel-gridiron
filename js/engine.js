@@ -234,11 +234,11 @@ function crowdSurges(dt) {
   if (M.surgeCD > 0) return;
   const q4 = M.qtr >= 4, close = Math.abs(M.score.home - M.score.away) <= 8;
   const gap = (q4 ? (close ? 4 : 6) : M.qtr === 3 ? 11 : 15) / ((M.opts && M.opts.stakeLvl) || 1); // average seconds between surges; big games are louder
-  M.surgeCD = gap * (0.6 + Math.random() * 0.8);
-  let lvl = 0.35 + Math.random() * 0.3;
+  M.surgeCD = gap * (0.6 + rnd() * 0.8);
+  let lvl = 0.35 + rnd() * 0.3;
   if (q4) lvl *= close ? 1.6 : 1.3;
   if (M.phase === 'presnap' && M.poss === 'away') lvl *= 1.25; // home fans get loud for the defense
-  SFX.swell(Math.min(1.1, lvl), 1.2 + Math.random() * (q4 ? 2 : 1.2));
+  SFX.swell(Math.min(1.1, lvl), 1.2 + rnd() * (q4 ? 2 : 1.2));
 }
 
 function hype(side, amt) {

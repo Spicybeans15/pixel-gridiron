@@ -2,6 +2,13 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 151, d: '2026-12-12', t: 'Online games', items: [
+    'Play a friend live: after they accept your challenge, the two games connect directly and kick off. Each player uses the normal keyboard or gamepad controls on their own device.',
+    'Both players pick their play on their own screen; the snap waits for both, with a 25-second pick clock. Field goals, punts and fourth-down calls stay yours.',
+    'Press ESC to pause (3 times each, up to 60 seconds). FORFEIT counts as a loss. If the link drops, both games wait 60 seconds and reconnect to the same down; if it does not come back it is a draw.',
+    'Your online win-loss-draw record and disconnect count now show on the friends list. Run the new part 3 and part 4 SQL in ONLINE_SETUP.md first.',
+    'A slow network falls back to a private Realtime channel and shows SLOW CONNECTION MODE.',
+  ] },
   { v: 150, d: '2026-12-12', t: 'Online challenges', items: [
     'Challenge an online friend: pick your team and quarter length, then wait up to 60 seconds for their answer.',
     'When a friend challenges you, a pop-up shows on any menu screen with ACCEPT and DECLINE. It never shows during a game.',

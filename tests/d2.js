@@ -134,17 +134,18 @@ test('fix: the incoming pop-up hides for a game, after the match, and when the r
 test('fix: SEND re-checks the friend first', async t => {
   const f = d2Fake({ me: ME, answer: p => /friends\?/.test(p) ? [{ a: LO, b: ME, status: 'accepted', requested_by: LO }] : [{ user_id: LO, name: 'ZED', last_seen: new Date().toISOString(), state: 'game', version: GAME_VERSION_STR }] });
   X84.list = [fr()]; x85Setup(LO); await x85Go(LO);
-  t.ok(!f.calls.some(c => c.method === 'POST') && /in a game/.test($('#x85Msg').textContent), 'refused with the reason');
+  t.ok(!f.calls.some(c => c.method === 'POST' && !/h2h_settle/.test(c.path)) && /in a game/.test($('#x85Msg').textContent), 'refused with the reason');
   closeModal(); f.restore();
 });
 test('fix: SEND only once, and leaving the pop-up while sending cancels it', async t => {
   let release; const gate = new Promise(r => release = r);
   const f = d2Fake({ me: ME, answer: async (p, o) => /friends\?/.test(p) ? [{ a: LO, b: ME, status: 'accepted', requested_by: LO }]
     : /profiles\?/.test(p) ? [{ user_id: LO, name: 'ZED', last_seen: new Date().toISOString(), state: 'menu', version: GAME_VERSION_STR }]
+    : /h2h_settle/.test(p) ? []
     : o.method === 'POST' ? (await gate, [{ id: 's7', status: 'sent', from_team: 0, qlen: 180 }]) : [] });
   X84.list = [fr()]; x85Setup(LO);
   const a = x85Go(LO), b = x85Go(LO); await new Promise(r => setTimeout(r, 40)); closeModal(); release(); await a; await b;
-  t.ok(f.calls.filter(c => c.method === 'POST').length === 1, 'one POST');
+  t.ok(f.calls.filter(c => c.method === 'POST' && !/h2h_settle/.test(c.path)).length === 1, 'one POST');
   t.ok(f.calls.some(c => c.method === 'PATCH' && /s7/.test(c.path) && c.body.status === 'cancelled') && !X85.poll && !$('#modal .x85wait'), 'cancelled, no waiting screen');
   f.restore();
 });

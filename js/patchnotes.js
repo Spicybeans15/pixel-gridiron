@@ -2,6 +2,15 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 152, d: '2026-12-13', t: 'Refs, a 12-team playoff and college Saturdays', items: [
+    'Officials: the referee announces penalties through the mic, a broadcast-style overlay measures close spots, and replay reviews use the real verdict language ("the ruling on the field is overturned").',
+    'College: the playoff is now the 12-team format by default — top 4 seeds get byes, seeds 5-12 play on campus, and the quarterfinals land at the New Year\'s Six bowls. Choose 4, 8, 12 or 24 teams in the league screen.',
+    'Every school now has a stadium tradition that fires during home games (the Whiteout, the Twelfth Man, the Tortilla Toss, the Hedge Walk and more), with its own crowd boost and a line on the game card.',
+    'Franchise: kickoffs use the real pro formation with the landing-zone overlay, and ONSIDE KICK can be set to ANY TIME in settings.',
+    'New Next Gen Stats card after plays (EPA, win probability, completion probability, separation and top speed), toggled in settings.',
+    'Cause weeks follow the calendar: Crucial Catch in October, Salute to Service in November, My Cause My Cleats in early December, Inspire Change in January. Alternate and throwback uniforms come out on set weeks, and pro players wear Guardian Caps in practice.',
+    'College desk: weekly CFP rankings from week 9, Heisman finalists and a ceremony, a bowl gift suite screen, senior day, and a spring game in the offseason.',
+  ] },
   { v: 151, d: '2026-12-12', t: 'Online games', items: [
     'Play a friend live: after they accept your challenge, the two games connect directly and kick off. Each player uses the normal keyboard or gamepad controls on their own device.',
     'Both players pick their play on their own screen; the snap waits for both, with a 25-second pick clock. Field goals, punts and fourth-down calls stay yours.',

@@ -17,11 +17,11 @@ function x60IsParty() { const o = M && M.opts; return !!(o && o.party); }
 let _x60R = null;
 function x60Rand() { return M && M.opts && M.opts.daily && _x60R ? _x60R() : rnd(); }
 if (typeof GSET !== 'undefined') {
-  if (GSET.x60kickoff == null) GSET.x60kickoff = 'classic';
+  if (GSET.x60kickoff == null) GSET.x60kickoff = 'modern';
   if (GSET.x60stars == null) GSET.x60stars = false;
 }
 SETTING_ROWS.push(
-  ['x60kickoff', 'KICKOFF RULES', [['classic', 'CLASSIC'], ['modern', 'MODERN']], 'Modern: the coverage team lines up at the receivers\' 40 and nobody moves until the catch, so more kicks get returned.'],
+  ['x60kickoff', 'KICKOFF RULES', [['classic', 'CLASSIC'], ['modern', 'MODERN']], 'Modern: pro games use the NFL dynamic kickoff - coverage lines up at the receivers\' 40 and nobody moves until the catch. College Mode always kicks off the classic way.'],
   ['x60stars', 'STAR POWERS', [[false, 'OFF'], [true, 'ON']], 'Each team\'s top 2 players get a power that switches on after 2 big plays (never in Daily Challenge or ranked arcade games).'],
 );
 const _x60Start = startMatch;
@@ -323,7 +323,7 @@ const _x60Ret = setupReturnPlay;
 setupReturnPlay = function (kind) {
   const r = _x60Ret.apply(this, arguments);
   try {
-    if (kind === 'kickoff' && GSET.x60kickoff === 'modern' && !M.onside) {
+    if (kind === 'kickoff' && GSET.x60kickoff === 'modern' && !M.onside && !(M.opts && M.opts.x30)) {
       const P = M.play, los = M.los;
       for (const e of M.ents) {
         if (e.role === 'kcov') { e.x = los + 25; e.homeX = e.x; }

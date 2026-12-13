@@ -16,9 +16,9 @@
     'extras58', 'extras59', 'extras60', 'extras61', 'extras62', 'extras63', 'extras64', 'extras65', 'extras66', 'extras67',
     'extras68', 'extras69', 'extras70', 'extras71', 'extras72', 'extras73', 'extras74', 'extras75', 'extras76', 'extras77',
     'extras78', 'extras79', 'extras80', 'extras81', 'extras82', 'extras83', 'extras84', 'extras85', 'extras86', 'extras87',
-    'patchnotes',
+    'extras88', 'extras91', 'extras93', 'patchnotes',
   ];
-  const V = '151';
+  const V = '152';
   const N = FILES.length;
   let injected = false, settled = 0, finished = false, ready = false, pending = null, noteEl = null;
   let resolveReady;

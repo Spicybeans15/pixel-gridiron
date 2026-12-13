@@ -45,9 +45,17 @@ const TitleAnim = {
     const stars = Array.from({ length: 70 }, () => [rint(0, 479), rint(0, 34), rnd()]);
     const tcv = $('#trophyCv'), tctx = tcv && tcv.getContext('2d');
     let fw = [], hypeV = 0, nextHype = 3;
-    let last = performance.now();
+    let last = performance.now(), lastDraw = 0;
+    // The title scene is ambient (slow pan, drifting runners, crowd murmur): 30 fps
+    // is visually identical to 60 and halves the per-second cost of redrawing the
+    // whole stadium while the player sits on the menu.
+    const MIN_FRAME = 1000 / 30 - 1;
     const loop = (now) => {
       if (!this.on) return;
+      requestAnimationFrame(loop);
+      if (now - lastDraw < MIN_FRAME) return;
+      lastDraw = now;
+      // dt spans any skipped frames, so the pan and the fireworks keep real-time speed
       const dt = Math.min(0.05, (now - last) / 1000); last = now; this.t += dt;
       const t = this.t;
       const cam = 30 + Math.sin(t * 0.1) * 18;
@@ -76,7 +84,6 @@ const TitleAnim = {
       for (const o of all.sort((a, b) => a.y - b.y)) { const X = sx(o.x, cam); if (X > -20 && X < VIEW_W + 20) { drawPlayer(ctx, X, sy(o.y), o.pl, t); if (o.pl.pole) drawPole(ctx, X, sy(o.y), o.pl, t); } }
       ctx.fillStyle = 'rgba(8,6,20,0.28)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       if (tctx) { tctx.clearRect(0, 0, tcv.width, tcv.height); drawTrophy(tctx, 20, 64, t, 1); }
-      requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
   },
@@ -1688,7 +1695,13 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').classList.contains('on')) closeModal(); });
 
-window.addEventListener('load', () => {
+// Paint the title as soon as the DOM is parsed. js/loader.js then injects the
+// feature tier (which patches the engine in place); FEATURES_READY gates every
+// mode, so nothing can start against a half-patched build.
+function bootGame() {
   buildTextures();
   showTitle();
-});
+  try { window.dispatchEvent(new Event('pixboot')); } catch (e) { }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootGame, { once: true });
+else bootGame();

@@ -69,6 +69,13 @@ try {
   try { await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true }); } catch (e) { }
   await send('Page.navigate', { url: URL + (URL.includes('?') ? '&' : '?') + 't=' + Date.now() });
   await sleep(1800);
+  // The feature tier now boots after first paint; wait for it explicitly so the
+  // harness's save stubs are installed after every feature's top-level code has
+  // run (several files re-assign the save helpers during boot).
+  await evaluate(`Promise.race([
+    (window.FEATURES_READY || Promise.resolve()).then(() => 'ok'),
+    new Promise(r => setTimeout(() => r('timeout'), 30000))
+  ])`);
   await evaluate(`(async()=>{ const s=document.createElement('script'); s.src='tests/_harness.js?'+Date.now(); document.head.appendChild(s); await new Promise(r=>s.onload=r); return 'ok'; })()`);
   let bad = 0;
   for (const f of list) {

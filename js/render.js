@@ -57,14 +57,27 @@ function drawText(ctx, str, x, y, s, color, align, shadow) {
 }
 
 // ---- colour helpers ----
+// shade() runs several times per athlete per limb on every drawn frame, but it
+// only ever sees a handful of (colour, amount) pairs — team colours, skins and
+// gear. Memoise it so the per-frame cost is a map lookup instead of a parseInt
+// plus string rebuild (it was ~8% of a match frame on its own).
+const _shadeCache = new Map();
 function shade(hex, amt) {
+  const key = hex + '|' + amt;
+  const hit = _shadeCache.get(key);
+  if (hit !== undefined) return hit;
   let c = hex.replace('#', '');
   if (c.length === 3) c = c.split('').map(ch => ch + ch).join('');
   const n = parseInt(c, 16);
   let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
   if (amt < 0) { r *= 1 + amt; g *= 1 + amt; b *= 1 + amt; } else { r += (255 - r) * amt; g += (255 - g) * amt; b += (255 - b) * amt; }
-  return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const out = '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  if (_shadeCache.size < 4096) _shadeCache.set(key, out); // bounded: never grow with playtime
+  return out;
 }
+// Per-player shaded-colour palettes (keyed by the render object, so nothing is
+// attached to player data that could be serialised into a save).
+const _palCache = new WeakMap();
 function lum(hex) { const n = parseInt(hex.replace('#', ''), 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; }
 
 // ---- field textures ----
@@ -84,6 +97,14 @@ const CAMY_MAX = FIELD_BOT + SIDE_BOT + WALL_H + LOW_STAND - VIEW_H;
 // ---- stadium: crowd, walls, sidelines ----
 const FAN_COLS = ['#e63946', '#f1faee', '#a8dadc', '#ffbe0b', '#3a86ff', '#8338ec', '#fb5607', '#2ec4b6', '#ffd6a5', '#222831'];
 const hsh = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
+// integer hash for the crowd: same 0..1 distribution as hsh, but no Math.sin in the per-fan loop
+const fh = (a, b) => {
+  let h = Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b | 0) + 0x165667b1, 0xc2b2ae35);
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
+  h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+};
 // draws rows of fans between screen rows y0..y1. par = parallax factor, hype 0..3
 function drawCrowd(ctx, y0, y1, camX, par, t, hype, rowH, seed, home, away, fx) {
   if (y1 < 0 || y0 > VIEW_H) return;
@@ -110,11 +131,11 @@ function drawCrowd(ctx, y0, y1, camX, par, t, hype, rowH, seed, home, away, fx) 
         ctx.fillStyle = '#5a5478'; ctx.fillRect(AX, yy + rowH - 1, sp + 1, 1);
         continue;
       }
-      const h = hsh(i, r + seed);
+      const h = fh(i, r + seed);
       if (h < 0.1) continue; // empty seat
       const X = Math.round(i * sp + off + so);
       let shirt;
-      const h2 = hsh(i + 7, r * 3 + seed);
+      const h2 = fh(i + 7, r * 3 + seed);
       if (home && h2 < 0.5) shirt = h2 < 0.36 ? home.c1 : home.c2;
       else if (away && h2 < 0.6) shirt = away.c1;
       else shirt = FAN_COLS[Math.floor(h2 * 97) % FAN_COLS.length];
@@ -138,14 +159,14 @@ function drawCrowd(ctx, y0, y1, camX, par, t, hype, rowH, seed, home, away, fx) 
         if (excited) { ctx.fillStyle = shirt; ctx.fillRect(X, yb - 1, 1, 1); }
         else if (towels && h > 0.5 && Math.sin(t * 12 + h * 30) > 0) { ctx.fillStyle = towelC; ctx.fillRect(X, yb - 2, 2, 1); }
       }
-      if (hype > 0.5 && hsh(i + Math.floor(t * 20), r) > 0.9985) { ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 1, yb - 1, 3, 3); } // camera flash
+      if (hype > 0.5 && fh(i + Math.floor(t * 20), r) > 0.9985) { ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 1, yb - 1, 3, 3); } // camera flash
     }
   }
   // vendors working the aisles: each aisle may have one, climbing slowly up and down the steps
   if (fx.vendors && aisle) {
     const i0 = Math.floor(-off / sp / aisle) - 1, i1 = i0 + Math.ceil(VIEW_W / sp / aisle) + 2;
     for (let a = i0; a <= i1; a++) {
-      const h = hsh(a * 3.7, seed + 11);
+      const h = fh(a * 3.7, seed + 11);
       if (h < 0.45) continue;
       const X = Math.round(a * aisle * sp + off) + 1;
       const span = y1 - y0 - 9;
@@ -499,6 +520,7 @@ function drawField(ctx, camX, offT, defT, t, opts) {
 // screen-space confetti for touchdowns
 function spawnConfetti(list, cols) {
   for (let i = 0; i < 90; i++) list.push({ x: rnd() * VIEW_W, y: -rnd() * 80, vy: 25 + rnd() * 30, ph: rnd() * 6, c: pick(cols), w: rnd() < 0.5 ? 2 : 1 });
+  if (list.length > 400) list.splice(0, list.length - 400); // ceiling: a burst of touchdowns can't grow it forever
 }
 function drawConfetti(ctx, list, dt) {
   for (const c of list) {
@@ -852,6 +874,32 @@ function drawPlayer(ctx, X, Y, pl, t) {
   const gCleat = acc && (acc >>> 5) % 3 === 0 ? '#ececec' : '#0d0d12';
   const gVisor = acc && padded && (acc >>> 7) % 4 === 0 ? ((acc >>> 9) % 2 ? '#141420' : '#7fa6c8') : null;
   const gTowel = acc && padded && /^(QB|WR|RB|CB|S|TE)$/.test(pl.pos || '') && (acc >>> 11) % 3 === 0;
+  // Shaded palette: shade() is memoised, but each call still builds a cache key and
+  // looks it up. A player draws ~22 shaded colours every frame (both legs, both arms,
+  // jersey, helmet), all of them fixed by his uniform, skin and gear. Compute them
+  // once per player and reuse; pl objects live for a whole match, so this is a hit
+  // on every later frame.
+  const palKey = C.jersey + C.pants + C.sock + C.helmet + C.stripe + (C.trim || '') + (C.glove || '') + (C.mask || '') + (pl.skin || '') + (gSleeve || '') + gCleat + (pl.poms || '') + acc;
+  let PAL = _palCache.get(pl);
+  if (!PAL || PAL.k !== palKey) {
+    const pantsD = shade(C.pants, -0.25);
+    PAL = {
+      k: palKey,
+      pantsD, pantsDHi: shade(pantsD, 0.22), pantsDLo: shade(pantsD, -0.12), pantsDLt: shade(pantsD, 0.1),
+      sockD: shade(C.sock, -0.25),
+      trimD: C.trim ? shade(C.trim, -0.3) : null, trimD2: C.trim ? shade(C.trim, -0.35) : null,
+      pantsHi: shade(C.pants, 0.22), pantsLo: shade(C.pants, -0.12), pantsLt: shade(C.pants, 0.1),
+      cleatD: shade(gCleat, -0.3),
+      skinD: shade(pl.skin, -0.25), skinDD: shade(pl.skin, -0.4), skinLo: shade(pl.skin, -0.16),
+      skinBrim: shade(pl.skin, -0.2), skinNose: shade(pl.skin, -0.14),
+      jerseyD: shade(C.jersey, -0.3), jerseyHi: shade(C.jersey, 0.22), jerseyLo: shade(C.jersey, -0.24),
+      jerseyDk: shade(C.jersey, -0.35), jerseyLt: shade(C.jersey, 0.18),
+      gloveD: C.glove ? shade(C.glove, -0.25) : null,
+      helmD: shade(C.helmet, -0.28), helmLit: shade(C.helmet, 0.25), stripeD: shade(C.stripe, -0.3),
+      sleeveD: gSleeve ? shade(gSleeve, -0.3) : null, pomsD: pl.poms ? shade(pl.poms, -0.3) : null,
+    };
+    _palCache.set(pl, PAL);
+  }
   // torso: shoulder pads wide, tapering to a narrower waist (linemen stay thick through the gut)
   const torso = (sx, sy, hx, hy, grow) => {
     const n = Math.max(1, Math.round(Math.hypot(hx - sx, hy - sy)));
@@ -870,45 +918,45 @@ function drawPlayer(ctx, X, Y, pl, t) {
     return [sh[0] + dx / 2 + nx * off * 0.85 - 0.3, sh[1] + dy / 2 + ny * off * 0.85];
   };
   const leg = (i, dark) => {
-    const pants = dark ? shade(C.pants, -0.25) : C.pants, sock = dark ? shade(C.sock, -0.25) : C.sock;
+    const pants = dark ? PAL.pantsD : C.pants, sock = dark ? PAL.sockD : C.sock;
     ctx.fillStyle = pants;
     thickLine(ctx, px(P.hip), py(P.hip), px(P.knees[i]), py(P.knees[i]), lw);
     if (padded && C.trim) { // pant-leg stripe down the outside of the thigh
-      ctx.fillStyle = dark ? shade(C.trim, -0.3) : C.trim;
+      ctx.fillStyle = dark ? PAL.trimD : C.trim;
       thickLine(ctx, px(P.hip) + (f > 0 ? -1 : 1), py(P.hip), px(P.knees[i]) + (f > 0 ? -1 : 1), py(P.knees[i]) - 1, 1);
     }
     ctx.fillStyle = sock;
     thickLine(ctx, px(P.knees[i]), py(P.knees[i]), px(P.feet[i]), py(P.feet[i]), Math.max(2, lw - 1));
     if (padded) {
-      ctx.fillStyle = shade(pants, 0.22); ctx.fillRect(px(P.knees[i]) - (f > 0 ? 0 : 1), py(P.knees[i]) - 1, 2, 1); // knee pad
-      ctx.fillStyle = dark ? shade(pants, -0.12) : shade(pants, 0.1); // light on the front of the thigh
+      ctx.fillStyle = dark ? PAL.pantsDHi : PAL.pantsHi; ctx.fillRect(px(P.knees[i]) - (f > 0 ? 0 : 1), py(P.knees[i]) - 1, 2, 1); // knee pad
+      ctx.fillStyle = dark ? PAL.pantsDLo : PAL.pantsLt; // light on the front of the thigh
       ctx.fillRect(Math.round((px(P.hip) + px(P.knees[i])) / 2) + (f > 0 ? 1 : -1), Math.round((py(P.hip) + py(P.knees[i])) / 2), 1, 2);
-      if (C.trim) { ctx.fillStyle = dark ? shade(C.trim, -0.3) : C.trim; ctx.fillRect(px(P.knees[i]) - 1, py(P.knees[i]) + 1, Math.max(2, lw - 1), 1); } // sock stripe
+      if (C.trim) { ctx.fillStyle = dark ? PAL.trimD : C.trim; ctx.fillRect(px(P.knees[i]) - 1, py(P.knees[i]) + 1, Math.max(2, lw - 1), 1); } // sock stripe
     }
     // cleat: heel + toe pointing the way he faces, with a sole line
     const fx = px(P.feet[i]), fy = py(P.feet[i]);
-    ctx.fillStyle = dark ? shade(gCleat, -0.3) : gCleat;
+    ctx.fillStyle = dark ? PAL.cleatD : gCleat;
     ctx.fillRect(fx - (f > 0 ? 1 : 2), fy - 1, 4, 2);
     ctx.fillStyle = gCleat === '#0d0d12' ? '#2a2a34' : '#8a8a96'; ctx.fillRect(fx - (f > 0 ? 1 : 2), fy, 4, 1);
     if (!dark && padded && gCleat === '#0d0d12') { ctx.fillStyle = '#e8e8e8'; ctx.fillRect(fx + (f > 0 ? 2 : -2), fy - 1, 1, 1); }
   };
   const arm = (i, dark) => {
     const sh = [P.sh[0], P.sh[1] + 1], el = elbow(i), h = P.hands[i];
-    const sk = dark ? shade(pl.skin, -0.25) : pl.skin, arm2 = gSleeve ? (dark ? shade(gSleeve, -0.3) : gSleeve) : sk;
+    const sk = dark ? PAL.skinD : pl.skin, arm2 = gSleeve ? (dark ? PAL.sleeveD : gSleeve) : sk;
     if (padded) { // short sleeve over the pads, bare (or sleeved) bicep below it
       const mx = sh[0] + (el[0] - sh[0]) * 0.5, my = sh[1] + (el[1] - sh[1]) * 0.5;
       ctx.fillStyle = arm2; thickLine(ctx, px([mx, my]), py([mx, my]), px(el), py(el), aw);
-      ctx.fillStyle = dark ? shade(C.jersey, -0.3) : C.jersey; thickLine(ctx, px(sh), py(sh), px([mx, my]), py([mx, my]), aw);
-      if (C.trim) { ctx.fillStyle = dark ? shade(C.trim, -0.3) : C.trim; ctx.fillRect(px([mx, my]) - (aw > 2 ? 1 : 0), py([mx, my]), aw > 2 ? 2 : 1, 1); } // sleeve hem stripe
+      ctx.fillStyle = dark ? PAL.jerseyD : C.jersey; thickLine(ctx, px(sh), py(sh), px([mx, my]), py([mx, my]), aw);
+      if (C.trim) { ctx.fillStyle = dark ? PAL.trimD : C.trim; ctx.fillRect(px([mx, my]) - (aw > 2 ? 1 : 0), py([mx, my]), aw > 2 ? 2 : 1, 1); } // sleeve hem stripe
     } else {
-      ctx.fillStyle = dark ? shade(C.jersey, -0.3) : C.jersey;
+      ctx.fillStyle = dark ? PAL.jerseyD : C.jersey;
       thickLine(ctx, px(sh), py(sh), px(el), py(el), aw);
     }
     ctx.fillStyle = padded ? arm2 : sk;
     thickLine(ctx, px(el), py(el), px(h), py(h), Math.max(1, aw - 1));
-    if (!gSleeve) { ctx.fillStyle = dark ? shade(pl.skin, -0.4) : shade(pl.skin, -0.16); ctx.fillRect(px(el), py(el) + 1, 1, 1); } // shadow under the elbow
+    if (!gSleeve) { ctx.fillStyle = dark ? PAL.skinDD : PAL.skinLo; ctx.fillRect(px(el), py(el) + 1, 1, 1); } // shadow under the elbow
     if (gTape) { ctx.fillStyle = dark ? '#b8b8b8' : '#f4f4f4'; ctx.fillRect(Math.round((px(el) + px(h) * 2) / 3), Math.round((py(el) + py(h) * 2) / 3), 1, 1); } // wrist tape
-    ctx.fillStyle = C.glove ? (dark ? shade(C.glove, -0.25) : C.glove) : (dark ? shade(pl.skin, -0.25) : pl.skin);
+    ctx.fillStyle = C.glove ? (dark ? PAL.gloveD : C.glove) : (dark ? PAL.skinD : pl.skin);
     ctx.fillRect(px(h) - (aw > 2 ? 1 : 0), py(h) - (aw > 2 ? 1 : 0), aw > 2 ? 2 : 2, aw > 2 ? 2 : 1);
   };
   // dark outline pass so sprites pop off the turf
@@ -940,9 +988,9 @@ function drawPlayer(ctx, X, Y, pl, t) {
   torso(sx, sy + 1, hx0, hy0 - 1, 0);
   if (padded) { // shoulder pads sit wider than the chest
     ctx.fillStyle = C.jersey; ctx.fillRect(sx - (tw >> 1) - 1, sy, tw + 2, 2);
-    ctx.fillStyle = shade(C.jersey, 0.22); ctx.fillRect(sx - (tw >> 1) - 1, sy, tw + 2, 1);
-  } else { ctx.fillStyle = shade(C.jersey, 0.18); ctx.fillRect(sx - 1, sy, 3, 1); }
-  ctx.fillStyle = shade(C.jersey, -0.24); // back-side shading
+    ctx.fillStyle = PAL.jerseyHi; ctx.fillRect(sx - (tw >> 1) - 1, sy, tw + 2, 1);
+  } else { ctx.fillStyle = PAL.jerseyLt; ctx.fillRect(sx - 1, sy, 3, 1); }
+  ctx.fillStyle = PAL.jerseyLo; // back-side shading
   const bo = f > 0 ? -(tw >> 1) : (tw >> 1) - (tw % 2 ? 0 : 1);
   thickLine(ctx, sx + bo, sy + 2, hx0 + bo, hy0 - 1, 1);
   if (bd.gut && padded) { ctx.fillStyle = C.jersey; ctx.fillRect(hx0 + (f > 0 ? 1 : -2), hy0 - 3, 2, 2); }
@@ -954,8 +1002,8 @@ function drawPlayer(ctx, X, Y, pl, t) {
     ctx.fillStyle = C.trim; // jersey number block with a shadow
     const nx0 = Math.round((sx + hx0) / 2) - 1, ny0 = sy + 2;
     ctx.fillRect(nx0, ny0, 2, 3);
-    ctx.fillStyle = shade(C.trim, -0.35); ctx.fillRect(nx0 + 1, ny0 + 2, 1, 1);
-    ctx.fillStyle = shade(C.jersey, -0.35); ctx.fillRect(hx0 - (tw >> 1), hy0 - 2, tw, 1); // jersey hem / belt line
+    ctx.fillStyle = PAL.trimD2; ctx.fillRect(nx0 + 1, ny0 + 2, 1, 1);
+    ctx.fillStyle = PAL.jerseyDk; ctx.fillRect(hx0 - (tw >> 1), hy0 - 2, tw, 1); // jersey hem / belt line
   }
   ctx.fillStyle = C.pants;
   ctx.fillRect(hx0 - (tw >> 1), hy0 - 1, tw, 2);
@@ -975,7 +1023,7 @@ function drawPlayer(ctx, X, Y, pl, t) {
     if (pl.poms) { // pom-poms on both hands
       for (const hnd of P.hands) {
         const X = px(hnd), Y = py(hnd);
-        ctx.fillStyle = shade(pl.poms, -0.3); ctx.fillRect(X - 2, Y - 1, 4, 3);
+        ctx.fillStyle = PAL.pomsD; ctx.fillRect(X - 2, Y - 1, 4, 3);
         ctx.fillStyle = pl.poms; ctx.fillRect(X - 1, Y - 2, 3, 3); ctx.fillRect(X - 2, Y - 1, 1, 1); ctx.fillRect(X + 1, Y, 1, 1);
       }
     }
@@ -996,15 +1044,15 @@ function drawPlayer(ctx, X, Y, pl, t) {
   ctx.fillStyle = skin; hr(-1, 3, 3, 1); // neck
   ctx.fillStyle = C.helmet;
   hr(-2, -5, 5, 1); hr(-3, -4, 7, 3); hr(-3, -1, 4, 3); hr(-2, 2, 3, 1);
-  ctx.fillStyle = shade(C.helmet, -0.28); hr(-3, -1, 1, 3); hr(-2, 2, 3, 1); hr(-3, -4, 1, 1); // shading at the back/bottom
-  ctx.fillStyle = shade(C.helmet, 0.25); hr(-1, -4, 4, 1); // lit crown
+  ctx.fillStyle = PAL.helmD; hr(-3, -1, 1, 3); hr(-2, 2, 3, 1); hr(-3, -4, 1, 1); // shading at the back/bottom
+  ctx.fillStyle = PAL.helmLit; hr(-1, -4, 4, 1); // lit crown
   ctx.fillStyle = C.stripe; hr(-2, -5, 5, 1); // stripe over the top
-  ctx.fillStyle = C.stripe; hr(-1, -2, 2, 2); ctx.fillStyle = shade(C.stripe, -0.3); hr(-1, -1, 1, 1); // side decal
+  ctx.fillStyle = C.stripe; hr(-1, -2, 2, 2); ctx.fillStyle = PAL.stripeD; hr(-1, -1, 1, 1); // side decal
   ctx.fillStyle = 'rgba(255,255,255,0.7)'; hr(1, -4, 1, 1); // shine
   ctx.fillStyle = skin; hr(1, -1, 3, 3); hr(1, 2, 2, 1); // face + chin
-  ctx.fillStyle = shade(skin, -0.2); hr(1, -1, 3, 1); // brim shadow
+  ctx.fillStyle = PAL.skinBrim; hr(1, -1, 3, 1); // brim shadow
   ctx.fillStyle = '#16101e'; hr(2, -1, 1, 1); // eye
-  ctx.fillStyle = shade(skin, -0.14); hr(3, 0, 1, 1); // nose shadow
+  ctx.fillStyle = PAL.skinNose; hr(3, 0, 1, 1); // nose shadow
   if (gVisor) { ctx.fillStyle = gVisor; hr(1, -1, 3, 1); if (gVisor !== '#141420') { ctx.fillStyle = '#16101e'; hr(2, -1, 1, 1); } ctx.fillStyle = 'rgba(255,255,255,0.55)'; hr(3, -1, 1, 1); } // visor
   if (LK) x4FaceHair(ctx, hr, LK, skin);
   ctx.fillStyle = C.mask || '#8a8a96'; hr(4, -1, 1, 3); hr(3, 1, 1, 1); // facemask cage

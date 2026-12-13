@@ -693,21 +693,77 @@ function addDivot(x, y, n) {
   for (let i = 0; i < (n || 2); i++) M.divots.push({ x: x + (rnd() - 0.5) * 1.2, y: y + (rnd() - 0.5) * 0.9, s: rnd() < 0.5 ? 1 : 2, c: rnd() });
   if (M.divots.length > 220) M.divots.splice(0, M.divots.length - 220);
 }
-function drawFieldWear(ctx) {
-  const camX = M.camX, prog = gameProgress(), wx = M.wx ? M.wx.k : 'clear';
-  const x0 = Math.floor(camX) - 1, x1 = camX + VIEW_W / YDX + 1;
+// Worn patches and weather cover are static in world space, so they are baked once into a
+// world-space strip and blitted each frame instead of re-hashing thousands of pixels per frame.
+const WEAR_X0 = -16, WEAR_Y0 = -3, WEAR_W = 134, WEAR_H = FIELD_W + 6;
+let _wearCache = null, _rainList = null;
+function wearLayer() {
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(WEAR_W * YDX); cv.height = Math.ceil(WEAR_H * YDY);
+  return cv;
+}
+function buildWearLayer(wx, prog) {
+  const cv = wearLayer(), g = cv.getContext('2d');
+  const X = x => Math.round((x - WEAR_X0) * YDX), Y = y => Math.round((y - WEAR_Y0) * YDY);
   // worn patches between the hashes grow as the game goes on
   if (prog > 0.05) {
-    ctx.fillStyle = wx === 'snow' ? `rgba(120,110,90,${0.12 * prog})` : `rgba(110,85,45,${0.16 * prog})`;
-    for (let x = Math.max(8, Math.floor(x0 / 3) * 3); x < Math.min(92, x1); x += 3) {
+    g.fillStyle = wx === 'snow' ? `rgba(120,110,90,${0.12 * prog})` : `rgba(110,85,45,${0.16 * prog})`;
+    for (let x = 9; x < 92; x += 3) {
       for (let k = 0; k < 3; k++) {
         const h = hsh(x, k * 13.1); if (h > 0.55) continue;
         const y = HASH_L - 2 + hsh(x + 3, k) * (HASH_R - HASH_L + 4);
-        const X = sx(x + hsh(x, k + 5) * 2, camX), Y = sy(y), w = 6 + Math.round(h * 14), hh = 2 + Math.round(h * 4);
-        ctx.fillRect(X, Y, w, hh); ctx.fillRect(X + 2, Y - 1, w - 4, hh + 2);
+        const xx = X(x + hsh(x, k + 5) * 2), yy = Y(y), w = 6 + Math.round(h * 14), hh = 2 + Math.round(h * 4);
+        g.fillRect(xx, yy, w, hh); g.fillRect(xx + 2, yy - 1, w - 4, hh + 2);
       }
     }
   }
+  return cv;
+}
+function buildSnowLayer(prog) {
+  const cv = wearLayer(), g = cv.getContext('2d');
+  const X = x => Math.round((x - WEAR_X0) * YDX), Y = y => Math.round((y - WEAR_Y0) * YDY);
+  const acc = 0.3 + prog * 0.5;
+  // soft drifts: long, faint streaks that thicken as the game goes on
+  g.fillStyle = `rgba(236,242,255,${0.10 + prog * 0.12})`;
+  for (let x = WEAR_X0; x < WEAR_X0 + WEAR_W; x += 2) for (let y = -1; y < FIELD_W + 2; y += 2.6) {
+    const h = hsh(x * 1.3, y * 2.9); if (h > acc * 0.8) continue;
+    g.fillRect(X(x + h * 3), Y(y + h * 1.5), 8 + Math.round(h * 22), 2);
+  }
+  // fine dusting: single pixels, brighter where it has piled up
+  for (let x = WEAR_X0; x < WEAR_X0 + WEAR_W; x += 0.5) for (let y = -2; y < FIELD_W + 2; y += 0.9) {
+    const h = hsh(x * 1.7, y * 3.3);
+    if (h > acc) continue;
+    g.fillStyle = h < acc * 0.3 ? 'rgba(250,252,255,0.85)' : 'rgba(232,238,250,0.5)';
+    g.fillRect(X(x + hsh(x, y) * 0.4), Y(y + hsh(y, x) * 0.6), h < acc * 0.15 ? 2 : 1, 1);
+  }
+  // the grounds crew keeps the yard lines swept
+  g.fillStyle = 'rgba(255,255,255,0.55)';
+  for (let x = 0; x <= 100; x += 5) g.fillRect(X(x), Y(0), 1, Y(FIELD_W) - Y(0));
+  return cv;
+}
+function buildRainList() {
+  const out = [];
+  for (let x = Math.floor(WEAR_X0 / 4) * 4; x < WEAR_X0 + WEAR_W; x += 4) for (let y = 2; y < FIELD_W; y += 6) {
+    const h = hsh(x * 2.1, y * 1.3); if (h > 0.22) continue;
+    out.push({ x: x + h * 8, y: y + h * 9, w: 10 + Math.round(h * 30), h });
+  }
+  return out;
+}
+// copy only the part of a world-space strip that can land on screen
+function blitWear(ctx, cv, OX, OY) {
+  const x0 = Math.max(0, -OX), y0 = Math.max(0, -OY);
+  const x1 = Math.min(cv.width, VIEW_W - OX), y1 = Math.min(cv.height, VIEW_H - OY);
+  if (x1 <= x0 || y1 <= y0) return;
+  ctx.drawImage(cv, x0, y0, x1 - x0, y1 - y0, OX + x0, OY + y0, x1 - x0, y1 - y0);
+}
+function drawFieldWear(ctx) {
+  const camX = M.camX, prog = gameProgress(), wx = M.wx ? M.wx.k : 'clear';
+  const bucket = Math.round(prog * 12), p = bucket / 12, key = wx + '|' + bucket;
+  if (!_wearCache || _wearCache.key !== key) {
+    _wearCache = { key, wear: prog > 0.05 ? buildWearLayer(wx, p) : null, snow: wx === 'snow' ? buildSnowLayer(p) : null };
+  }
+  const OX = Math.round((WEAR_X0 - camX) * YDX), OY = Math.round(FIELD_TOP - CAMY + WEAR_Y0 * YDY);
+  if (_wearCache.wear) blitWear(ctx, _wearCache.wear, OX, OY);
   // divots from tackles and hard cuts
   for (const d of M.divots || []) {
     const X = sx(d.x, camX), Y = sy(d.y);
@@ -716,30 +772,15 @@ function drawFieldWear(ctx) {
     ctx.fillRect(X, Y, 1 + d.s, 1);
     ctx.fillStyle = wx === 'snow' ? '#e8eef8' : '#2f7a2f'; ctx.fillRect(X + d.s, Y - 1, 1, 1); // the clump of turf it threw up
   }
-  if (wx === 'snow') {
-    const acc = 0.3 + prog * 0.5;
-    // soft drifts: long, faint streaks that thicken as the game goes on
-    ctx.fillStyle = `rgba(236,242,255,${0.10 + prog * 0.12})`;
-    for (let x = Math.floor(x0 / 2) * 2; x < x1; x += 2) for (let y = -1; y < FIELD_W + 2; y += 2.6) {
-      const h = hsh(x * 1.3, y * 2.9); if (h > acc * 0.8) continue;
-      ctx.fillRect(sx(x + h * 3, camX), sy(y + h * 1.5), 8 + Math.round(h * 22), 2);
-    }
-    // fine dusting: single pixels, brighter where it has piled up
-    for (let x = Math.floor(x0); x < x1; x += 0.5) for (let y = -2; y < FIELD_W + 2; y += 0.9) {
-      const h = hsh(x * 1.7, y * 3.3);
-      if (h > acc) continue;
-      ctx.fillStyle = h < acc * 0.3 ? 'rgba(250,252,255,0.85)' : 'rgba(232,238,250,0.5)';
-      ctx.fillRect(sx(x + hsh(x, y) * 0.4, camX) | 0, sy(y + hsh(y, x) * 0.6) | 0, h < acc * 0.15 ? 2 : 1, 1);
-    }
-    // the grounds crew keeps the yard lines swept
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    for (let x = Math.max(0, Math.ceil(x0 / 5) * 5); x <= Math.min(100, x1); x += 5) ctx.fillRect(sx(x, camX), sy(0), 1, sy(FIELD_W) - sy(0));
-  } else if (wx === 'rain') {
-    for (let x = Math.floor(x0 / 4) * 4; x < x1; x += 4) for (let y = 2; y < FIELD_W; y += 6) {
-      const h = hsh(x * 2.1, y * 1.3); if (h > 0.22) continue;
-      const X = sx(x + h * 8, camX), Y = sy(y + h * 9);
-      ctx.fillStyle = 'rgba(150,185,235,0.16)'; ctx.fillRect(X, Y, 10 + Math.round(h * 30), 3);
-      if (Math.sin(M.time * 3 + h * 40) > 0.6) { ctx.fillStyle = 'rgba(230,240,255,0.5)'; ctx.fillRect(X + 3, Y + 1, 1, 1); }
+  if (wx === 'snow') blitWear(ctx, _wearCache.snow, OX, OY);
+  else if (wx === 'rain') {
+    if (!_rainList) _rainList = buildRainList();
+    for (const r of _rainList) {
+      const X = sx(r.x, camX);
+      if (X < -45 || X > VIEW_W + 5) continue;
+      const Y = sy(r.y);
+      ctx.fillStyle = 'rgba(150,185,235,0.16)'; ctx.fillRect(X, Y, r.w, 3);
+      if (Math.sin(M.time * 3 + r.h * 40) > 0.6) { ctx.fillStyle = 'rgba(230,240,255,0.5)'; ctx.fillRect(X + 3, Y + 1, 1, 1); }
     }
   }
 }

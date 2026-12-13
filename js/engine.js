@@ -1616,6 +1616,7 @@ function tackle(d, c, sack, upended) {
   addStat(d.p, sack ? 'sack' : 'tkl', 1);
   P.tackler = d;
   for (let i = 0; i < 8; i++) M.parts.push({ x: c.x, y: c.y, vx: (rnd() - 0.5) * 4, vy: (rnd() - 0.5) * 2, t: 0, life: 0.5, col: M.wx && M.wx.k === 'snow' ? '#e8eef8' : '#8a6a3a', dust: 1 });
+  capParts();
   addDivot(c.x, c.y, 2 + (impact > 9 ? 2 : 0));
   // big hits shake the camera and pop the pads
   const big = impact > 9 || sack || upended;
@@ -1684,7 +1685,10 @@ function endPlay(res, who) {
   postScene(res, who);
 }
 function addStat(p, k, v) { if (!p) return; const s = M.stats[p.id] || (M.stats[p.id] = { p, tm: null }); s[k] = (s[k] || 0) + v; }
-function floatText(x, y, txt, col) { M.parts.push({ x, y, vx: 0, vy: -1.2, t: 0, life: 1.2, txt, col }); }
+function floatText(x, y, txt, col) { M.parts.push({ x, y, vx: 0, vy: -1.2, t: 0, life: 1.2, txt, col }); capParts(); }
+// hard ceiling on the per-frame particle list: they are all short-lived, but a burst
+// of text on top of a tackle shower should never be able to grow the draw loop.
+function capParts() { if (M.parts.length > 300) M.parts.splice(0, M.parts.length - 300); }
 
 // ---------------- penalties ----------------
 function rollPenalty(P, r) {

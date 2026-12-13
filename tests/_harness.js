@@ -145,6 +145,10 @@
   let _tests = [];
   W.test = (name, fn) => _tests.push({ name, fn });
   W.runTest = async function (path) {
+    // Feature files boot after first paint and re-assign the save helpers at top
+    // level, so wait for them before stubbing — otherwise a stub could be
+    // overwritten and a test could reach the player's real saves.
+    if (W.FEATURES_READY && W.FEATURES_READY.then) { try { await W.FEATURES_READY; } catch (e) { } }
     hx.stubSaves(); _tests = [];
     const src = await (await fetch(path + '?' + Date.now())).text();
     eval(src);

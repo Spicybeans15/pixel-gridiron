@@ -14,7 +14,7 @@ function x8Guide() {
   return pool.slice().sort((a, b) => (b.pos === 'QB' ? 6 : 0) + b.ovr - ((a.pos === 'QB' ? 6 : 0) + a.ovr))[0];
 }
 function x8Face(p, size) {
-  const c = document.createElement('canvas'); c.width = 40; c.height = 44;
+  const c = document.createElement('canvas'); c.width = 120; c.height = 132;
   try { const src = x5FaceCanvas(p, userTeam()); if (src) c.getContext('2d').drawImage(src, 0, 0); } catch (e) { }
   c.className = 'x8face'; c.style.width = (size || 80) + 'px'; c.style.height = Math.round((size || 80) * 1.1) + 'px';
   return c;
@@ -241,7 +241,7 @@ document.addEventListener('click', ev => {
   .x8head b{display:block;color:#ffd000;font-size:12px}
   .x8head small{font-size:9px;opacity:.75}
   .x8cnt{margin-left:auto;font-size:9px;opacity:.7}
-  .x8fw canvas,.x8face{image-rendering:pixelated;background:#1c2340;border:2px solid #3a4470;display:block}
+  .x8fw canvas,.x8face{image-rendering:auto;background:#1c2340;border:2px solid #3a4470;display:block}
   #x8tour .x8t{margin:4px 0;color:#62e0ff;font-size:12px}
   #x8tour .x8say{font-size:11px;line-height:1.75;min-height:76px;margin:4px 0 8px}
   .x8btns{display:flex;gap:8px;align-items:center}

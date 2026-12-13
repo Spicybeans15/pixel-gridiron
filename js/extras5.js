@@ -311,7 +311,7 @@ function x5PaperHtml(P) {
     <div class="x5mast"><small>${P.season} SEASON · WEEK ${P.week} EDITION · 25¢</small><h1>THE PIXEL GRIDIRON GAZETTE</h1><small>"ALL THE FOOTBALL THAT'S FIT TO PIXEL"</small></div>
     <h2 class="x5head">${esc(P.head)}</h2>${P.sub ? `<p class="x5sub">${esc(P.sub)}</p>` : ''}
     <div class="x5cols">
-      <div class="x5col">${P.pow ? `<h3>PLAYER OF THE WEEK</h3><div class="x5pow"><canvas width="40" height="44" class="x5powc"></canvas><div><b>${P.pow.pos} ${esc(P.pow.n)}</b><small>${esc(P.pow.tm)} · #${P.pow.num}</small><p>${esc(P.pow.line)}</p></div></div>` : '<h3>PLAYER OF THE WEEK</h3><p class="small">Our reporters missed the box scores this week.</p>'}
+      <div class="x5col">${P.pow ? `<h3>PLAYER OF THE WEEK</h3><div class="x5pow"><canvas width="120" height="132" class="x5powc"></canvas><div><b>${P.pow.pos} ${esc(P.pow.n)}</b><small>${esc(P.pow.tm)} · #${P.pow.num}</small><p>${esc(P.pow.line)}</p></div></div>` : '<h3>PLAYER OF THE WEEK</h3><p class="small">Our reporters missed the box scores this week.</p>'}
         <h3>TRADE RUMORS</h3>${P.rum.map(r => `<p class="x5rum">» ${esc(r)}</p>`).join('') || '<p class="small">Quiet week on the phones.</p>'}</div>
       <div class="x5col"><h3>AROUND THE LEAGUE</h3><div class="x5scores">${sc || '<p>No games.</p>'}</div>
         <h3>CONFERENCE LEADERS</h3>${P.leaders.map(s => `<p>${esc(s)}</p>`).join('')}</div>
@@ -380,7 +380,7 @@ Hub.render = function () {
         const parts = String(h.n).split(' ');
         const p = { id: h.id, fn: h.fn || parts[0], ln: h.ln || parts.slice(1).join(' '), skin: h.skin || SKINS[Math.floor(x5Hash(h.id) * SKINS.length)], look: h.look };
         el.classList.add('x5hof');
-        el.insertAdjacentHTML('afterbegin', '<canvas width="40" height="44" class="x5hofc"></canvas>');
+        el.insertAdjacentHTML('afterbegin', '<canvas width="120" height="132" class="x5hofc"></canvas>');
         x4Portrait(el.querySelector('canvas'), p, x4ColFor(L.teams[h.tid]));
       });
     }
@@ -633,7 +633,7 @@ const _x5Faces = new Map();
 function x5FaceCanvas(p, team) {
   if (!p) return null;
   let c = _x5Faces.get(p.id);
-  if (!c) { c = document.createElement('canvas'); c.width = 40; c.height = 44; x4Portrait(c, p, x4ColFor(team)); _x5Faces.set(p.id, c); }
+  if (!c) { c = document.createElement('canvas'); c.width = 120; c.height = 132; x4Portrait(c, p, x4ColFor(team)); _x5Faces.set(p.id, c); }
   return c;
 }
 function x5Jumbotron(ctx, cx, t, opts, Ly, roofY) {
@@ -653,7 +653,12 @@ function x5Jumbotron(ctx, cx, t, opts, Ly, roofY) {
     const scorer = M && M.x5Scorer;
     if (M && M.hype > 2.2 && M.hypeTeam === home) {
       const fc = lv >= 3 && scorer ? x5FaceCanvas(scorer.p, scorer.team) : null;
-      if (fc) ctx.drawImage(fc, 4, 2, 32, 32, X0, BY + 2, Hh - 4, Hh - 4);
+      if (fc) {
+        const sm = ctx.imageSmoothingEnabled;
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(fc, 12, 4, 96, 96, X0, BY + 2, Hh - 4, Hh - 4);
+        ctx.imageSmoothingEnabled = sm;
+      }
       const tx = fc ? X0 + Hh + (W - Hh - 6) / 2 : BX;
       drawText(ctx, 'TOUCHDOWN!', tx, BY + 6, 1, Math.floor(t * 6) % 2 ? home.c2 : '#ffffff', 'center');
       drawText(ctx, home.abbr, tx, BY + 15, 2, Math.floor(t * 6) % 2 ? '#ffffff' : home.c2, 'center');
@@ -1074,7 +1079,7 @@ showHelp = function () {
   .x5sub{text-align:center;font-size:9px}
   .x5cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .x5pow{display:flex;gap:10px;align-items:center}
-  .x5pow canvas{width:80px;height:88px;image-rendering:pixelated;border:2px solid #1c1712}
+  .x5pow canvas{width:80px;height:88px;image-rendering:auto;border:2px solid #1c1712}
   .x5pow b{display:block;font-size:10px}.x5pow small{font-size:8px;color:#5a4e3c}
   .x5rum{font-size:9px;line-height:1.5}
   .x5scores p{margin:2px 0;font-size:9px}.x5scores i{color:#8a7a5a;font-style:normal}.x5mine{font-weight:bold;background:#ffd00055}
@@ -1084,7 +1089,7 @@ showHelp = function () {
   .x5issues{display:grid;gap:6px}
   .x5heat{margin:6px 0}.x5heat small{display:block;opacity:.75}.x5heat .gauge{margin:3px 0}
   .x5hof{display:flex;flex-direction:column;align-items:flex-start}
-  .x5hofc{width:64px;height:70px;image-rendering:pixelated;border:2px solid #000;margin-bottom:4px}
+  .x5hofc{width:64px;height:70px;image-rendering:auto;border:2px solid #000;margin-bottom:4px}
   .x5cbbar{display:flex;align-items:center;gap:10px;margin:0 0 8px}
   #x5cbc{width:100%;max-width:600px;aspect-ratio:240/110;image-rendering:pixelated;display:block;margin:8px auto;border:2px solid #000}
   .x5create{display:flex;align-items:center;gap:12px;margin:6px 0 14px}

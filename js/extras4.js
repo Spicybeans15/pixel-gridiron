@@ -193,7 +193,7 @@ function x4CardHtml(p, mine) {
   const ci = X4_HC.findIndex(h => h.c === L.hc);
   const row = (lbl, field, txt, sw) => `<div class="x4row"><small>${lbl}</small>${mine ? `<button class="btn xs" data-act="x4Cyc" data-f="${field}" data-d="-1" data-id="${p.id}">◀</button>` : ''}<b>${sw ? `<i class="x4sw" style="background:${sw}"></i>` : ''}${txt}</b>${mine ? `<button class="btn xs" data-act="x4Cyc" data-f="${field}" data-d="1" data-id="${p.id}">▶</button>` : ''}</div>`;
   return `<div class="x4card panel" data-id="${p.id}">
-    <div class="x4pics"><canvas class="x4face" width="40" height="44"></canvas><div class="x4spr"><canvas width="24" height="30"></canvas><small>IN GAME</small></div></div>
+    <div class="x4pics"><canvas class="x4face" width="120" height="132"></canvas><div class="x4spr"><canvas width="24" height="30"></canvas><small>IN GAME</small></div></div>
     <div class="x4ctl"><h3>${mine ? 'PLAYER LOOK' : 'FACE CARD'}</h3>
       ${row('HAIR', 'hair', X4_HAIR[hi < 0 ? 0 : hi].n)}
       ${row('FACIAL HAIR', 'beard', X4_BEARD[bi < 0 ? 0 : bi].n)}
@@ -261,7 +261,7 @@ document.addEventListener('click', (ev) => {
   s.textContent = `
   .x4card{display:flex;gap:14px;align-items:center;margin:8px 0;padding:10px}
   .x4pics{display:flex;gap:10px;align-items:flex-end}
-  .x4face{width:120px;height:132px;image-rendering:pixelated;border-radius:4px;box-shadow:0 3px 0 #0006}
+  .x4face{width:120px;height:132px;image-rendering:auto;border-radius:4px;box-shadow:0 3px 0 #0006}
   .x4spr{display:flex;flex-direction:column;align-items:center;gap:2px}
   .x4spr canvas{width:72px;height:90px;image-rendering:pixelated;background:linear-gradient(#2c7a3a,#256a32);border-radius:4px;box-shadow:0 3px 0 #0006}
   .x4spr small{font-size:9px;opacity:.7}

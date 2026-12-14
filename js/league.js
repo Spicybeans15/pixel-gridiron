@@ -67,10 +67,10 @@ function moraleFactors(p, t) {
       `${p.fn} believes he's a starting-caliber ${p.pos}${ahead ? ` and is tired of sitting behind ${ahead.fn} ${ahead.ln}` : ''}. His agent says he wants a team that will give him a real role.`, 'role');
   } else if (p.age <= 24) add(-1, 'Developing as a backup');
   else add(-4, 'Limited snaps');
-  if (gp >= 3) {
+  if (gp >= 2) {
     const w = (pct - 0.5) * (P === 'Competitor' ? 38 : P === 'Team First' ? 20 : 26);
     if (w >= 2.5) add(w, `Team is winning (${record(t)})`);
-    else if (w <= -2.5) add(w, `Team is losing (${record(t)})`, `After a ${record(t)} start, ${p.fn} has lost faith in the direction of the franchise and wants a fresh start somewhere that can win now.`, 'losing');
+    else if (gp >= 3 && w <= -2.5) add(w, `Team is losing (${record(t)})`, `After a ${record(t)} start, ${p.fn} has lost faith in the direction of the franchise and wants a fresh start somewhere that can win now.`, 'losing');
   }
   if (p.contract) {
     const mv = marketValue(p, L.cap), ratio = mv / Math.max(p.contract.sal, 0.5);
@@ -104,6 +104,10 @@ function moraleTarget(p, t) { return clamp(60 + moraleFactors(p, t).reduce((s, x
 // weekly morale update for the user's team. returns new trade requests
 function updateMorale(t) {
   const L = LEAGUE, news = [];
+  const gp = t.w + t.l + t.t, pct = gp ? (t.w + t.t / 2) / gp : 0.5;
+  // a team off to a winning start keeps its locker room settled: nobody asks
+  // out while they're winning, and lingering requests cool off faster
+  const rolling = gp >= 1 && pct >= 0.6;
   for (const p of t.roster) {
     ensureMor(p);
     if (p.promise && !p.promise.broken && L.week >= p.promise.until) {
@@ -113,8 +117,8 @@ function updateMorale(t) {
     }
     const target = moraleTarget(p, t);
     p.mor = clamp(Math.round(p.mor + (target - p.mor) * 0.35 + gauss() * 2), 0, 100);
-    if (p.tradeReq && !p.tradeReq.denied && p.mor >= 55) { news.push(`${p.pos} ${p.fn} ${p.ln} has withdrawn his trade request.`); delete p.tradeReq; continue; }
-    if (!p.tradeReq && p.mor < 32 && p.ovr >= 58 && rnd() < 0.45) {
+    if (p.tradeReq && !p.tradeReq.denied && (rolling || p.mor >= 55)) { news.push(`${p.pos} ${p.fn} ${p.ln} has withdrawn his trade request${rolling ? ' after the team started winning' : ''}.`); delete p.tradeReq; continue; }
+    if (!rolling && !p.tradeReq && p.mor < 32 && p.ovr >= 58 && rnd() < 0.45) {
       const worst = moraleFactors(p, t).filter(x => x.req).sort((a, b) => a.d - b.d)[0];
       const reason = worst ? worst.req : `${p.fn} is unhappy with his situation and has asked for a change of scenery.`;
       p.tradeReq = { reason, kind: worst ? worst.kind : 'general', season: L.season, week: L.week };

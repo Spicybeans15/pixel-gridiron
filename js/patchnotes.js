@@ -2,6 +2,10 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 155, d: '2026-12-13', t: 'Winning teams keep their locker room', items: [
+    'Players on a winning team no longer ask for a trade, and any trade request already on the books is withdrawn the next time you advance a week, with a line in the news feed.',
+    'The "Team is winning" morale boost now starts at 2-0 instead of waiting three games, so a hot start actually settles the locker room. Losing teams can still have unhappy players ask out.',
+  ] },
   { v: 153, d: '2026-12-13', t: 'Personas, wear and everything Madden and CFB do', items: [
     'Personality tags: every player now has a persona (IRONMAN, PRIMADONNA, MENTOR, GRINDER, CLUTCH, VOLATILE, CLASS ACT) built from his existing personality. The tag shows on his card and moves his morale each week.',
     'Negotiation meters: when you haggle with an agent you can see his PATIENCE and his INTEREST in your offer move as you drag the sliders. Lowball him and patience drains; run it out and he refuses to talk again until next week.',

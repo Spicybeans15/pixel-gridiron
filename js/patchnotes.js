@@ -2,6 +2,12 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 157, d: '2026-12-13', t: 'The player card stops saying a 2-0 team wants out', items: [
+    'The "WANTS OUT" line on a player card now checks the team\'s record before it shows. A team that has climbed to .450 or better has the request dropped, and its trade-block listing and discount go with it.',
+    'A request that is still real is repriced from the current record, so a card can no longer show an old 21% discount from when the team was losing.',
+    'Old saves settle the same way the moment they load, so a team that is already 2-0 clears its stale request without advancing a week.',
+    'Fixed the sentence itself: it now names the team ("The Breakers are 2-0") instead of "NO are 2-0", and the inbox message reads the same way.',
+  ] },
   { v: 156, d: '2026-12-13', t: 'The "wants out" story clears when you open the save', items: [
     'A trade request on a winning team is now withdrawn the moment the save loads, not only when you advance a week. Open your franchise and the locker-room card, player card and inbox message all update right away.',
     'The inbox message that announced a trade request is marked WITHDRAWN instead of staying as an open item, and a denied request is dropped too once the team starts winning.',

@@ -1067,19 +1067,46 @@ function x12OutDisc(t) {
   return clamp((0.45 - pct) * 0.85 + (t.l >= 6 ? 0.05 : 0), 0.05, 0.4);
 }
 function x12IsStar(p, t) { return p.ovr >= 84 || (p.ovr >= 80 && t.roster.slice().sort((a, b) => b.ovr - a.ovr).indexOf(p) < 2); }
+// close the "wants out" story in the inbox for a player whose situation cleared up
+function x12CloseOutMail(p) {
+  if (typeof x7Inbox !== 'function') return;
+  try {
+    for (const m of x7Inbox()) {
+      if (m.done || !/wants out/i.test(m.subj || '')) continue;
+      if ((m.acts || []).some(a => a.act === 'player' && +a.id === p.id)) { m.done = 'WITHDRAWN'; m.read = true; }
+    }
+  } catch (e) { }
+}
+// a team that has climbed back to .450 or better no longer has unhappy stars: drop the
+// stale flags and the old discounted price right away instead of waiting for the next
+// weekly advance, and keep the stored discount matched to the current record. runs on
+// load so an old save doesn't keep showing "WANTS OUT · 21% less" for a 2-0 team
+function x12OutSettle() {
+  const L = x12L(); if (!L || !L.teams) return 0;
+  let n = 0;
+  for (const t of L.teams) {
+    const disc = x12OutDisc(t);
+    for (const p of (t.roster || [])) {
+      if (!p.x12out) continue;
+      if (disc > 0 && p.x12out.tid === t.id) { p.x12out.d = disc; continue; }
+      delete p.x12out; n++;
+      if (t.block) t.block = t.block.filter(id => id !== p.id);
+      if (t.blockWhy) delete t.blockWhy[p.id];
+      x12CloseOutMail(p);
+    }
+  }
+  return n;
+}
 function x12OutCheck() {
   const L = x12L(); if (!L || L.phase !== 'regular') return;
+  x12OutSettle();
   for (const t of L.teams) {
     if (t.id === L.user) continue;
     const disc = x12OutDisc(t);
-    let n = 0;
-    for (const p of t.roster) {
-      if (p.x12out && (!disc || p.x12out.tid !== t.id)) { delete p.x12out; continue; }
-      if (p.x12out) { p.x12out.d = disc; n++; }
-    }
     // stars give their team most of the season: new requests only come in the last 2 weeks before the trade deadline
     if (L.week < TRADE_DEADLINE - 1 || L.week > TRADE_DEADLINE) continue;
     const cap = disc >= 0.25 ? 2 : 1;
+    let n = t.roster.filter(p => p.x12out).length;
     for (const p of t.roster.slice().sort((a, b) => b.ovr - a.ovr)) {
       if (n >= cap || !disc) break;
       if (p.x12out || !x12IsStar(p, t) || p.age >= 34 || tradeIneligible(p)) continue;
@@ -1087,8 +1114,8 @@ function x12OutCheck() {
         n++;
         p.x12out = { tid: t.id, d: disc, s: L.season, w: L.week };
         const rec = `${t.w}-${t.l}${t.t ? '-' + t.t : ''}`;
-        L.news.unshift(`REPORT: ${t.abbr} ${p.pos} ${p.fn} ${p.ln} (${p.ovr}) wants out of ${t.city} after a ${rec} start. ${t.abbr} are listening to offers.`);
-        x12Mail(`out-${p.id}-${L.season}`, 'LEAGUE INSIDER', `${p.pos} ${p.fn} ${p.ln} wants out`, `${t.city} are ${rec} and their ${p.ovr} OVR ${p.pos} has asked to be moved. They'll take about ${Math.round(disc * 100)}% less than his usual price, and the worse they do, the cheaper he gets.`, [{ l: 'VIEW PLAYER', act: 'player', id: p.id }], p.ovr >= 88 ? 2 : 1);
+        L.news.unshift(`REPORT: ${t.abbr} ${p.pos} ${p.fn} ${p.ln} (${p.ovr}) wants out of ${t.city} after a ${rec} start. The ${t.name} are listening to offers.`);
+        x12Mail(`out-${p.id}-${L.season}`, 'LEAGUE INSIDER', `${p.pos} ${p.fn} ${p.ln} wants out`, `The ${t.name} are ${rec} and their ${p.ovr} OVR ${p.pos} has asked to be moved. They'll take about ${Math.round(disc * 100)}% less than his usual price, and the worse they do, the cheaper he gets.`, [{ l: 'VIEW PLAYER', act: 'player', id: p.id }], p.ovr >= 88 ? 2 : 1);
       }
     }
   }
@@ -1107,9 +1134,11 @@ ensureTradeMarket = function () {
     for (const t of L.teams) {
       if (t.id === L.user) continue;
       const out = t.roster.filter(p => p.x12out); if (!out.length) continue;
+      const disc = x12OutDisc(t);
+      if (disc <= 0) { x12OutSettle(); continue; }
       t.block = [...new Set(out.map(p => p.id).concat(t.block || []))].slice(0, 4);
       t.blockWhy = t.blockWhy || {};
-      for (const p of out) t.blockWhy[p.id] = `Wants out · ${Math.round(p.x12out.d * 100)}% off his usual price`;
+      for (const p of out) { p.x12out.d = disc; t.blockWhy[p.id] = `Wants out · ${Math.round(disc * 100)}% off his usual price`; }
     }
   } catch (e) { console.warn(e); }
 };
@@ -1117,12 +1146,24 @@ const _x12Swap = swapPlayers;
 swapPlayers = function (ta, p, tb, q) { for (const x of [p, q]) if (x) delete x.x12out; return _x12Swap.apply(this, arguments); };
 const _x12AW2 = advanceWeek;
 advanceWeek = function () { _x12AW2.apply(this, arguments); try { x12OutCheck(); } catch (e) { console.warn(e); } };
+const _x12LL = loadLeague;
+loadLeague = function () {
+  const r = _x12LL.apply(this, arguments);
+  const settle = L => { try { x12OutSettle(); } catch (e) { } return L; };
+  return r && typeof r.then === 'function' ? r.then(settle) : settle(r);
+};
 const _x12PM2 = playerModal;
 playerModal = function (id) {
   _x12PM2.apply(this, arguments);
   try {
     const f = findPlayer(id), top = $('#modal .pm-top');
-    if (f && f.p.x12out && top) top.insertAdjacentHTML('afterend', `<p class="small"><span class="badge r">WANTS OUT</span> ${esc(f.t.abbr)} are ${f.t.w}-${f.t.l} and will take about <b>${Math.round(f.p.x12out.d * 100)}% less</b> to move him.</p>`);
+    if (!f || !f.p.x12out || !top) return;
+    // price the request off the record the card is showing, so a team that just got
+    // to 2-0 can't keep an old "wants out" badge and an outdated discount
+    const disc = x12OutDisc(f.t);
+    if (disc <= 0) { delete f.p.x12out; return; }
+    f.p.x12out.d = disc;
+    top.insertAdjacentHTML('afterend', `<p class="small"><span class="badge r">WANTS OUT</span> The ${esc(f.t.name)} are ${f.t.w}-${f.t.l} and will take about <b>${Math.round(disc * 100)}% less</b> to move him.</p>`);
   } catch (e) { }
 };
 

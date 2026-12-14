@@ -359,7 +359,7 @@
   // ================= DRAFT TICKER =================
   function xA4TickerHtml(L) {
     const D = L && L.draft; if (!D || !D.log || !D.log.length) return '';
-    const items = D.log.slice(0, 6).map(x => `<span class="tk">${esc(String(x).replace(/^R\d+ #\d+ [A-Z]+: /, ''))}</span>`).join('');
+    const items = D.log.slice(0, 6).map(x => `<span class="tk">${esc(String(x && x.txt != null ? x.txt : x).replace(/^R\d+ #\d+ [A-Z]+: /, ''))}</span>`).join('');
     return `<div class="x94ticker"><span class="lbl">THE PICK IS IN</span>${items}</div>`;
   }
 

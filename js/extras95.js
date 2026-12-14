@@ -321,19 +321,25 @@
     _x95Render.apply(this, arguments);
     try {
       if (!M) return;
+      // Game-clock alert toasts are HTML and sit over the top of the canvas, exactly
+      // where the replay HUD lives. They are stale while reviewing a play, so clear
+      // them for the duration of the replay and restore them afterwards.
+      const ga = $('#galerts');
+      if (ga) { const hide = !!(M.replay && GSET.x95replay); const want = hide ? 'none' : ''; if (ga.style.display !== want) ga.style.display = want; }
       if (M.x95pkg && GSET.x95pkg && !M.replay) drawText(ctx, M.x95pkg, 6, 4, 1, '#ffd000', 'left', '#000');
       const R = M.replay;
       if (GSET.x95replay && R && R.frames && R.frames.length) {
         const n = Math.min(R.frames.length, Math.floor(R.i) + 1);
-        drawText(ctx, 'FRAME ' + n + '/' + R.frames.length + (R.x95p ? ' - PAUSED' : ''), 6, 4, 1, '#cfcfe0', 'left', '#000');
+        const marks = R.x95marks || [];
+        // Center the frame counter: the base replay HUD already prints the title at the left.
+        const lbl = 'FRAME ' + n + '/' + R.frames.length + (R.x95p ? ' - PAUSED' : '') + (R.x95p && marks.length ? '  ·  NOTES ' + marks.length : '');
+        drawText(ctx, lbl, Math.round(VIEW_W / 2), 4, 1, '#cfcfe0', 'center', '#000');
         if (R.x95p) {
           drawText(ctx, 'P RESUME - < STEP  > STEP - N NOTE', 6, 14, 1, '#ffd760', 'left', '#000');
-          const marks = R.x95marks || [];
           for (const mk of marks) {
             const x = Math.round(VIEW_W * clamp(mk, 0, R.frames.length - 1) / Math.max(1, R.frames.length - 1));
             ctx.fillStyle = '#ffd000'; ctx.fillRect(x, VIEW_H - 6, 2, 4);
           }
-          if (marks.length) drawText(ctx, 'NOTES ' + marks.length, VIEW_W - 6, VIEW_H - 10, 1, '#ffd000', 'right', '#000');
         }
       }
     } catch (e) { }

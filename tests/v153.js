@@ -71,10 +71,11 @@ test('v153 free agency shows visible bidding rounds and the draft has a ticker',
   t.ok(r3.indexOf('RUN BIDDING ROUND') < 0, 'the final round should not offer another bidding round');
   L.phase = 'regular'; L.faDay = 0;
   t.ok(xA4FrenzyHtml() === '', 'frenzy should stay hidden outside free agency');
-  L.draft = { log: ['R1 #1 BUF: JOE SMITH', 'R1 #2 MIA: CARL JONES'] };
+  L.draft = { log: [{ pick: 1, round: 1, tid: 0, txt: 'R1 #1 BUF: JOE SMITH' }, { pick: 2, round: 1, tid: 1, txt: 'R1 #2 MIA: CARL JONES' }] };
   const tk = xA4TickerHtml(L);
   t.ok(/THE PICK IS IN/.test(tk), 'the draft ticker should show its label');
   t.ok(tk.indexOf('JOE SMITH') >= 0 && tk.indexOf('R1 #1') < 0, 'ticker chips should carry the player but not the pick tag');
+  t.ok(tk.indexOf('[object Object]') < 0, 'ticker chips should render the log text, not stringify the log entry');
   L.draft = null;
   t.ok(xA4TickerHtml(L) === '', 'no draft log means no ticker');
 });
@@ -83,7 +84,8 @@ test('v153 camp battles pair up close starters', async (t) => {
   hx.stubSaves();
   const L = hx.newLeague();
   const team = L.teams[L.user];
-  const ol = team.roster.filter(x => x.pos === 'OL');
+  // depth() ranks by OVR, so equalize the two best linemen — roster order is random.
+  const ol = team.roster.filter(x => x.pos === 'OL').sort((a, b) => b.ovr - a.ovr);
   t.ok(ol.length >= 2, 'a team should carry at least two linemen');
   ol[0].inj = null; ol[0].onPS = 0; ol[0].onIR = 0;
   ol[1].inj = null; ol[1].onPS = 0; ol[1].onIR = 0;

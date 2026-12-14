@@ -7,3 +7,8 @@ reports/
 .chrome-portrait-profile-*/
 tools/portrait-sheet.png
 tools/portrait-zoom.png
+
+# headless driver run artifacts (logs, screenshots, throwaway profiles)
+.*.log
+.*-shots/
+.chrome-*/

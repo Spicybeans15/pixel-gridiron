@@ -101,6 +101,33 @@ function moraleFactors(p, t) {
   return f;
 }
 function moraleTarget(p, t) { return clamp(60 + moraleFactors(p, t).reduce((s, x) => s + x.d, 0), 0, 100); }
+// close the inbox message that announced a trade request, so a withdrawn request
+// doesn't keep sitting in the inbox as an open item
+function closeTradeReqMail(p) {
+  if (typeof x7Inbox !== 'function') return;
+  try {
+    for (const m of x7Inbox()) {
+      if (m.done || !/requested a trade/i.test(m.subj || '')) continue;
+      if ((m.acts || []).some(a => a.act === 'player' && +a.id === p.id)) { m.done = 'WITHDRAWN'; m.read = true; }
+    }
+  } catch (e) { }
+}
+// a team that is winning settles its own locker room: outstanding trade requests
+// come off the books right away. used weekly and when a save is opened, so an
+// old save doesn't keep showing a "wants out" story after the team turned it around
+function settleTradeRequests(t) {
+  const news = [];
+  if (!t || !t.roster) return news;
+  const gp = t.w + t.l + t.t, pct = gp ? (t.w + t.t / 2) / gp : 0.5;
+  if (gp < 1 || pct < 0.6) return news;
+  for (const p of t.roster) {
+    if (!p.tradeReq) continue;
+    news.push(`${p.pos} ${p.fn} ${p.ln} has withdrawn his trade request after the team started winning.`);
+    closeTradeReqMail(p);
+    delete p.tradeReq;
+  }
+  return news;
+}
 // weekly morale update for the user's team. returns new trade requests
 function updateMorale(t) {
   const L = LEAGUE, news = [];
@@ -117,7 +144,7 @@ function updateMorale(t) {
     }
     const target = moraleTarget(p, t);
     p.mor = clamp(Math.round(p.mor + (target - p.mor) * 0.35 + gauss() * 2), 0, 100);
-    if (p.tradeReq && !p.tradeReq.denied && (rolling || p.mor >= 55)) { news.push(`${p.pos} ${p.fn} ${p.ln} has withdrawn his trade request${rolling ? ' after the team started winning' : ''}.`); delete p.tradeReq; continue; }
+    if (p.tradeReq && (rolling || (!p.tradeReq.denied && p.mor >= 55))) { closeTradeReqMail(p); news.push(`${p.pos} ${p.fn} ${p.ln} has withdrawn his trade request${rolling ? ' after the team started winning' : ''}.`); delete p.tradeReq; continue; }
     if (!rolling && !p.tradeReq && p.mor < 32 && p.ovr >= 58 && rnd() < 0.45) {
       const worst = moraleFactors(p, t).filter(x => x.req).sort((a, b) => a.d - b.d)[0];
       const reason = worst ? worst.req : `${p.fn} is unhappy with his situation and has asked for a change of scenery.`;
@@ -1438,6 +1465,10 @@ async function loadLeague(slot, fromBackup) {
     L.slot = slot; _pid = L._pid || 99999; _cid = L._cid || 9999; window.LEAGUE = L; ensureBiz();
     // older saves: players who grew past their potential before the cap existed keep their ratings; their ceiling becomes where they are now
     for (const p of [].concat(...(L.teams || []).map(t => (t.roster || []).concat(t.ps || [])), L.fa || [])) if (p && p.ovr > p.pot) p.pot = p.ovr;
+    // a winning team's locker room settles immediately on load: an old save should
+    // not keep a "wants out" story around until the next time a week is advanced
+    const settled = settleTradeRequests(L.teams[L.user]);
+    if (settled.length) L.news = settled.concat(L.news || []).slice(0, 60);
     return L;
   } catch (e) { console.warn(e); return null; }
 }

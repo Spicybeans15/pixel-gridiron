@@ -18,7 +18,7 @@
     'extras78', 'extras79', 'extras80', 'extras81', 'extras82', 'extras83', 'extras84', 'extras85', 'extras86', 'extras87',
     'extras88', 'extras91', 'extras93', 'extras94', 'extras95', 'extras96', 'extras97', 'patchnotes',
   ];
-  const V = '155';
+  const V = '156';
   const N = FILES.length;
   let injected = false, settled = 0, finished = false, ready = false, pending = null, noteEl = null;
   let resolveReady;

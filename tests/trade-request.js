@@ -51,3 +51,31 @@ test('a losing team can still have players ask out', async (t) => {
   for (let i = 0; i < 12; i++) { updateMorale(u); reqs = Math.max(reqs, u.roster.filter(p => p.tradeReq).length); }
   t.ok(reqs > 0, 'an 0-3 team should still be able to produce trade requests');
 });
+
+test('opening an old save on a winning team clears the stale request right away', async (t) => {
+  hx.stubSaves();
+  const L = hx.newLeague(), u = L.teams[L.user];
+  trRecord(u, 2, 0); L.week = 3; trClear(u);
+  const p = u.roster[0];
+  p.tradeReq = { reason: 'Old story', kind: 'money', season: L.season, week: 2 };
+  L.xInbox = [{ id: 1, s: L.season, wk: 2, from: 'TEST', subj: `${p.pos} ${p.fn} ${p.ln} has requested a trade`, body: 'Old story.', acts: [{ l: 'VIEW PLAYER', act: 'player', id: p.id }], read: false, prio: 2 }];
+  L.xInK = [];
+  hx.mem['pixelGridiron.franchise.v1'] = JSON.stringify(L);
+  const loaded = await loadLeague(1);
+  t.ok(loaded, 'the save should load');
+  t.ok(loaded && loaded.teams[loaded.user].roster.every(q => !q.tradeReq), 'a stale request should be gone as soon as the save is opened');
+  t.ok(loaded && (loaded.news || []).some(n => /withdrawn his trade request/.test(n)), 'the withdrawal should be reported in the news');
+  const mail = loaded && (loaded.xInbox || [])[0];
+  t.ok(mail && mail.done === 'WITHDRAWN', 'the old inbox message should be closed as withdrawn, not left actionable');
+});
+
+test('opening a save on a losing team keeps a live trade request', async (t) => {
+  hx.stubSaves();
+  const L = hx.newLeague(), u = L.teams[L.user];
+  trRecord(u, 0, 3); L.week = 4; trClear(u);
+  const p = u.roster[0];
+  p.tradeReq = { reason: 'Still unhappy', kind: 'role', season: L.season, week: 4 };
+  hx.mem['pixelGridiron.franchise.v1'] = JSON.stringify(L);
+  const loaded = await loadLeague(1);
+  t.ok(loaded && loaded.teams[loaded.user].roster.some(q => q.id === p.id && q.tradeReq), 'an 0-3 team should keep its trade request on load');
+});

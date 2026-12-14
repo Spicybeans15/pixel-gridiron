@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 156, d: '2026-12-13', t: 'The "wants out" story clears when you open the save', items: [
+    'A trade request on a winning team is now withdrawn the moment the save loads, not only when you advance a week. Open your franchise and the locker-room card, player card and inbox message all update right away.',
+    'The inbox message that announced a trade request is marked WITHDRAWN instead of staying as an open item, and a denied request is dropped too once the team starts winning.',
+    'Losing teams are unchanged: unhappy players can still ask out.',
+  ] },
   { v: 155, d: '2026-12-13', t: 'Winning teams keep their locker room', items: [
     'Players on a winning team no longer ask for a trade, and any trade request already on the books is withdrawn the next time you advance a week, with a line in the news feed.',
     'The "Team is winning" morale boost now starts at 2-0 instead of waiting three games, so a hot start actually settles the locker room. Losing teams can still have unhappy players ask out.',

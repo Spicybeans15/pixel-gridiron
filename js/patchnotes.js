@@ -2,10 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
-  { v: 157, d: '2026-12-13', t: 'The player card stops saying a 2-0 team wants out', items: [
-    'The "WANTS OUT" line on a player card now checks the team\'s record before it shows. A team that has climbed to .450 or better has the request dropped, and its trade-block listing and discount go with it.',
+  { v: 157, d: '2026-12-13', t: 'Fixed: a winning team could still say a player wants out', items: [
+    'Bug fix: a player on a winning team no longer says he wants out. The WANTS OUT line was left over from when the team was losing; it now checks the record before it shows, so a team at .450 or better has the request dropped.',
+    'When the request is dropped, its trade-block listing and the discount on his card go with it.',
     'A request that is still real is repriced from the current record, so a card can no longer show an old 21% discount from when the team was losing.',
-    'Old saves settle the same way the moment they load, so a team that is already 2-0 clears its stale request without advancing a week.',
+    'Old saves settle the same way the moment they load, so a team that is already 2-0 clears the stale message without advancing a week. The inbox message is marked WITHDRAWN.',
     'Fixed the sentence itself: it now names the team ("The Breakers are 2-0") instead of "NO are 2-0", and the inbox message reads the same way.',
   ] },
   { v: 156, d: '2026-12-13', t: 'The "wants out" story clears when you open the save', items: [

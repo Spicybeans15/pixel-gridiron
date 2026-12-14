@@ -30,9 +30,14 @@ function toast(msg, bad) {
 
 // ---------------- title animation ----------------
 const TitleAnim = {
-  on: false, t: 0, runners: [],
+  on: false, t: 0, runners: [], gen: 0,
   start() {
     if (this.on) return; this.on = true;
+    // A restart in the same tick (screen() stops it, extras83's look restarts it for the
+    // next menu) leaves the previous frame already queued. `on` is true again by the time
+    // it runs, so checking `on` alone would resurrect that loop and every menu visit would
+    // add another 30 fps stadium redraw. The generation makes stale loops retire.
+    const myGen = this.gen = (this.gen || 0) + 1;
     const cv = $('#titleCv'), ctx = cv.getContext('2d');
     const A = { c1: '#0d2c5a', c2: '#f2b632', abbr: 'PIX' }, B = { c1: '#c1440e', c2: '#1e1e1e', abbr: 'GRD' };
     this.runners = [];
@@ -51,7 +56,7 @@ const TitleAnim = {
     // whole stadium while the player sits on the menu.
     const MIN_FRAME = 1000 / 30 - 1;
     const loop = (now) => {
-      if (!this.on) return;
+      if (!this.on || myGen !== this.gen) return;
       requestAnimationFrame(loop);
       if (now - lastDraw < MIN_FRAME) return;
       lastDraw = now;

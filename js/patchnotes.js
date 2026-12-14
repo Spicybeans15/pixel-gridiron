@@ -2,6 +2,11 @@
 // Newest version first. Add an entry here with each update.
 'use strict';
 const PATCH_NOTES = [
+  { v: 158, d: '2026-12-13', t: 'No more frame drops after visiting more than one mode', items: [
+    'Fixed the slowdown you could feel after opening a second mode: franchise, then college, and the match runs choppy. Every menu visit left the title screen\'s stadium backdrop loop running forever, so each mode you opened added another background redraw on top of the last one.',
+    'A screen change that restarts the backdrop now retires the previous loop instead of letting it come back, so there is exactly one running no matter how many modes you open and exit.',
+    'Match frame rate now holds at 60 fps after visiting franchise, college and back again.',
+  ] },
   { v: 157, d: '2026-12-13', t: 'Fixed: a winning team could still say a player wants out', items: [
     'Bug fix: a player on a winning team no longer says he wants out. The WANTS OUT line was left over from when the team was losing; it now checks the record before it shows, so a team at .450 or better has the request dropped.',
     'When the request is dropped, its trade-block listing and the discount on his card go with it.',

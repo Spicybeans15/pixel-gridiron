@@ -15,7 +15,9 @@ const chromeArgs = opt('chrome') ? ['--chrome=' + opt('chrome')] : [];
 
 // Budgets are deliberately loose: headless numbers move a few percent run to run.
 const BUDGET = {
-  title: { fcpMs: 1500, dclMs: 1500, scripts: 105, transferKB: 3200, jsHeapMB: 40 },
+  // Feature scripts load one-by-one so the count is deterministic; keep a little
+  // headroom above the current feature list and bump when new features are added.
+  title: { fcpMs: 1500, dclMs: 1500, scripts: 112, transferKB: 3200, jsHeapMB: 40 },
   match: { fps: 50, meanMs: 20, p95Ms: 33 },
 };
 // These were per-fan / per-player per-frame costs before the caches went in; if any

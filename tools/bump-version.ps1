@@ -14,5 +14,12 @@ $html = Join-Path $PSScriptRoot '..\index.html'
 $h = [IO.File]::ReadAllText($html)
 $h = [regex]::Replace($h, 'src="(js/[^"?]+\.js)(\?v=\d+)?"', "src=`"`$1?v=$n`"")
 [IO.File]::WriteAllText($html, $h)
+# The feature scripts are injected by js/loader.js, which carries its own cache-buster.
+# If it is not bumped too, every browser keeps serving the old extras*.js files.
+$loaderPath = Join-Path $PSScriptRoot '..\js\loader.js'
+$l = [IO.File]::ReadAllText($loaderPath)
+if ($l -notmatch "const V = '\d+'") { throw "cache version not found in js/loader.js" }
+$l = [regex]::Replace($l, "const V = '\d+'", "const V = '$n'")
+[IO.File]::WriteAllText($loaderPath, $l)
 $label = if ($n -ge 100) { ($n / 100).ToString('0.00') } else { "0.$n" }
 Write-Output "Version is now $label ($today)"

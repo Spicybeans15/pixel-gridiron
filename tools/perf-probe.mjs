@@ -126,6 +126,12 @@ try {
       jsHeapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null,
     };
   })()`);
+  if (has('resources')) {
+    const names = await evaluate(`performance.getEntriesByType('resource').map(r => r.name).filter(n => /\\.js(\\?|$)/.test(n))`);
+    const counts = new Map();
+    for (const n of names) counts.set(n, (counts.get(n) || 0) + 1);
+    for (const [n, c] of [...counts].sort()) console.error(`${c > 1 ? c + 'x ' : '   '}${n}`);
+  }
 
   // optional: start a CPU-vs-CPU exhibition game and let the plays run themselves
   const matchMs = +(opt('match') || 0);

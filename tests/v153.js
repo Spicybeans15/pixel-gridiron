@@ -179,3 +179,38 @@ test('v153 ability tiers, the trophy grid and broadcast packages', async (t) => 
   t.ok(x95PackageFor({ franchise: true }) === 'SUPER BOWL SUNDAY', 'the final week should be Super Bowl Sunday');
   t.ok(x95PackageFor({ exhibition: true }) == null, 'exhibitions should not carry a package');
 });
+
+test('v153 the alert stack caps, folds repeats and clears for blocking panels', async (t) => {
+  hx.stubSaves();
+  const box = document.getElementById('galerts');
+  const fin = document.getElementById('final');
+  const pause = document.getElementById('pauseOv');
+  const hadM = typeof M !== 'undefined' && !!M;
+  const ph = hadM ? M.phase : null;
+  const finOn = fin.classList.contains('on');
+  const pauseOn = pause.classList.contains('on');
+  fin.classList.remove('on'); pause.classList.remove('on');
+  if (hadM) M.phase = 'playcall';
+  box.innerHTML = '';
+  for (let i = 0; i < 6; i++) gameAlert({ good: true, txt: 'ALERT ' + i });
+  t.ok(box.children.length === 3, 'six alerts should leave three on screen (got ' + box.children.length + ')');
+  t.ok(box.textContent.indexOf('ALERT 0') < 0 && box.textContent.indexOf('ALERT 5') >= 0, 'the oldest alerts should drop first');
+  gameAlert({ good: true, txt: 'ALERT 4' });
+  t.ok((box.textContent.match(/ALERT 4/g) || []).length === 1, 'a repeated alert should replace its older copy');
+  box.innerHTML = '';
+  fin.classList.add('on');
+  gameAlert({ good: true, txt: 'OVER FINAL' });
+  t.ok(box.children.length === 0, 'no alert should cover the final panel');
+  fin.classList.remove('on');
+  box.innerHTML = '';
+  gameAlert('NO PAUSES LEFT');
+  t.ok(box.textContent.indexOf('NO PAUSES LEFT') >= 0 && box.textContent.indexOf('undefined') < 0, 'a plain-string alert should render its text');
+  if (hadM) M.alerts = [{ txt: 'STALE' }];
+  x96ClearAlerts();
+  t.ok(box.children.length === 0 && (!hadM || M.alerts.length === 0), 'clearing should empty both the stack and the queue');
+  t.ok(GameUI.showFinal.x96 === true && GameUI.showHalftime.x96 === true, 'the final and halftime screens should be wrapped to clear alerts');
+  box.innerHTML = '';
+  if (hadM) M.phase = ph;
+  if (finOn) fin.classList.add('on');
+  if (pauseOn) pause.classList.add('on');
+});

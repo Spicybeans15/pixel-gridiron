@@ -16,7 +16,7 @@
     'extras58', 'extras59', 'extras60', 'extras61', 'extras62', 'extras63', 'extras64', 'extras65', 'extras66', 'extras67',
     'extras68', 'extras69', 'extras70', 'extras71', 'extras72', 'extras73', 'extras74', 'extras75', 'extras76', 'extras77',
     'extras78', 'extras79', 'extras80', 'extras81', 'extras82', 'extras83', 'extras84', 'extras85', 'extras86', 'extras87',
-    'extras88', 'extras91', 'extras93', 'extras94', 'extras95', 'patchnotes',
+    'extras88', 'extras91', 'extras93', 'extras94', 'extras95', 'extras96', 'patchnotes',
   ];
   const V = '153';
   const N = FILES.length;
